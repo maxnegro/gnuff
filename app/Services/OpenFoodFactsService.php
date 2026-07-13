@@ -186,86 +186,6 @@ class OpenFoodFactsService
         );
     }
 
-    /**
-     * Ricerca prodotti tramite parametri (per seeder, ecc)
-     */
-    public function searchProducts(array $params): ?array
-    {
-        $cacheKey = 'off_search_'.hash('sha256', http_build_query($params));
-        $cached = $this->getCachedResult($cacheKey);
-
-        if ($cached !== null && isset($cached['products']) && is_array($cached['products'])) {
-            return $cached['products'];
-        }
-
-        $circuitOpenFor = $this->openCircuitSeconds('search');
-
-        if ($circuitOpenFor !== null) {
-            Log::warning('OpenFoodFacts search skipped because circuit is open.', [
-                'retry_after' => $circuitOpenFor,
-            ]);
-
-            return null;
-        }
-
-        $budget = $this->consumeUpstreamBudget('search');
-
-        if (! $budget['allowed']) {
-            $retryAfter = $budget['retry_after'] ?? $this->circuitBreakerSeconds();
-            $this->openCircuit('search', $retryAfter);
-            Log::warning('OpenFoodFacts search rate limit exceeded.', [
-                'retry_after' => $retryAfter,
-            ]);
-
-            return null;
-        }
-
-        $query = http_build_query($params);
-
-        try {
-            $response = $this->http()->get("{$this->baseUrl()}/search?{$query}");
-        } catch (\Exception $e) {
-            $retryAfter = $this->circuitBreakerSeconds();
-            $this->openCircuit('search', $retryAfter);
-            Log::warning('OpenFoodFacts search failed due to connection issue.', [
-                'params' => $params,
-                'exception' => $e,
-            ]);
-
-            return null;
-        }
-
-        if ($response->status() === 429 || $response->status() === 503 || $response->status() >= 500) {
-            $retryAfter = $this->retryAfterFromResponse($response, $this->circuitBreakerSeconds());
-            $this->openCircuit('search', $retryAfter);
-            Log::warning('OpenFoodFacts search returned temporary upstream error.', [
-                'params' => $params,
-                'http_status' => $response->status(),
-                'retry_after' => $retryAfter,
-            ]);
-
-            return null;
-        }
-
-        if ($response->successful()) {
-            $json = $response->json();
-            $products = is_array($json) && isset($json['products']) && is_array($json['products'])
-                ? $json['products']
-                : [];
-
-            $this->cacheStore()->put($cacheKey, ['products' => $products], now()->addSeconds($this->searchTtl()));
-
-            return $products;
-        }
-
-        Log::warning('OpenFoodFacts search returned non-success status.', [
-            'params' => $params,
-            'http_status' => $response->status(),
-        ]);
-
-        return null;
-    }
-
     private function http()
     {
         $http = Http::timeout($this->requestTimeoutSeconds())
@@ -390,11 +310,6 @@ class OpenFoodFactsService
     private function productErrorTtl(): int
     {
         return max(1, (int) config('openfoodfacts.cache.product_error_ttl', 600));
-    }
-
-    private function searchTtl(): int
-    {
-        return max(1, (int) config('openfoodfacts.cache.search_ttl', 3600));
     }
 
     private function productStatusTtl(int $status): int
