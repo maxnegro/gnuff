@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class OpenFoodFactsService
 {
-    protected string $baseUrl = 'https://world.openfoodfacts.net/api/v2';
+    protected string $baseUrl = 'https://world.openfoodfacts.net/api/v3.6';
 
     protected string $userAgent = 'Gnuff/1.0 (noreply@example.com)';
 
@@ -150,7 +150,7 @@ class OpenFoodFactsService
                 );
             }
 
-            $status = isset($json['status']) ? (int) $json['status'] : null;
+            $status = $this->resolveOffStatus($json);
             $product = isset($json['product']) && is_array($json['product']) ? $json['product'] : null;
             $result = [
                 'status' => $status,
@@ -268,7 +268,7 @@ class OpenFoodFactsService
 
     private function http()
     {
-        return Http::timeout($this->requestTimeoutSeconds())
+        $http = Http::timeout($this->requestTimeoutSeconds())
             ->retry(
                 $this->retries(),
                 $this->retryDelayMilliseconds(),
@@ -279,6 +279,12 @@ class OpenFoodFactsService
                 'User-Agent' => $this->userAgent(),
                 'Accept' => 'application/json',
             ]);
+
+        if ($this->basicAuthEnabled()) {
+            $http->withBasicAuth($this->basicAuthUser(), $this->basicAuthPassword());
+        }
+
+        return $http;
     }
 
     private function normalizeBarcode(string $barcode): string
@@ -296,6 +302,42 @@ class OpenFoodFactsService
     private function userAgent(): string
     {
         return (string) config('openfoodfacts.user_agent', $this->userAgent);
+    }
+
+    /**
+     * Map the OpenFoodFacts API response to the internal status:
+     * 1 = found, 0 = not found, null = unexpected/error.
+     *
+     * Supports both API v2 (status: 1|0) and v3.6 (status: "success"|"failure").
+     */
+    private function resolveOffStatus(array $json): ?int
+    {
+        $raw = $json['status'] ?? null;
+
+        if ($raw === 'success' || $raw === 1) {
+            return isset($json['product']) && is_array($json['product']) ? 1 : null;
+        }
+
+        if ($raw === 'failure' || $raw === 0) {
+            return 0;
+        }
+
+        return null;
+    }
+
+    private function basicAuthEnabled(): bool
+    {
+        return (bool) config('openfoodfacts.basic_auth.enabled', app()->environment('testing') ? false : true);
+    }
+
+    private function basicAuthUser(): string
+    {
+        return (string) config('openfoodfacts.basic_auth.username', 'off');
+    }
+
+    private function basicAuthPassword(): string
+    {
+        return (string) config('openfoodfacts.basic_auth.password', 'off');
     }
 
     private function requestTimeoutSeconds(): int

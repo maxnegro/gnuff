@@ -106,7 +106,7 @@ class ProductManualAddTest extends TestCase
         ]);
 
         Http::fake([
-            'https://world.openfoodfacts.net/api/v2/product/8002885005110*' => Http::response([
+            'https://world.openfoodfacts.net/api/v3.6/product/8002885005110*' => Http::response([
                 'status' => 1,
                 'product' => [
                     'code' => '8002885005110',
@@ -133,7 +133,7 @@ class ProductManualAddTest extends TestCase
         ]);
 
         Http::fake([
-            'https://world.openfoodfacts.net/api/v2/product/8002885005110*' => Http::response([
+            'https://world.openfoodfacts.net/api/v3.6/product/8002885005110*' => Http::response([
                 'status' => 1,
                 'product' => [
                     'code' => '8002885005110',
@@ -141,7 +141,7 @@ class ProductManualAddTest extends TestCase
                     'image_url' => null,
                 ],
             ], 200),
-            'https://world.openfoodfacts.net/api/v2/product/8002885005111*' => Http::response([
+            'https://world.openfoodfacts.net/api/v3.6/product/8002885005111*' => Http::response([
                 'status' => 1,
                 'product' => [
                     'code' => '8002885005111',
@@ -173,7 +173,7 @@ class ProductManualAddTest extends TestCase
         ]);
 
         Http::fake([
-            'https://world.openfoodfacts.net/api/v2/product/8002885005112*' => Http::response([
+            'https://world.openfoodfacts.net/api/v3.6/product/8002885005112*' => Http::response([
                 'status' => 0,
                 'product' => null,
             ], 429, ['Retry-After' => '123']),

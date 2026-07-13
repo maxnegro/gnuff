@@ -206,7 +206,7 @@ class ProductImageUpdateTest extends TestCase
     {
         Storage::fake('public');
         Http::fake([
-            'https://world.openfoodfacts.net/api/v2/*' => Http::response([
+            'https://world.openfoodfacts.net/api/v3.6/*' => Http::response([
                 'status' => 1,
                 'product' => [
                     'code' => '3213213213213',
