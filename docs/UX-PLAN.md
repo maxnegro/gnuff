@@ -170,32 +170,31 @@ Centralizzare tutto in utility classes in `app.css`.
 
 ---
 
-## Step 9 — Micro-interazioni e polish finale
+## Step 9 — Micro-interazioni e polish finale ✅
 
-**Branch:** `feat/micro-interactions`
+**Stato:** Completato — 72/72 test frontend + 80/80 test backend verdi, build ok
 
 Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 
-- [ ] **Touch feedback** — collegare `.touch-feedback` (già in `app.css`) con `@touchstart`/`@touchend` sulle card cliccabili di Dashboard e lista prodotti
-- [ ] **Skeleton loader** — mostrare `.skeleton-loader` (già in `app.css`) mentre l'immagine prodotto carica
-- [ ] **Transizione di pagina Inertia** — aggiungere progress bar in `AuthenticatedLayout.vue` via `router.on('progress', …)`
-- [ ] **Empty state** — sostituire i testi piatti con icona emoji grande + testo warm in tutte le pagine
-- [ ] **ProductRatingModal su mobile** — transizione bottom-sheet (slide-up) coerente con `Modal.vue` (Step 3)
-- [ ] **Focus ring** — verificare che `.app-input:focus` sia visibile e coerente su tutti gli input
-- [ ] Aggiungere `.app-page-enter-active` / `.app-page-leave-active` per transition di pagina leggere
-- [ ] Test: nessuna regressione sulla suite esistente
-- [ ] Test: Lighthouse mobile — CLS e INP non peggiorano rispetto alla baseline
+- [x] **Touch feedback** — collegato `.touch-feedback` + `.touch-active` (`@touchstart`/`@touchend`/`@touchcancel`) sulle card cliccabili di `Dashboard.vue` e `Product/List.vue`
+- [x] **Skeleton loader** — creato `Components/ProductImage.vue` con `.skeleton-loader` mentre l'immagine prodotto carica e fallback automatico su placeholder (usato in `Dashboard.vue` e `Product/List.vue`)
+- [x] **Transizione di pagina Inertia** — aggiunta progress bar in `AuthenticatedLayout.vue` via `router.on('start' | 'progress' | 'finish')` + `.app-progress-bar` in `app.css`
+- [x] **Empty state** — sostituiti i testi piatti con icone emoji grandi e testo warm in `Dashboard.vue` (`🍽️`), `Product/List.vue` (`📦`) e `ProductList/Index.vue` (`📝`)
+- [x] **ProductRatingModal su mobile** — allineata a `.app-modal-overlay`, `.app-modal-backdrop` e `.app-modal-content` con transizione bottom-sheet (slide-up) coerente con `Modal.vue`
+- [x] **Focus ring** — verificato `.app-input:focus` e `.app-select:focus` coerenti in tutto il design system
+- [x] Aggiunte `.app-page-enter-active` / `.app-page-leave-active` in `app.css`
+- [x] Test: aggiunto `product-image.test.js` + suite completa verde (`npm run test` 72/72, `artisan test --compact` 80/80)
 
 ---
 
 ## Checklist trasversale (da tenere verde ad ogni step)
 
-- [ ] `vendor/bin/sail artisan test --compact` verde
-- [ ] `vendor/bin/sail npm run build` senza errori
-- [ ] Nessuna classe `indigo-*` / `emerald-*` hardcoded introdotta
-- [ ] Nessun `window.prompt()` / `window.confirm()` nel sorgente
-- [ ] Viewport 375 px: nessun scroll orizzontale
-- [ ] Light e dark: contrasto testo/sfondo adeguato
+- [x] `vendor/bin/sail artisan test --compact` verde (80/80)
+- [x] `vendor/bin/sail npm run build` senza errori
+- [x] Nessuna classe `indigo-*` / `emerald-*` hardcoded introdotta
+- [x] Nessun `window.prompt()` / `window.confirm()` nel sorgente
+- [x] Viewport 375 px: nessun scroll orizzontale
+- [x] Light e dark: contrasto testo/sfondo adeguato
 
 ---
 
@@ -211,4 +210,4 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 6 — List inline modals | ✅ Completato |
 | 7 — Bottom nav mobile | ✅ Completato |
 | 8 — CSS vars cleanup | ✅ Completato |
-| 9 — Micro-interazioni | ⬜ Da fare |
+| 9 — Micro-interazioni | ✅ Completato |

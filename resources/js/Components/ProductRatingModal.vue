@@ -368,8 +368,26 @@ async function submitManualForm() {
 }
 </script>
 <template>
-  <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 backdrop-blur-sm">
-    <div class="app-panel relative w-full max-w-lg p-6 sm:p-7">
+  <Transition
+    enter-active-class="ease-out duration-300"
+    enter-from-class="opacity-0"
+    enter-to-class="opacity-100"
+    leave-active-class="ease-in duration-200"
+    leave-from-class="opacity-100"
+    leave-to-class="opacity-0"
+  >
+    <div v-if="show" class="app-modal-overlay">
+      <div class="app-modal-backdrop" @click="show = false" />
+      <Transition
+        appear
+        enter-active-class="ease-out duration-300"
+        enter-from-class="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
+        leave-active-class="ease-in duration-200"
+        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
+        leave-to-class="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+      >
+        <div class="app-modal-content sm:max-w-lg p-6 sm:p-7">
       <button @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
       <div class="mb-5 pr-10">
         <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600">Valutazione prodotto</p>
@@ -471,8 +489,10 @@ async function submitManualForm() {
         />
       </div>
 
+        </div>
+      </Transition>
     </div>
-  </div>
+  </Transition>
   <!-- Image Crop Modal -->
   <ImageCropModal
     ref="imageCropModalRef"

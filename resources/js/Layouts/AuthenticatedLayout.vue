@@ -37,6 +37,7 @@ async function changeActiveList(listId) {
         }
     });
 }
+import { onBeforeUnmount } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
@@ -45,6 +46,31 @@ import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
 
 const showListSheet = ref(false);
+const navProgress = ref(0);
+const isNavigating = ref(false);
+
+const unbindStart = router.on?.('start', () => {
+    isNavigating.value = true;
+    navProgress.value = 25;
+});
+const unbindProgress = router.on?.('progress', (event) => {
+    if (event.detail?.progress?.percentage) {
+        navProgress.value = event.detail.progress.percentage;
+    }
+});
+const unbindFinish = router.on?.('finish', () => {
+    navProgress.value = 100;
+    setTimeout(() => {
+        isNavigating.value = false;
+        navProgress.value = 0;
+    }, 180);
+});
+
+onBeforeUnmount(() => {
+    unbindStart?.();
+    unbindProgress?.();
+    unbindFinish?.();
+});
 
 const navItems = [
     { routeName: 'dashboard', label: 'Dashboard', icon: '🏠' },
@@ -61,6 +87,13 @@ function selectMobileList(listId) {
 
 <template>
     <div class="app-shell">
+        <div
+            v-if="isNavigating"
+            class="app-progress-bar"
+            role="progressbar"
+            aria-label="Caricamento pagina"
+            :style="{ width: `${navProgress}%` }"
+        />
         <nav class="app-nav sticky top-0 z-40">
             <!-- Primary Navigation Menu -->
             <div class="app-frame">

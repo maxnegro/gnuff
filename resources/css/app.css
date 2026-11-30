@@ -433,6 +433,23 @@
 	.app-dropdown-link:focus {
 		background: var(--app-bg-muted);
 	}
+
+	/* Inertia navigation progress bar & page transitions */
+	.app-progress-bar {
+		@apply fixed top-0 left-0 z-[110] h-0.5 transition-all duration-200 ease-out;
+		background: linear-gradient(90deg, #22c55e, #16a34a);
+		box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+	}
+
+	.app-page-enter-active,
+	.app-page-leave-active {
+		transition: opacity 0.18s ease;
+	}
+
+	.app-page-enter-from,
+	.app-page-leave-to {
+		opacity: 0;
+	}
 }
 
 @layer utilities {

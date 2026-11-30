@@ -10,7 +10,11 @@
         <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
       </div>
     </section>
-    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">Nessuna lista presente.</div>
+    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">
+      <div class="mb-3 text-4xl" aria-hidden="true">📝</div>
+      <p class="text-base font-medium text-app">Nessuna lista presente.</p>
+      <p class="mt-1 text-sm">Creane una nuova qui sopra per iniziare a organizzare i tuoi prodotti.</p>
+    </div>
     <div v-for="list in lists" :key="list.id" class="app-panel app-panel-pad">
       <div class="flex justify-between items-center mb-2">
         <div>

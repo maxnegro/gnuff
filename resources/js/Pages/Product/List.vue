@@ -47,21 +47,23 @@
         <div
           v-for="product in filteredProducts"
           :key="product.id"
-          class="app-product-card"
+          class="app-product-card touch-feedback"
+          :class="{ 'touch-active': touchedProductId === product.id }"
           data-test="product-card"
           role="button"
           tabindex="0"
+          @touchstart.passive="touchedProductId = product.id"
+          @touchend="touchedProductId = null"
+          @touchcancel="touchedProductId = null"
           @click="openEditModal(product)"
           @keydown.enter="openEditModal(product)"
           @keydown.space.prevent="openEditModal(product)"
         >
           <div class="flex items-center gap-4">
-            <img
-              :src="product.image_url || placeholder"
-              @error="handleImageError"
-              loading="lazy"
+            <ProductImage
+              :src="product.image_url"
+              :placeholder="placeholder"
               :alt="product.name || 'Immagine prodotto'"
-              class="h-16 w-16 flex-shrink-0 rounded-2xl object-cover"
             />
             <div class="flex-1 min-w-0">
               <h3 class="font-semibold leading-snug truncate">{{ product.name }}</h3>
@@ -80,7 +82,9 @@
         </div>
       </div>
       <div v-else class="app-empty-state text-center text-soft">
-        Nessun prodotto trovato.
+        <div class="mb-3 text-4xl" aria-hidden="true">📦</div>
+        <p class="text-base font-medium text-app">Nessun prodotto trovato.</p>
+        <p class="mt-1 text-sm">Prova a modificare la ricerca o a mostrare tutti i prodotti.</p>
       </div>
     </section>
 
@@ -96,10 +100,13 @@
 
 <script setup>
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
+import ProductImage from '@/Components/ProductImage.vue';
 import AppToast from '@/Components/AppToast.vue';
 import { useToast } from '@/composables/useToast';
 
 const { show: showNotification } = useToast();
+
+const touchedProductId = ref(null);
 
 const showProductModal = ref(false);
 const modalStep = ref('ean');
