@@ -407,10 +407,13 @@ public function test_user_can_create_product(): void
 vendor/bin/sail composer install --no-dev --optimize-autoloader
 
 # Installa dipendenze Node
-vendor/bin/sail npm ci --production
+vendor/bin/sail npm ci --include=dev
 
 # Build asset
 vendor/bin/sail npm run build
+
+# Rimuove le dipendenze Node di sviluppo
+vendor/bin/sail npm prune --omit=dev
 
 # Migrazioni
 vendor/bin/sail artisan migrate --force

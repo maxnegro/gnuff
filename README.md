@@ -38,7 +38,9 @@ Dopo il deploy dell'applicazione, eseguire le seguenti operazioni **in ordine**:
 ### 1. Installare dipendenze (se non già fatto)
 ```bash
 composer install --no-dev --optimize-autoloader
-npm install && npm run build
+npm ci --include=dev
+npm run build
+npm prune --omit=dev
 ```
 
 ### 2. Configurare l'ambiente
