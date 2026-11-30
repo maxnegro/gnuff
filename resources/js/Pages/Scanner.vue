@@ -6,19 +6,21 @@
         :initial-step="modalStep"
         :initial-form="modalForm"
         :rating-id="modalRatingId"
+        :read-only-if-rated="true"
         @saved="onModalSaved"
+        @update:modelValue="val => { if (!val) onModalClosed() }"
       />
 
       <section>
         <div class="app-panel app-panel-pad overflow-hidden">
-          <div class="rounded-[24px] border border-dashed border-primary-300/60 p-4 dark:border-primary-500/30" :style="{ background: 'color-mix(in srgb, var(--app-surface-strong) 82%, transparent)' }">
-            <div class="overflow-hidden rounded-[20px]" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)', background: 'color-mix(in srgb, var(--app-bg-muted) 100%, transparent)' }">
+          <div class="app-surface-soft rounded-[24px] border-dashed border-primary-400/50 p-4">
+            <div class="overflow-hidden rounded-[20px] bg-app-muted" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
               <StreamBarcodeReader v-if="!scannerPaused" :facing-mode="'environment'" @result="onResult" @error="onError"
                 :torch="torchEnabled" />
               <div v-else class="flex items-center justify-center px-4 text-center sm:px-6" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
                 <div>
                   <p class="text-lg font-semibold">Scanner in pausa</p>
-                  <p class="mt-2 text-sm" :style="{ color: 'var(--app-text-soft)' }">Riprendi la scansione dopo aver chiuso o salvato la modale prodotto.</p>
+                  <p class="mt-2 text-sm text-soft">Riprendi la scansione dopo aver chiuso o salvato la modale prodotto.</p>
                 </div>
               </div>
             </div>
@@ -107,6 +109,11 @@ function onError(err) {
 
 function onModalSaved() {
   showProductModal.value = false;
+  scannerPaused.value = false;
+  lastScannedBarcode = '';
+}
+
+function onModalClosed() {
   scannerPaused.value = false;
   lastScannedBarcode = '';
 }

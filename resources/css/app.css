@@ -13,6 +13,8 @@
 		--app-border: rgba(15, 23, 42, 0.09);
 		--app-text: #17212b;
 		--app-text-soft: #52606d;
+		--app-accent: #16a34a;
+		--app-danger: #dc2626;
 		--app-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
 		--app-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
 	}
@@ -28,6 +30,8 @@
 			--app-border: rgba(148, 163, 184, 0.18);
 			--app-text: #e5eef5;
 			--app-text-soft: #9fb0c2;
+			--app-accent: #4ade80;
+			--app-danger: #f87171;
 			--app-shadow: 0 24px 50px rgba(2, 6, 23, 0.45);
 			--app-shadow-soft: 0 16px 40px rgba(2, 6, 23, 0.3);
 		}
@@ -207,5 +211,279 @@
 
 	.touch-active {
 		transform: scale(0.95);
+	}
+
+	/* Toast notification — fixed bottom-center, theme-aware */
+	.app-toast {
+		@apply fixed bottom-20 left-1/2 z-[100] -translate-x-1/2 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
+		background: var(--app-surface-strong);
+		border: 1px solid var(--app-border);
+		color: var(--app-text);
+		box-shadow: var(--app-shadow);
+		white-space: nowrap;
+	}
+
+	.app-toast--success {
+		border-color: rgba(34, 197, 94, 0.45);
+	}
+
+	.app-toast--error {
+		border-color: rgba(239, 68, 68, 0.45);
+	}
+
+	/* Navigation links — theme-aware using brand primary and CSS variables */
+	.app-nav-link {
+		@apply inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 transition duration-150 ease-in-out focus:outline-none;
+		color: var(--app-text-soft);
+	}
+
+	.app-nav-link:hover,
+	.app-nav-link:focus {
+		@apply border-primary-300;
+		color: var(--app-text);
+	}
+
+	.app-nav-link--active {
+		@apply border-primary-500 font-semibold;
+		color: var(--app-text);
+	}
+
+	.app-nav-link--active:hover,
+	.app-nav-link--active:focus {
+		@apply border-primary-600;
+		color: var(--app-text);
+	}
+
+	.app-nav-link-mobile {
+		@apply block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium transition duration-150 ease-in-out focus:outline-none;
+		color: var(--app-text-soft);
+	}
+
+	.app-nav-link-mobile:hover,
+	.app-nav-link-mobile:focus {
+		@apply border-primary-300;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-muted) 80%, transparent);
+	}
+
+	.app-nav-link-mobile--active {
+		@apply border-primary-500 font-semibold;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
+	}
+
+	.app-nav-link-mobile--active:hover,
+	.app-nav-link-mobile--active:focus {
+		@apply border-primary-600;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
+	}
+
+	/* Modal overlay & bottom-sheet/centered content */
+	.app-modal-overlay {
+		@apply fixed inset-0 z-50 flex items-end justify-center overflow-y-auto px-0 pt-6 pb-0 sm:items-center sm:px-4 sm:py-6;
+	}
+
+	.app-modal-backdrop {
+		@apply fixed inset-0 bg-slate-950/55 backdrop-blur-sm;
+	}
+
+	.app-modal-content {
+		@apply relative w-full transform overflow-hidden rounded-t-[28px] rounded-b-none transition-all sm:mx-auto sm:rounded-[28px];
+		background: var(--app-surface);
+		border: 1px solid var(--app-border);
+		box-shadow: var(--app-shadow);
+		backdrop-filter: blur(22px);
+		color: var(--app-text);
+	}
+
+	/* Visual 2x2 emoji rating selector buttons */
+	.app-rating-btn {
+		@apply flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-2xl font-semibold transition cursor-pointer select-none;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-surface-strong) 80%, transparent);
+		border: 2px solid var(--app-border);
+	}
+
+	.app-rating-btn:hover {
+		border-color: rgba(34, 197, 94, 0.5);
+		transform: translateY(-2px);
+	}
+
+	.app-rating-btn:focus-visible {
+		outline: none;
+		border-color: #16a34a;
+		box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+	}
+
+	.app-rating-btn--active {
+		border-color: #16a34a;
+		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
+		box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.14);
+	}
+
+	/* Product list sticky filter bar & interactive cards */
+	.app-list-header {
+		@apply sticky top-16 z-20 -mx-4 mb-4 flex flex-col gap-3 px-4 py-3 sm:static sm:mx-0 sm:px-0 sm:py-0;
+		background: color-mix(in srgb, var(--app-surface-strong) 92%, transparent);
+		backdrop-filter: blur(16px);
+	}
+
+	@media (min-width: 640px) {
+		.app-list-header {
+			background: transparent;
+			backdrop-filter: none;
+		}
+	}
+
+	.app-product-card {
+		@apply rounded-3xl p-4 cursor-pointer transition duration-150 active:scale-[0.98];
+		background: color-mix(in srgb, var(--app-surface) 75%, transparent);
+		border: 1px solid var(--app-border);
+		box-shadow: var(--app-shadow-soft);
+		backdrop-filter: blur(16px);
+	}
+
+	.app-product-card:hover {
+		border-color: rgba(34, 197, 94, 0.4);
+		background: color-mix(in srgb, var(--app-bg-accent) 28%, var(--app-surface));
+	}
+
+	/* Compact status/role badge */
+	.app-badge {
+		@apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
+		color: var(--app-text);
+		border: 1px solid var(--app-border);
+	}
+
+	/* Mobile bottom navigation bar & active list pill */
+	.app-bottom-nav {
+		@apply fixed bottom-0 inset-x-0 z-40 flex items-center justify-around px-2 pb-safe sm:hidden;
+		background: color-mix(in srgb, var(--app-surface-strong) 94%, transparent);
+		border-top: 1px solid var(--app-border);
+		backdrop-filter: blur(18px);
+		min-height: 4rem;
+	}
+
+	.app-bottom-nav-item {
+		@apply flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition;
+		color: var(--app-text-soft);
+	}
+
+	.app-bottom-nav-item--active {
+		@apply font-semibold text-primary-600 dark:text-primary-400;
+	}
+
+	.app-list-pill {
+		@apply inline-flex max-w-[9.5rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-accent) 55%, var(--app-surface-strong));
+		border: 1px solid var(--app-border);
+	}
+
+	/* Reusable theme-aware primitives */
+	.app-status-banner {
+		@apply rounded-2xl px-4 py-3 text-center text-sm font-medium;
+		background: var(--app-bg-accent);
+		color: var(--app-text);
+	}
+
+	.app-error-text {
+		@apply text-sm font-medium;
+		color: var(--app-danger);
+	}
+
+	.app-link {
+		@apply font-semibold hover:underline;
+		color: var(--app-accent);
+	}
+
+	.app-chip {
+		@apply rounded-full px-3 py-1 text-xs font-medium;
+		background: var(--app-bg-muted);
+		color: var(--app-text);
+	}
+
+	.app-icon-btn {
+		@apply inline-flex h-10 w-10 items-center justify-center rounded-full transition;
+		color: var(--app-text-soft);
+	}
+
+	.app-icon-btn:hover,
+	.app-icon-btn:focus-visible {
+		background: var(--app-bg-muted);
+		color: var(--app-text);
+		outline: none;
+	}
+
+	.app-checkbox {
+		@apply rounded shadow-sm focus:ring-primary-500;
+		border-color: var(--app-border);
+		background: var(--app-surface-strong);
+		color: var(--app-accent);
+	}
+
+	.app-dropdown-link {
+		@apply block w-full px-4 py-2 text-start text-sm leading-5 transition duration-150 ease-in-out focus:outline-none;
+		color: var(--app-text);
+	}
+
+	.app-dropdown-link:hover,
+	.app-dropdown-link:focus {
+		background: var(--app-bg-muted);
+	}
+
+	/* Inertia navigation progress bar & page transitions */
+	.app-progress-bar {
+		@apply fixed top-0 left-0 z-[110] h-0.5 transition-all duration-200 ease-out;
+		background: linear-gradient(90deg, #22c55e, #16a34a);
+		box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+	}
+
+	.app-page-enter-active,
+	.app-page-leave-active {
+		transition: opacity 0.18s ease;
+	}
+
+	.app-page-enter-from,
+	.app-page-leave-to {
+		opacity: 0;
+	}
+}
+
+@layer utilities {
+	.text-soft {
+		color: var(--app-text-soft);
+	}
+
+	.text-app {
+		color: var(--app-text);
+	}
+
+	.border-app {
+		border-color: var(--app-border);
+	}
+
+	.bg-app {
+		background-color: var(--app-bg);
+	}
+
+	.bg-app-muted {
+		background-color: var(--app-bg-muted);
+	}
+
+	.bg-app-accent {
+		background-color: var(--app-bg-accent);
+	}
+
+	.app-hover {
+		transition: background-color 0.15s ease, color 0.15s ease;
+	}
+
+	.app-hover:hover,
+	.app-hover:focus-visible {
+		background: color-mix(in srgb, var(--app-bg-muted) 90%, transparent);
+		color: var(--app-text);
 	}
 }

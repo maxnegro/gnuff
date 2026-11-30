@@ -12,6 +12,9 @@ export default {
 
     theme: {
         extend: {
+            padding: {
+                safe: 'env(safe-area-inset-bottom)',
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

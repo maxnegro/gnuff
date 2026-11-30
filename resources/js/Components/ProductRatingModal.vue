@@ -11,6 +11,7 @@ const props = defineProps({
   initialStep: { type: String, default: 'ean' },
   initialForm: { type: Object, default: () => ({ barcode: '', name: '', image_url: '', rating: '' }) },
   ratingId: { type: Number, default: null },
+  readOnlyIfRated: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:modelValue', 'saved'])
 
@@ -22,6 +23,7 @@ const show = computed({
 
 const manualStep = ref(props.initialStep)
 const manualForm = ref({ ...props.initialForm })
+const currentRatingId = ref(props.ratingId)
 const manualFormError = ref('')
 const manualFormLoading = ref(false)
 const manualProductFound = ref(false)
@@ -37,11 +39,15 @@ const imageUploadLoading = ref(false)
 const eanInputRef = ref(null)
 
 const ratingOptions = [
-  { value: 'gnuf', label: '😋 Gnuf' },
-  { value: 'ok', label: '😊 Ok' },
-  { value: 'meh', label: '😐 Meh' },
-  { value: 'bleah', label: '🤮 Bleah' },
+  { value: 'gnuf', emoji: '😋', label: 'Gnuf' },
+  { value: 'ok', emoji: '😊', label: 'Ok' },
+  { value: 'meh', emoji: '😐', label: 'Meh' },
+  { value: 'bleah', emoji: '🤮', label: 'Bleah' },
 ]
+
+const currentRatingOption = computed(() =>
+  ratingOptions.find(opt => opt.value === manualForm.value.rating) || null
+)
 
 const placeholder = '/img/gnuff-placeholder-192.png';
 
@@ -98,7 +104,11 @@ onBeforeUnmount(() => {
 // Quando la modale viene aperta, resetta lo stato e prova a recuperare immagine se mancante
 watch(() => props.modelValue, async (v) => {
   if (v) {
-    manualStep.value = props.initialStep
+    currentRatingId.value = props.ratingId
+    manualStep.value =
+      props.initialStep === 'dati' && props.readOnlyIfRated && props.initialForm?.rating
+        ? 'readonly'
+        : props.initialStep
     // Usa sempre i dati dal DB come base
     manualForm.value = { ...props.initialForm }
     clearTimeout(barcodeLookupTimer)
@@ -179,8 +189,9 @@ async function cercaEAN() {
       manualForm.value.name = res.data.product.name || ''
       manualForm.value.image_url = res.data.product.image_url || ''
       manualForm.value.rating = res.data.rating || ''
+      currentRatingId.value = res.data.rating_id ?? null
       manualProductFound.value = true
-      manualStep.value = 'dati'
+      manualStep.value = res.data.rating ? 'readonly' : 'dati'
     } else {
       manualStep.value = 'errore'
     }
@@ -312,9 +323,11 @@ async function handleImageCropConfirm(base64) {
 
 async function removeRating() {
   manualFormError.value = ''
+  if (!currentRatingId.value) return
+  manualFormError.value = ''
   manualFormLoading.value = true
   try {
-    await axios.delete(`/api/rate/${props.ratingId}`)
+    await axios.delete(`/api/rate/${currentRatingId.value}`)
     emit('saved')
     show.value = false
   } catch (e) {
@@ -368,11 +381,29 @@ async function submitManualForm() {
 }
 </script>
 <template>
-  <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 backdrop-blur-sm">
-    <div class="app-panel relative w-full max-w-lg p-6 sm:p-7">
-      <button @click="show = false" class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-secondary-500 transition hover:bg-secondary-100 hover:text-secondary-700 dark:text-slate-300 dark:hover:bg-secondary-800/70 dark:hover:text-white">✖</button>
+  <Transition
+    enter-active-class="ease-out duration-300"
+    enter-from-class="opacity-0"
+    enter-to-class="opacity-100"
+    leave-active-class="ease-in duration-200"
+    leave-from-class="opacity-100"
+    leave-to-class="opacity-0"
+  >
+    <div v-if="show" class="app-modal-overlay">
+      <div class="app-modal-backdrop" @click="show = false" />
+      <Transition
+        appear
+        enter-active-class="ease-out duration-300"
+        enter-from-class="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
+        leave-active-class="ease-in duration-200"
+        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
+        leave-to-class="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+      >
+        <div class="app-modal-content sm:max-w-lg p-6 sm:p-7">
+      <button @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
       <div class="mb-5 pr-10">
-        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600 dark:text-primary-300">Valutazione prodotto</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600">Valutazione prodotto</p>
       </div>
       <form v-if="manualStep === 'ean'" @submit.prevent="cercaEAN" class="flex flex-col gap-3">
         <input
@@ -388,8 +419,42 @@ async function submitManualForm() {
 <button type="submit" :disabled="manualFormLoading || !manualForm.barcode" class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
   Cerca prodotto
 </button>
-        <p v-if="manualFormError" class="text-red-500 dark:text-red-400">{{ manualFormError }}</p>
+        <p v-if="manualFormError" class="app-error-text">{{ manualFormError }}</p>
       </form>
+      <div v-else-if="manualStep === 'readonly'" class="flex flex-col gap-4" data-test="readonly-product-view">
+        <ProductPreviewCard
+          :name="manualForm.name"
+          :barcode="manualForm.barcode"
+          :image-url="manualForm.image_url"
+          :placeholder="placeholder"
+          :editable="false"
+        />
+        <div class="app-surface-soft flex items-center justify-between rounded-3xl p-4">
+          <span class="text-xs font-semibold uppercase tracking-[0.18em] text-soft">Valutazione attuale</span>
+          <span class="flex items-center gap-2 text-lg font-semibold">
+            <span class="text-2xl leading-none" aria-hidden="true">{{ currentRatingOption?.emoji }}</span>
+            <span>{{ currentRatingOption?.label || manualForm.rating }}</span>
+          </span>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row-reverse">
+          <button
+            type="button"
+            data-test="edit-rating-btn"
+            class="app-button-primary flex-1"
+            @click="manualStep = 'dati'"
+          >
+            Modifica valutazione
+          </button>
+          <button
+            type="button"
+            data-test="close-readonly-btn"
+            class="app-button-secondary flex-1"
+            @click="show = false"
+          >
+            Chiudi
+          </button>
+        </div>
+      </div>
       <div v-else-if="manualStep === 'dati'" class="flex flex-col gap-4">
         <ProductPreviewCard
           :name="manualForm.name"
@@ -449,7 +514,7 @@ async function submitManualForm() {
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"
-          :rating-id="ratingId"
+          :rating-id="currentRatingId"
           :loading="manualFormLoading"
           :error="manualFormError"
           :rating-options="ratingOptions"
@@ -458,11 +523,11 @@ async function submitManualForm() {
         />
       </div>
       <div v-else-if="manualStep === 'errore'" class="flex flex-col gap-3">
-        <p class="text-red-500 dark:text-red-400">Prodotto non trovato su OpenFoodFacts. Inserisci i dati manualmente.</p>
+        <p class="app-error-text">Prodotto non trovato su OpenFoodFacts. Inserisci i dati manualmente.</p>
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"
-          :rating-id="ratingId"
+          :rating-id="currentRatingId"
           :loading="manualFormLoading"
           :error="manualFormError"
           :rating-options="ratingOptions"
@@ -471,8 +536,10 @@ async function submitManualForm() {
         />
       </div>
 
+        </div>
+      </Transition>
     </div>
-  </div>
+  </Transition>
   <!-- Image Crop Modal -->
   <ImageCropModal
     ref="imageCropModalRef"

@@ -8,20 +8,31 @@
       class="app-input"
       required
     />
-    <select
-      :value="rating"
-      @change="$emit('update:rating', ($event.target as HTMLSelectElement).value)"
-      class="app-select"
-      required
+    <div
+      role="radiogroup"
+      aria-label="Valutazione prodotto"
+      class="grid grid-cols-2 gap-3"
     >
-      <option value="" disabled>Valutazione</option>
-      <option v-for="opt in ratingOptions" :key="opt.value" :value="opt.value">
-        {{ opt.label }}
-      </option>
-    </select>
+      <button
+        v-for="opt in ratingOptions"
+        :key="opt.value"
+        type="button"
+        role="radio"
+        :aria-checked="rating === opt.value"
+        :data-value="opt.value"
+        class="app-rating-btn"
+        :class="{ 'app-rating-btn--active': rating === opt.value }"
+        @click="$emit('update:rating', opt.value)"
+        @keydown.space.prevent="$emit('update:rating', opt.value)"
+        @keydown.enter.prevent="$emit('update:rating', opt.value)"
+      >
+        <span class="text-3xl leading-none" aria-hidden="true">{{ getEmoji(opt) }}</span>
+        <span class="text-sm font-semibold">{{ getLabel(opt) }}</span>
+      </button>
+    </div>
     <button
       type="submit"
-      :disabled="loading"
+      :disabled="loading || !rating"
       class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60"
     >
       Salva valutazione
@@ -36,7 +47,7 @@
     >
       Rimuovi valutazione
     </button>
-    <p v-if="error" class="text-red-500 dark:text-red-400">{{ error }}</p>
+    <p v-if="error" class="app-error-text">{{ error }}</p>
   </form>
 </template>
 
@@ -44,6 +55,7 @@
 export interface RatingOption {
   value: string
   label: string
+  emoji?: string
 }
 
 defineProps<{
@@ -61,4 +73,16 @@ defineEmits<{
   (e: 'submit'): void
   (e: 'delete'): void
 }>()
+
+function getEmoji(opt: RatingOption): string {
+  if (opt.emoji) return opt.emoji
+  const parts = opt.label.trim().split(/\s+/)
+  return parts.length > 1 ? parts[0] : '⭐'
+}
+
+function getLabel(opt: RatingOption): string {
+  if (opt.emoji) return opt.label
+  const parts = opt.label.trim().split(/\s+/)
+  return parts.length > 1 ? parts.slice(1).join(' ') : opt.label
+}
 </script>

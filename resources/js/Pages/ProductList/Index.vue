@@ -1,8 +1,6 @@
 <template>
   <div class="app-page-stack space-y-6">
-    <div v-if="notification" :class="['rounded-2xl px-4 py-3 text-center text-sm font-medium', notificationType === 'success' ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/40 dark:text-primary-100' : 'bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-100']">
-      {{ notification }}
-    </div>
+    <AppToast />
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="app-page-title">Le mie liste</h1>
@@ -12,21 +10,27 @@
         <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
       </div>
     </section>
-    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center" :style="{ color: 'var(--app-text-soft)' }">Nessuna lista presente.</div>
+    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">
+      <div class="mb-3 text-4xl" aria-hidden="true">📝</div>
+      <p class="text-base font-medium text-app">Nessuna lista presente.</p>
+      <p class="mt-1 text-sm">Creane una nuova qui sopra per iniziare a organizzare i tuoi prodotti.</p>
+    </div>
     <div v-for="list in lists" :key="list.id" class="app-panel app-panel-pad">
       <div class="flex justify-between items-center mb-2">
         <div>
           <span class="font-bold">{{ list.name }}</span>
-          <span v-if="list.owner_id === user.id" class="text-xs text-green-600 ml-2">(owner)</span>
+          <span v-if="list.owner_id === user.id" class="app-badge ml-2">owner</span>
         </div>
         <div class="flex gap-2">
           <button v-if="list.owner_id === user.id" @click="renameList(list)" class="app-button-secondary px-3 py-1.5 text-xs">Rinomina</button>
           <button v-if="list.owner_id === user.id" @click="deleteList(list)" class="app-button-danger px-3 py-1.5 text-xs">Elimina</button>
         </div>
       </div>
-      <div class="mb-2 text-xs" :style="{ color: 'var(--app-text-soft)' }">Membri: <span v-for="u in list.users" :key="u.id">{{ u.name }}{{ u.id !== list.users[list.users.length-1].id ? ', ' : '' }}</span></div>
+      <div class="mb-2 text-xs text-soft">
+        Membri: {{ (list.users || []).map(u => u.name).join(' · ') }}
+      </div>
       <div class="flex flex-wrap gap-2 mb-2">
-        <span v-for="product in list.products" :key="product.id" class="rounded-full px-3 py-1 text-xs font-medium" :style="{ background: 'color-mix(in srgb, var(--app-bg-muted) 100%, transparent)' }">{{ product.name }}</span>
+        <span v-for="product in list.products" :key="product.id" class="app-chip">{{ product.name }}</span>
       </div>
       <div class="mt-3 flex flex-col gap-2 sm:flex-row">
         <input v-model="inviteEmail[list.id]" placeholder="Invita utente (email)" class="app-input" />
@@ -43,6 +47,25 @@
         </div>
       </div>
     </div>
+
+    <AppInputModal
+      :show="Boolean(renamingList)"
+      title="Rinomina lista"
+      placeholder="Nuovo nome lista..."
+      :initial-value="renamingList?.name || ''"
+      @confirm="confirmRenameList"
+      @cancel="renamingList = null"
+    />
+
+    <AppConfirmModal
+      :show="Boolean(deletingList)"
+      title="Elimina lista"
+      confirm-label="Elimina"
+      @confirm="confirmDeleteList"
+      @cancel="deletingList = null"
+    >
+      Sei sicuro di voler eliminare la lista <strong>{{ deletingList?.name }}</strong>? L'operazione non è reversibile.
+    </AppConfirmModal>
   </div>
 </template>
 
@@ -51,6 +74,12 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 defineOptions({ layout: AuthenticatedLayout });
 import { ref, computed } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
+import AppToast from '@/Components/AppToast.vue';
+import AppConfirmModal from '@/Components/AppConfirmModal.vue';
+import AppInputModal from '@/Components/AppInputModal.vue';
+import { useToast } from '@/composables/useToast';
+
+const { show: showNotification } = useToast();
 
 const page = usePage();
 const user = computed(() => page.props.user || page.props.auth.user);
@@ -66,14 +95,8 @@ const lists = computed(() => {
 const invitations = computed(() => page.props.invitations || []);
 const newListName = ref('');
 const inviteEmail = ref({});
-const notification = ref(null);
-const notificationType = ref('success');
-
-function showNotification(msg, type = 'success') {
-  notification.value = msg;
-  notificationType.value = type;
-  setTimeout(() => (notification.value = null), 2500);
-}
+const renamingList = ref(null);
+const deletingList = ref(null);
 
 function createList() {
   if (!newListName.value.trim()) return;
@@ -87,8 +110,13 @@ function createList() {
 }
 
 function renameList(list) {
-  const newName = prompt('Nuovo nome lista:', list.name);
-  if (!newName || newName === list.name) return;
+  renamingList.value = list;
+}
+
+function confirmRenameList(newName) {
+  const list = renamingList.value;
+  renamingList.value = null;
+  if (!list || !newName || newName === list.name) return;
   router.put(`/lists/${list.id}`, { name: newName }, {
     onSuccess: () => showNotification('Lista rinominata!'),
     onError: () => showNotification('Errore nella rinomina', 'error')
@@ -96,7 +124,13 @@ function renameList(list) {
 }
 
 function deleteList(list) {
-  if (!confirm('Eliminare la lista?')) return;
+  deletingList.value = list;
+}
+
+function confirmDeleteList() {
+  const list = deletingList.value;
+  deletingList.value = null;
+  if (!list) return;
   router.delete(`/lists/${list.id}`, {
     onSuccess: () => showNotification('Lista eliminata!'),
     onError: () => showNotification('Errore nella cancellazione', 'error')

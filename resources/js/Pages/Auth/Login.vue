@@ -32,7 +32,7 @@ const submit = () => {
 <template>
     <GuestLayout>
         <Head title="Accedi" />
-        <div v-if="status" class="mb-4 rounded-2xl px-4 py-3 text-center text-sm font-medium text-primary-900 dark:text-primary-100" :style="{ background: 'color-mix(in srgb, var(--app-bg-accent) 100%, transparent)' }">
+        <div v-if="status" class="app-status-banner mb-4">
             {{ status }}
         </div>
         <form @submit.prevent="submit" class="space-y-5">
@@ -63,7 +63,7 @@ const submit = () => {
             </div>
             <div class="flex items-center gap-2">
                 <Checkbox name="remember" v-model:checked="form.remember" />
-                <span class="text-sm" :style="{ color: 'var(--app-text-soft)' }">Ricordami</span>
+                <span class="text-sm text-soft">Ricordami</span>
             </div>
             <div class="space-y-3 pt-2">
                 <PrimaryButton
@@ -76,15 +76,15 @@ const submit = () => {
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="block text-center text-sm font-medium transition hover:opacity-75" :style="{ color: 'var(--app-text-soft)' }"
+                    class="block text-center text-sm font-medium text-soft transition hover:opacity-75"
                 >
                     Password dimenticata?
                 </Link>
             </div>
         </form>
-        <div class="mt-8 text-center text-sm" :style="{ color: 'var(--app-text-soft)' }">
+        <div class="mt-8 text-center text-sm text-soft">
             Non hai un account?
-            <Link :href="route('register')" class="font-semibold text-primary-600 dark:text-primary-300 hover:underline">Registrati</Link>
+            <Link :href="route('register')" class="app-link">Registrati</Link>
         </div>
     </GuestLayout>
 </template>

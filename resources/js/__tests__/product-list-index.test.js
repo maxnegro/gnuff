@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductListIndex from '@/Pages/ProductList/Index.vue';
 import { inertiaRouter, resetTestState, setPageProps } from '@/__tests__/setup.js';
+import indexSource from '@/Pages/ProductList/Index.vue?raw';
 
 describe('ProductList/Index', () => {
     beforeEach(() => {
@@ -60,5 +61,51 @@ describe('ProductList/Index', () => {
         );
         expect(wrapper.text()).toContain('Lista creata!');
         expect(wrapper.get('input[placeholder="Nuova lista..."]').element.value).toBe('');
+    });
+
+    it('apre la modale inline pre-compilata per rinominare la lista', async () => {
+        inertiaRouter.put.mockImplementation((url, payload, options) => {
+            options.onSuccess?.();
+        });
+
+        const wrapper = mount(ProductListIndex);
+        const renameBtn = wrapper.findAll('button').find((b) => b.text() === 'Rinomina');
+        await renameBtn.trigger('click');
+
+        const input = wrapper.get('input[placeholder="Nuovo nome lista..."]');
+        expect(input.element.value).toBe('Dispensa');
+
+        await input.setValue('Dispensa Nuova');
+        await wrapper.get('form').trigger('submit.prevent');
+
+        expect(inertiaRouter.put).toHaveBeenCalledWith(
+            '/lists/1',
+            { name: 'Dispensa Nuova' },
+            expect.objectContaining({ onSuccess: expect.any(Function) }),
+        );
+        expect(wrapper.text()).toContain('Lista rinominata!');
+    });
+
+    it('apre la modale di conferma inline per eliminare la lista', async () => {
+        inertiaRouter.delete.mockImplementation((url, options) => {
+            options.onSuccess?.();
+        });
+
+        const wrapper = mount(ProductListIndex);
+        const deleteBtn = wrapper.findAll('button').find((b) => b.text() === 'Elimina');
+        await deleteBtn.trigger('click');
+
+        expect(wrapper.text()).toContain('Sei sicuro di voler eliminare la lista');
+        await wrapper.get('[data-test="confirm-accept"]').trigger('click');
+
+        expect(inertiaRouter.delete).toHaveBeenCalledWith(
+            '/lists/1',
+            expect.objectContaining({ onSuccess: expect.any(Function) }),
+        );
+        expect(wrapper.text()).toContain('Lista eliminata!');
+    });
+
+    it('non usa window.prompt o window.confirm nel sorgente', () => {
+        expect(indexSource).not.toMatch(/\b(prompt|confirm)\s*\(/);
     });
 });

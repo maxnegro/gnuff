@@ -32,7 +32,7 @@ describe('ProductRatingModal', () => {
         resetTestState();
     });
 
-    it('recupera il prodotto da EAN e passa allo step dati', async () => {
+    it('recupera il prodotto già valutato da EAN, mostra prima read-only e passa a modifica al click', async () => {
         axiosMock.get.mockResolvedValue({
             data: {
                 product: {
@@ -40,6 +40,7 @@ describe('ProductRatingModal', () => {
                     image_url: 'https://example.test/yogurt.jpg',
                 },
                 rating: 'gnuf',
+                rating_id: 99,
             },
         });
 
@@ -54,9 +55,69 @@ describe('ProductRatingModal', () => {
         await flushPromises();
 
         expect(axiosMock.get).toHaveBeenCalledWith('/product/800123');
+        expect(wrapper.find('[data-test="readonly-product-view"]').exists()).toBe(true);
         expect(wrapper.text()).toContain('Yogurt');
         expect(wrapper.text()).toContain('EAN: 800123');
-        expect(wrapper.find('select').element.value).toBe('gnuf');
+        expect(wrapper.text()).toContain('Valutazione attuale');
+        expect(wrapper.text()).toContain('Gnuf');
+        expect(wrapper.find('[role="radiogroup"]').exists()).toBe(false);
+
+        await wrapper.get('[data-test="edit-rating-btn"]').trigger('click');
+
+        expect(wrapper.find('[data-test="readonly-product-view"]').exists()).toBe(false);
+        expect(wrapper.get('[role="radio"][data-value="gnuf"]').attributes('aria-checked')).toBe('true');
+        expect(wrapper.find('[data-test="remove-rating"]').exists()).toBe(true);
+    });
+
+    it('recupera un prodotto non valutato da EAN e passa direttamente allo step dati', async () => {
+        axiosMock.get.mockResolvedValue({
+            data: {
+                product: {
+                    name: 'Biscotti',
+                    image_url: 'https://example.test/biscotti.jpg',
+                },
+                rating: null,
+            },
+        });
+
+        const wrapper = mount(ProductRatingModal, {
+            props: {
+                modelValue: true,
+            },
+        });
+
+        await wrapper.get('input[placeholder="EAN (barcode)"]').setValue('800999');
+        await wrapper.get('form').trigger('submit.prevent');
+        await flushPromises();
+
+        expect(wrapper.find('[data-test="readonly-product-view"]').exists()).toBe(false);
+        expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
+    });
+
+    it('mostra prima read-only quando readOnlyIfRated è true (flusso Scanner)', async () => {
+        const wrapper = mount(ProductRatingModal, {
+            props: {
+                modelValue: false,
+                initialStep: 'dati',
+                initialForm: {
+                    barcode: '800123',
+                    name: 'Yogurt',
+                    image_url: 'https://example.test/yogurt.jpg',
+                    rating: 'ok',
+                },
+                ratingId: 42,
+                readOnlyIfRated: true,
+            },
+        });
+
+        await wrapper.setProps({ modelValue: true });
+        await flushPromises();
+
+        expect(wrapper.find('[data-test="readonly-product-view"]').exists()).toBe(true);
+        expect(wrapper.text()).toContain('Ok');
+
+        await wrapper.get('[data-test="edit-rating-btn"]').trigger('click');
+        expect(wrapper.get('[role="radio"][data-value="ok"]').attributes('aria-checked')).toBe('true');
     });
 
     it('salva la valutazione ed emette gli eventi di chiusura', async () => {
@@ -77,7 +138,7 @@ describe('ProductRatingModal', () => {
         });
 
         await flushPromises();
-        await wrapper.get('select').setValue('gnuf');
+        await wrapper.get('[role="radio"][data-value="gnuf"]').trigger('click');
         await wrapper.get('form').trigger('submit.prevent');
         await flushPromises();
 

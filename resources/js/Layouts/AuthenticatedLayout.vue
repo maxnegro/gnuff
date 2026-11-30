@@ -37,18 +37,63 @@ async function changeActiveList(listId) {
         }
     });
 }
+import { onBeforeUnmount } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
+import Modal from '@/Components/Modal.vue';
 import NavLink from '@/Components/NavLink.vue';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import { Link } from '@inertiajs/vue3';
 
-const showingNavigationDropdown = ref(false);
+const showListSheet = ref(false);
+const navProgress = ref(0);
+const isNavigating = ref(false);
+
+const unbindStart = router.on?.('start', () => {
+    isNavigating.value = true;
+    navProgress.value = 25;
+});
+const unbindProgress = router.on?.('progress', (event) => {
+    if (event.detail?.progress?.percentage) {
+        navProgress.value = event.detail.progress.percentage;
+    }
+});
+const unbindFinish = router.on?.('finish', () => {
+    navProgress.value = 100;
+    setTimeout(() => {
+        isNavigating.value = false;
+        navProgress.value = 0;
+    }, 180);
+});
+
+onBeforeUnmount(() => {
+    unbindStart?.();
+    unbindProgress?.();
+    unbindFinish?.();
+});
+
+const navItems = [
+    { routeName: 'dashboard', label: 'Dashboard', icon: '🏠' },
+    { routeName: 'scanner', label: 'Scanner', icon: '📷' },
+    { routeName: 'product.list', label: 'Prodotti', icon: '📦' },
+    { routeName: 'lists.index', label: 'Liste', icon: '📋' },
+];
+
+function selectMobileList(listId) {
+    changeActiveList(listId);
+    showListSheet.value = false;
+}
 </script>
 
 <template>
     <div class="app-shell">
+        <div
+            v-if="isNavigating"
+            class="app-progress-bar"
+            role="progressbar"
+            aria-label="Caricamento pagina"
+            :style="{ width: `${navProgress}%` }"
+        />
         <nav class="app-nav sticky top-0 z-40">
             <!-- Primary Navigation Menu -->
             <div class="app-frame">
@@ -58,27 +103,21 @@ const showingNavigationDropdown = ref(false);
                         <div class="flex shrink-0 items-center">
                             <Link :href="route('dashboard')">
                                 <div class="app-logo-badge">
-                                    <ApplicationLogo class="block h-9 w-auto fill-current text-primary-700 dark:text-primary-300" />
+                                    <ApplicationLogo class="block h-9 w-auto fill-current text-primary-700" />
                                 </div>
                             </Link>
                         </div>
 
                         <!-- Navigation Links -->
                         <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                            <NavLink :href="route('dashboard')" :active="route().current('dashboard')" @click="showingNavigationDropdown = false">
-                                Dashboard
+                            <NavLink
+                                v-for="item in navItems"
+                                :key="item.routeName"
+                                :href="route(item.routeName)"
+                                :active="route().current(item.routeName)"
+                            >
+                                {{ item.label }}
                             </NavLink>
-                            <NavLink :href="route('scanner')" :active="route().current('scanner')" @click="showingNavigationDropdown = false">
-                                Scanner
-                            </NavLink>
-                            <NavLink :href="route('product.list')" :active="route().current('product.list')" @click="showingNavigationDropdown = false">
-                                Prodotti
-                            </NavLink>
-
-                            <NavLink :href="route('lists.index')" :active="route().current('lists.index')" @click="showingNavigationDropdown = false">
-                                Liste
-                            </NavLink>
-
                         </div>
                     </div>
 
@@ -114,81 +153,50 @@ const showingNavigationDropdown = ref(false);
                         </div>
                     </div>
 
-                    <!-- Hamburger -->
-                    <div class="-me-2 flex items-center sm:hidden">
-                        <button @click="
-                            showingNavigationDropdown =
-                            !showingNavigationDropdown
-                            "
-                            class="inline-flex items-center justify-center rounded-xl p-2 text-secondary-500 transition duration-150 ease-in-out hover:bg-secondary-100/80 hover:text-secondary-700 focus:outline-none dark:hover:bg-secondary-800/70 dark:hover:text-secondary-200">
-                            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                                <path :class="{
-                                    hidden: showingNavigationDropdown,
-                                    'inline-flex':
-                                        !showingNavigationDropdown,
-                                }" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 6h16M4 12h16M4 18h16" />
-                                <path :class="{
-                                    hidden: !showingNavigationDropdown,
-                                    'inline-flex':
-                                        showingNavigationDropdown,
-                                }" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                    <!-- Mobile Top Controls: Active List Pill + User Menu -->
+                    <div class="flex items-center gap-2 sm:hidden">
+                        <button
+                            v-if="allLists.length"
+                            type="button"
+                            data-test="mobile-list-pill"
+                            class="app-list-pill"
+                            @click="showListSheet = true"
+                        >
+                            <span class="truncate">{{ activeList?.name || 'Lista' }}</span>
+                            <span aria-hidden="true">▾</span>
                         </button>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Responsive Navigation Menu -->
-            <div :class="{
-                block: showingNavigationDropdown,
-                hidden: !showingNavigationDropdown,
-            }" class="app-surface-soft mx-4 mb-4 rounded-3xl sm:hidden">
-                <div class="space-y-1 pb-3 pt-2">
-                    <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')" @click="showingNavigationDropdown = false">
-                        Dashboard
-                    </ResponsiveNavLink>
-                    <ResponsiveNavLink :href="route('scanner')" :active="route().current('scanner')" @click="showingNavigationDropdown = false">
-                        Scanner
-                    </ResponsiveNavLink>
-                    <ResponsiveNavLink :href="route('product.list')" :active="route().current('product.list')" @click="showingNavigationDropdown = false">
-                        Prodotti
-                    </ResponsiveNavLink>
-                    <ResponsiveNavLink :href="route('lists.index')" :active="route().current('lists.index')" @click="showingNavigationDropdown = false">
-                        Liste
-                    </ResponsiveNavLink>
-                </div>
+                        <Dropdown align="right" width="48">
+                            <template #trigger>
+                                <button
+                                    type="button"
+                                    aria-label="Menu utente"
+                                    class="app-button-secondary rounded-full px-3 py-1.5 text-xs font-semibold"
+                                >
+                                    {{ $page.props.auth.user.name }}
+                                </button>
+                            </template>
 
-                <!-- Responsive Settings Options -->
-                <div class="border-t pb-1 pt-4" :style="{ borderColor: 'var(--app-border)' }">
-                    <div class="px-4">
-                        <div class="text-base font-medium" :style="{ color: 'var(--app-text)' }">
-                            {{ $page.props.auth.user.name }}
-                        </div>
-                        <div class="text-sm font-medium" :style="{ color: 'var(--app-text-soft)' }">
-                            {{ $page.props.auth.user.email }}
-                        </div>
-                    </div>
-
-                    <div class="mt-3 space-y-1">
-                        <ResponsiveNavLink :href="route('profile.edit')">
-                            Profile
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('logout')" method="post" as="button">
-                            Log Out
-                        </ResponsiveNavLink>
+                            <template #content>
+                                <DropdownLink :href="route('profile.edit')">
+                                    Profile
+                                </DropdownLink>
+                                <DropdownLink :href="route('logout')" method="post" as="button">
+                                    Log Out
+                                </DropdownLink>
+                            </template>
+                        </Dropdown>
                     </div>
                 </div>
             </div>
         </nav>
 
-        <!-- Barra selezione lista attiva -->
-        <div class="app-frame">
+        <!-- Barra selezione lista attiva (desktop) -->
+        <div class="app-frame hidden sm:block">
             <div class="app-surface-soft rounded-3xl px-6 py-4 sm:px-8 mt-2">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                     <div class="flex items-center gap-3">
-                        <span class="text-sm font-semibold" :style="{ color: 'var(--app-text)' }">Lista attiva:</span>
+                        <span class="text-sm font-semibold text-app">Lista attiva:</span>
                         <select v-model="activeListId" @change="e => changeActiveList(e.target.value)"
                             class="app-select min-w-[11rem] pr-8 text-sm">
                             <option v-for="list in allLists" :key="list.id" :value="list.id">
@@ -200,6 +208,25 @@ const showingNavigationDropdown = ref(false);
             </div>
         </div>
 
+        <!-- Bottom Sheet selezione lista attiva (mobile) -->
+        <Modal :show="showListSheet" max-width="sm" @close="showListSheet = false">
+            <div class="p-6" data-test="mobile-list-sheet">
+                <h2 class="text-lg font-semibold">Seleziona lista attiva</h2>
+                <div class="mt-4 space-y-2">
+                    <button
+                        v-for="list in allLists"
+                        :key="list.id"
+                        type="button"
+                        class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-semibold transition"
+                        :class="list.id === activeListId ? 'app-button-primary' : 'app-button-secondary'"
+                        @click="selectMobileList(list.id)"
+                    >
+                        <span class="truncate">{{ list.name }}</span>
+                        <span v-if="list.id === activeListId" aria-hidden="true">✓</span>
+                    </button>
+                </div>
+            </div>
+        </Modal>
 
         <div class="app-shell pb-10">
             <!-- Page Heading -->
@@ -210,9 +237,23 @@ const showingNavigationDropdown = ref(false);
             </header>
 
             <!-- Page Content -->
-            <main class="app-frame">
+            <main class="app-frame pb-20 sm:pb-0">
                 <slot />
             </main>
         </div>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="app-bottom-nav" aria-label="Navigazione mobile" data-test="bottom-nav">
+            <Link
+                v-for="item in navItems"
+                :key="item.routeName"
+                :href="route(item.routeName)"
+                class="app-bottom-nav-item"
+                :class="{ 'app-bottom-nav-item--active': route().current(item.routeName) }"
+            >
+                <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
+                <span>{{ item.label }}</span>
+            </Link>
+        </nav>
     </div>
 </template>
