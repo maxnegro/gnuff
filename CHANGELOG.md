@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.1] - 2026-11-30
+
+- Install script
+
 ## [1.0.0] - 2026-11-30
 
 - feat: enhance ProductRatingModal with read-only state for rated products and update tests (7783b41)
