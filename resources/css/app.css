@@ -226,4 +226,52 @@
 	.app-toast--error {
 		border-color: rgba(239, 68, 68, 0.45);
 	}
+
+	/* Navigation links — theme-aware using brand primary and CSS variables */
+	.app-nav-link {
+		@apply inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 transition duration-150 ease-in-out focus:outline-none;
+		color: var(--app-text-soft);
+	}
+
+	.app-nav-link:hover,
+	.app-nav-link:focus {
+		@apply border-primary-300;
+		color: var(--app-text);
+	}
+
+	.app-nav-link--active {
+		@apply border-primary-500 font-semibold;
+		color: var(--app-text);
+	}
+
+	.app-nav-link--active:hover,
+	.app-nav-link--active:focus {
+		@apply border-primary-600;
+		color: var(--app-text);
+	}
+
+	.app-nav-link-mobile {
+		@apply block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium transition duration-150 ease-in-out focus:outline-none;
+		color: var(--app-text-soft);
+	}
+
+	.app-nav-link-mobile:hover,
+	.app-nav-link-mobile:focus {
+		@apply border-primary-300;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-muted) 80%, transparent);
+	}
+
+	.app-nav-link-mobile--active {
+		@apply border-primary-500 font-semibold;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
+	}
+
+	.app-nav-link-mobile--active:hover,
+	.app-nav-link-mobile--active:focus {
+		@apply border-primary-600;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
+	}
 }

@@ -30,19 +30,19 @@ Elimina il codice notifica duplicato in ogni pagina (`v-if="notification"` + cla
 
 ---
 
-## Step 2 — NavLink e ResponsiveNavLink allineati al design system
+## Step 2 — NavLink e ResponsiveNavLink allineati al design system ✅
 
-**Branch:** `feat/nav-design-system`
+**Stato:** Completato — 56/56 test verdi, build ok
 
 Rimuove i colori `indigo-*` hardcoded (non sono il brand) e i `dark:` utility inline dove i CSS vars bastano.
 
-- [ ] Aggiungere `.app-nav-link`, `.app-nav-link--active` in `app.css`
-- [ ] Aggiungere `.app-nav-link-mobile`, `.app-nav-link-mobile--active` in `app.css`
-- [ ] Refactor `Components/NavLink.vue` — usare le nuove classi CSS
-- [ ] Refactor `Components/ResponsiveNavLink.vue` — usare le nuove classi CSS
-- [ ] Verificare visivamente: nessun `indigo-*` / `emerald-*` hardcoded rimasto
-- [ ] Test: link attivo ha stile corretto in light e dark
-- [ ] Test: nessuna regressione su `layouts.test.js`
+- [x] Aggiungere `.app-nav-link`, `.app-nav-link--active` in `app.css`
+- [x] Aggiungere `.app-nav-link-mobile`, `.app-nav-link-mobile--active` in `app.css`
+- [x] Refactor `Components/NavLink.vue` — usare le nuove classi CSS
+- [x] Refactor `Components/ResponsiveNavLink.vue` — usare le nuove classi CSS
+- [x] Verificare visivamente: nessun `indigo-*` / `emerald-*` hardcoded rimasto
+- [x] Test: link attivo ha stile corretto in light e dark (`nav-links.test.js`)
+- [x] Test: nessuna regressione su `layouts.test.js`
 
 ---
 
@@ -210,7 +210,7 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | Step | Stato |
 |------|-------|
 | 1 — AppToast | ✅ Completato |
-| 2 — NavLink design system | ⬜ Da fare |
+| 2 — NavLink design system | ✅ Completato |
 | 3 — Modal design system | ⬜ Da fare |
 | 4 — Rating selector visivo | ⬜ Da fare |
 | 5 — Product list card | ⬜ Da fare |
