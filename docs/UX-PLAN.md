@@ -1,0 +1,218 @@
+# Piano UX Premium — Gnuff
+
+Revisione completa dell'interfaccia per un'esperienza premium.
+Approccio mobile-first, supporto temi sistema chiaro/scuro, gestione CSS centralizzata.
+
+> Ogni step è indipendente, committabile e testabile.
+> Spunta ogni task al completamento.
+
+---
+
+## Step 1 — Componente `AppToast` + pulizia notifiche
+
+**Branch:** `feat/app-toast`
+
+Elimina il codice notifica duplicato in ogni pagina (`v-if="notification"` + classi dinamiche ripetute).
+
+- [ ] Creare `resources/js/Components/AppToast.vue`
+  - Props: `message: string`, `type: 'success' | 'error'`
+  - Transition CSS con `app-surface`, `app-border`, colori via CSS vars
+  - Auto-dismiss dopo 2.5 s
+- [ ] Creare `resources/js/composables/useToast.ts` — composable `show(msg, type)`
+- [ ] Aggiungere `.app-toast`, `.app-toast--success`, `.app-toast--error` in `app.css`
+- [ ] Sostituire il blocco notifica in `Pages/Product/List.vue` con `<AppToast>`
+- [ ] Sostituire il blocco notifica in `Pages/ProductList/Index.vue` con `<AppToast>`
+- [ ] Test: `AppToast` appare su successo e su errore
+- [ ] Test: scompare automaticamente dopo 2.5 s
+- [ ] Test: posizionamento corretto su viewport 375 px e desktop
+
+---
+
+## Step 2 — NavLink e ResponsiveNavLink allineati al design system
+
+**Branch:** `feat/nav-design-system`
+
+Rimuove i colori `indigo-*` hardcoded (non sono il brand) e i `dark:` utility inline dove i CSS vars bastano.
+
+- [ ] Aggiungere `.app-nav-link`, `.app-nav-link--active` in `app.css`
+- [ ] Aggiungere `.app-nav-link-mobile`, `.app-nav-link-mobile--active` in `app.css`
+- [ ] Refactor `Components/NavLink.vue` — usare le nuove classi CSS
+- [ ] Refactor `Components/ResponsiveNavLink.vue` — usare le nuove classi CSS
+- [ ] Verificare visivamente: nessun `indigo-*` / `emerald-*` hardcoded rimasto
+- [ ] Test: link attivo ha stile corretto in light e dark
+- [ ] Test: nessuna regressione su `layouts.test.js`
+
+---
+
+## Step 3 — `Modal.vue` refactor nel design system
+
+**Branch:** `feat/modal-design-system`
+
+`Modal.vue` usa ancora `bg-gray-500 opacity-75` e `bg-white` hardcoded, ignorando il design system.
+
+- [ ] Aggiungere `.app-modal-overlay` e `.app-modal-content` in `app.css`
+  - Overlay: `bg-slate-950/55 backdrop-blur-sm`
+  - Contenuto: `app-panel` + `rounded-t-[28px] sm:rounded-[28px]` (bottom-sheet su mobile)
+- [ ] Refactor `Components/Modal.vue` — rimuovere classi hardcoded, usare le nuove
+- [ ] Allineare la transition (slide-up da basso su mobile, scale su desktop)
+- [ ] Verificare che `Profile/Edit.vue` e qualunque consumer di `Modal.vue` non regredisca
+- [ ] Test: apertura/chiusura animata
+- [ ] Test: chiusura con ESC e tap fuori area
+
+---
+
+## Step 4 — Rating selector visivo (da `<select>` a tasti emoji)
+
+**Branch:** `feat/rating-visual-selector`
+
+Il `<select>` di `RatingSelectForm.vue` è inadeguato per un'app che vive di emoji rating.
+Sostituire con griglia 2×2 di tasti grandi, visivamente selezionabili.
+
+- [ ] Aggiungere `.app-rating-btn` e `.app-rating-btn--active` in `app.css`
+- [ ] Refactor `Components/RatingSelectForm.vue`
+  - Rimuovere `<select>`
+  - Aggiungere `<div role="radiogroup">` con un `<button role="radio">` per ogni opzione
+  - Gestire `aria-checked`, keyboard navigation (Tab + Space/Enter)
+- [ ] Verificare che `ProductRatingModal.vue` passi correttamente `v-model:rating`
+- [ ] Test: selezione visiva funziona su tutti i viewport
+- [ ] Test: stato attivo distinguibile in light e dark
+- [ ] Test: navigazione tastiera (Tab + Space/Enter seleziona)
+- [ ] Test: nessuna regressione su `product-rating-modal.test.js`
+
+---
+
+## Step 5 — `Product/List.vue`: da tabella a lista card
+
+**Branch:** `feat/product-list-cards`
+
+La tabella HTML con `display:block` su mobile è frammentata e diverge visivamente dalla Dashboard.
+Uniformare alla struttura card già usata nelle valutazioni recenti.
+
+- [ ] Rimuovere la `<table>` e il blocco `<style scoped>` con `display:block`
+- [ ] Implementare lista di card con struttura identica alla Dashboard:
+  - `app-surface-soft rounded-3xl p-4` per ogni card
+  - Immagine `h-16 w-16 rounded-2xl object-cover`
+  - Nome, barcode, emoji rating
+- [ ] Aggiungere feedback touch: `active:scale-[0.98]` sulle card cliccabili
+- [ ] Spostare ricerca + controllo "mostra tutti" in un header sticky su mobile
+- [ ] Mantenere sort (per nome, barcode, rating) — spostarlo in un menu contestuale o header colonna
+- [ ] Test: prodotti renderizzati come card (aggiornare `product-list-page.test.js`)
+- [ ] Test: ricerca filtra correttamente
+- [ ] Test: nessun scroll orizzontale su 375 px
+
+---
+
+## Step 6 — `ProductList/Index.vue`: modal inline per rename/delete
+
+**Branch:** `feat/list-inline-modals`
+
+`prompt()` e `confirm()` nativi del browser sono out-of-brand e bloccanti.
+
+- [ ] Creare `Components/AppConfirmModal.vue`
+  - Slot per messaggio di conferma
+  - Due pulsanti: Conferma (`app-button-danger`) / Annulla (`app-button-secondary`)
+  - Emette `confirm` e `cancel`
+- [ ] Creare `Components/AppInputModal.vue`
+  - Input testuale pre-compilabile
+  - Due pulsanti: Salva / Annulla
+  - Emette `confirm(value)` e `cancel`
+- [ ] Sostituire `renameList()` — usa `AppInputModal` invece di `prompt()`
+- [ ] Sostituire `deleteList()` — usa `AppConfirmModal` invece di `confirm()`
+- [ ] Migliorare UI card lista:
+  - Badge "owner" con `.app-badge`
+  - Lista membri come testo compatto con separatore `·`
+- [ ] Aggiungere `.app-badge` in `app.css`
+- [ ] Test: rename lista mostra modal con input pre-compilato
+- [ ] Test: delete lista mostra modal di conferma
+- [ ] Test: nessun `window.prompt` / `window.confirm` nel sorgente
+
+---
+
+## Step 7 — Layout mobile: bottom nav + barra lista collassabile
+
+**Branch:** `feat/layout-mobile-nav`
+
+Su mobile la barra "Lista attiva" occupa spazio; manca una navigazione bottom-fixed comoda col pollice.
+
+- [ ] Aggiungere `.app-bottom-nav` e `.app-bottom-nav-item` in `app.css`
+  - `fixed bottom-0`, `height: 4rem`, backdrop blur, `pb: env(safe-area-inset-bottom)`
+  - Visibile solo su `< sm` (`sm:hidden`)
+- [ ] Aggiungere al `tailwind.config.js` il valore `safe` per il padding bottom (safe area iPhone)
+- [ ] Refactor `AuthenticatedLayout.vue`:
+  - Aggiungere `<nav class="app-bottom-nav">` con i 4 link (Dashboard, Scanner, Prodotti, Liste)
+  - Nascondere il menu hamburger su mobile quando la bottom nav è presente
+  - Collassare la barra "Lista attiva" in un pill compatto nel nav su mobile, espandibile con bottom sheet
+- [ ] Aggiungere `pb-20 sm:pb-0` al `<main>` per evitare contenuto coperto dalla bottom nav
+- [ ] Test: bottom nav presente su viewport 375 px (aggiornare `layouts.test.js`)
+- [ ] Test: bottom nav assente su viewport 768 px+
+- [ ] Test: i 4 link della bottom nav navigano correttamente
+- [ ] Test: nessun contenuto coperto dalla bottom nav
+
+---
+
+## Step 8 — Pulizia globale: CSS vars vs `dark:` utility inline
+
+**Branch:** `feat/css-vars-cleanup`
+
+Centinaia di classi `dark:hover:bg-slate-800/80` e `:style="{ color: 'var(...)' }"` sparse nei componenti.
+Centralizzare tutto in utility classes in `app.css`.
+
+- [ ] Aggiungere in `app.css @layer utilities`:
+  - `.text-soft` → `color: var(--app-text-soft)`
+  - `.text-app` → `color: var(--app-text)`
+  - `.border-app` → `border-color: var(--app-border)`
+  - `.bg-app` → `background-color: var(--app-bg)`
+  - `.app-hover` → sostituisce `dark:hover:bg-slate-800/80` nei componenti
+- [ ] Sostituire tutti i `:style="{ color: 'var(--app-text-soft)' }"` con `.text-soft`
+- [ ] Sostituire tutti i `:style="{ borderColor: 'var(--app-border)' }"` con `.border-app`
+- [ ] Sostituire tutti i `:style="{ background: 'color-mix(...)' }"` con classi `app-surface-*` già definite
+- [ ] Rimuovere `dark:hover:bg-slate-800/80` e simili — usare `.app-hover`
+- [ ] Rimuovere `dark:text-primary-300` / `dark:text-emerald-*` hardcoded dove non necessari
+- [ ] Grep di verifica finale: `dark:bg-slate`, `dark:text-slate`, `:style="{ color` → 0 occorrenze nei `.vue`
+- [ ] Test: nessuna regressione visiva in light e dark
+- [ ] Test: suite completa verde — `vendor/bin/sail artisan test --compact`
+
+---
+
+## Step 9 — Micro-interazioni e polish finale
+
+**Branch:** `feat/micro-interactions`
+
+Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
+
+- [ ] **Touch feedback** — collegare `.touch-feedback` (già in `app.css`) con `@touchstart`/`@touchend` sulle card cliccabili di Dashboard e lista prodotti
+- [ ] **Skeleton loader** — mostrare `.skeleton-loader` (già in `app.css`) mentre l'immagine prodotto carica
+- [ ] **Transizione di pagina Inertia** — aggiungere progress bar in `AuthenticatedLayout.vue` via `router.on('progress', …)`
+- [ ] **Empty state** — sostituire i testi piatti con icona emoji grande + testo warm in tutte le pagine
+- [ ] **ProductRatingModal su mobile** — transizione bottom-sheet (slide-up) coerente con `Modal.vue` (Step 3)
+- [ ] **Focus ring** — verificare che `.app-input:focus` sia visibile e coerente su tutti gli input
+- [ ] Aggiungere `.app-page-enter-active` / `.app-page-leave-active` per transition di pagina leggere
+- [ ] Test: nessuna regressione sulla suite esistente
+- [ ] Test: Lighthouse mobile — CLS e INP non peggiorano rispetto alla baseline
+
+---
+
+## Checklist trasversale (da tenere verde ad ogni step)
+
+- [ ] `vendor/bin/sail artisan test --compact` verde
+- [ ] `vendor/bin/sail npm run build` senza errori
+- [ ] Nessuna classe `indigo-*` / `emerald-*` hardcoded introdotta
+- [ ] Nessun `window.prompt()` / `window.confirm()` nel sorgente
+- [ ] Viewport 375 px: nessun scroll orizzontale
+- [ ] Light e dark: contrasto testo/sfondo adeguato
+
+---
+
+## Progressi
+
+| Step | Stato |
+|------|-------|
+| 1 — AppToast | ⬜ Da fare |
+| 2 — NavLink design system | ⬜ Da fare |
+| 3 — Modal design system | ⬜ Da fare |
+| 4 — Rating selector visivo | ⬜ Da fare |
+| 5 — Product list card | ⬜ Da fare |
+| 6 — List inline modals | ⬜ Da fare |
+| 7 — Bottom nav mobile | ⬜ Da fare |
+| 8 — CSS vars cleanup | ⬜ Da fare |
+| 9 — Micro-interazioni | ⬜ Da fare |
