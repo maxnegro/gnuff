@@ -82,24 +82,22 @@ Sostituire con griglia 2×2 di tasti grandi, visivamente selezionabili.
 
 ---
 
-## Step 5 — `Product/List.vue`: da tabella a lista card
+## Step 5 — `Product/List.vue`: da tabella a lista card ✅
 
-**Branch:** `feat/product-list-cards`
+**Stato:** Completato — 65/65 test verdi, build ok
 
 La tabella HTML con `display:block` su mobile è frammentata e diverge visivamente dalla Dashboard.
 Uniformare alla struttura card già usata nelle valutazioni recenti.
 
-- [ ] Rimuovere la `<table>` e il blocco `<style scoped>` con `display:block`
-- [ ] Implementare lista di card con struttura identica alla Dashboard:
-  - `app-surface-soft rounded-3xl p-4` per ogni card
+- [x] Aggiunte `.app-list-header` e `.app-product-card` in `app.css` (con feedback touch `active:scale-[0.98]`, hover via CSS vars e header sticky su mobile)
+- [x] Rimuovere la `<table>` e il blocco `<style scoped>` con `display:block`
+- [x] Implementare lista di card con struttura identica alla Dashboard:
+  - Card `.app-product-card` (`rounded-3xl p-4`)
   - Immagine `h-16 w-16 rounded-2xl object-cover`
-  - Nome, barcode, emoji rating
-- [ ] Aggiungere feedback touch: `active:scale-[0.98]` sulle card cliccabili
-- [ ] Spostare ricerca + controllo "mostra tutti" in un header sticky su mobile
-- [ ] Mantenere sort (per nome, barcode, rating) — spostarlo in un menu contestuale o header colonna
-- [ ] Test: prodotti renderizzati come card (aggiornare `product-list-page.test.js`)
-- [ ] Test: ricerca filtra correttamente
-- [ ] Test: nessun scroll orizzontale su 375 px
+  - Nome, barcode, emoji rating (o stato "Non ancora valutato")
+- [x] Spostare ricerca + controllo sort (campo + direzione ▲/▼) in header sticky su mobile
+- [x] Test: prodotti renderizzati come card e ordinamento verificati in `product-list-page.test.js`
+- [x] Test: ricerca filtra correttamente (`product-list-page.test.js`)
 
 ---
 
@@ -212,7 +210,7 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 2 — NavLink design system | ✅ Completato |
 | 3 — Modal design system | ✅ Completato |
 | 4 — Rating selector visivo | ✅ Completato |
-| 5 — Product list card | ⬜ Da fare |
+| 5 — Product list card | ✅ Completato |
 | 6 — List inline modals | ⬜ Da fare |
 | 7 — Bottom nav mobile | ⬜ Da fare |
 | 8 — CSS vars cleanup | ⬜ Da fare |

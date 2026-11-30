@@ -12,48 +12,76 @@
     </section>
 
     <section class="app-panel app-panel-pad">
-      <div class="mb-4 flex flex-col gap-3">
-        <input v-model="search" type="text" placeholder="Cerca per nome o barcode..." class="app-input w-full" />
+      <div class="app-list-header">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <input
+            v-model="search"
+            type="text"
+            placeholder="Cerca per nome o barcode..."
+            class="app-input w-full sm:flex-1"
+          />
+          <div class="flex items-center gap-2">
+            <select
+              v-model="sort.field"
+              aria-label="Ordina per"
+              class="app-select flex-1 sm:w-40"
+            >
+              <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
+                Ordina: {{ opt.label }}
+              </option>
+            </select>
+            <button
+              type="button"
+              @click="toggleSortDirection"
+              :aria-label="sort.direction === 'asc' ? 'Ordine crescente' : 'Ordine decrescente'"
+              class="app-button-secondary px-3 py-2.5 text-xs font-semibold"
+              data-test="sort-direction"
+            >
+              {{ sort.direction === 'asc' ? '▲' : '▼' }}
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="overflow-x-auto rounded-[24px] border" :style="{ borderColor: 'var(--app-border)', background: 'color-mix(in srgb, var(--app-surface-strong) 90%, transparent)' }">
-      <table class="min-w-full text-sm">
-        <thead>
-          <tr :style="{ background: 'color-mix(in srgb, var(--app-bg-muted) 100%, transparent)' }">
-            <th v-for="field in tableFields" :key="field" class="px-3 py-3 text-left cursor-pointer select-none text-xs font-semibold uppercase tracking-[0.18em]"
-                @click="sortableFields.includes(field) && sortBy(field)"
-                :class="sortableFields.includes(field) ? 'hover:bg-primary-50 dark:hover:bg-slate-800/80' : ''">
-              {{ fieldLabels[field] }}
-              <span v-if="sort.field === field">
-                {{ sort.direction === 'asc' ? '▲' : '▼' }}
-              </span>
-            </th>
-            <th class="px-3 py-3 text-left cursor-pointer select-none text-xs font-semibold uppercase tracking-[0.18em] hover:bg-primary-50 dark:hover:bg-slate-800/80"
-                @click="sortBy('rating')">
-              Valore
-              <span v-if="sort.field === 'rating'">
-                {{ sort.direction === 'asc' ? '▲' : '▼' }}
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="product in filteredProducts" :key="product.id" class="cursor-pointer border-b transition hover:bg-primary-50/70 dark:hover:bg-slate-800/70" :style="{ borderColor: 'var(--app-border)' }" @click="openEditModal(product)">
-            <td class="px-3 py-3 font-medium">{{ product.name }}</td>
-            <td class="px-3 py-3 font-mono text-xs sm:text-sm">{{ product.barcode }}</td>
-            <td class="px-3 py-3">
-              <img :src="product.image_url || placeholder" @error="handleImageError"
-                loading="lazy" alt="img" class="h-12 w-12 rounded-2xl object-cover" />
-            </td>
-            <td class="px-3 py-3 whitespace-nowrap">
-              <span class="text-xl">{{ ratingEmojis[ratings[product.id]?.value] || '' }}</span>
-              <span v-if="ratings[product.id]?.value"> ({{ ratings[product.id].value }})</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="filteredProducts.length" class="space-y-3" data-test="product-card-list">
+        <div
+          v-for="product in filteredProducts"
+          :key="product.id"
+          class="app-product-card"
+          data-test="product-card"
+          role="button"
+          tabindex="0"
+          @click="openEditModal(product)"
+          @keydown.enter="openEditModal(product)"
+          @keydown.space.prevent="openEditModal(product)"
+        >
+          <div class="flex items-center gap-4">
+            <img
+              :src="product.image_url || placeholder"
+              @error="handleImageError"
+              loading="lazy"
+              :alt="product.name || 'Immagine prodotto'"
+              class="h-16 w-16 flex-shrink-0 rounded-2xl object-cover"
+            />
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold leading-snug truncate">{{ product.name }}</h3>
+              <p class="mt-0.5 font-mono text-xs" :style="{ color: 'var(--app-text-soft)' }">
+                {{ product.barcode }}
+              </p>
+              <p v-if="ratings[product.id]?.value" class="mt-1 text-xl">
+                {{ ratingEmojis[ratings[product.id].value] }}
+                <span class="text-sm font-medium">{{ ratings[product.id].value }}</span>
+              </p>
+              <p v-else class="mt-1 text-xs" :style="{ color: 'var(--app-text-soft)' }">
+                Non ancora valutato
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div v-if="filteredProducts.length === 0" class="app-empty-state text-center" :style="{ color: 'var(--app-text-soft)' }">Nessun prodotto trovato.</div>
+      <div v-else class="app-empty-state text-center" :style="{ color: 'var(--app-text-soft)' }">
+        Nessun prodotto trovato.
+      </div>
     </section>
 
     <ProductRatingModal
@@ -117,9 +145,11 @@ const sort = ref({ field: 'name', direction: 'asc' });
 const ratings = ref({});
 const showAll = ref(false); // default: solo con valutazione
 
-const tableFields = ['name', 'barcode', 'image_url'];
-const sortableFields = ['name', 'barcode'];
-const fieldLabels = { name: 'Nome', barcode: 'Barcode', image_url: 'Immagine' };
+const sortOptions = [
+  { value: 'name', label: 'Nome' },
+  { value: 'barcode', label: 'Barcode' },
+  { value: 'rating', label: 'Valore' },
+];
 const fetchProducts = async () => {
   // console.log('fetchProducts chiamata, activeListId:', activeListId.value);
   if (!activeListId.value) {
@@ -189,6 +219,10 @@ function toggleShowAll() {
   showAll.value = !showAll.value;
 }
 
+function toggleSortDirection() {
+  sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
+}
+
 function sortBy(field) {
   if (sort.value.field === field) {
     sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
@@ -213,11 +247,3 @@ watch(activeListId, () => {
 // Primo caricamento
 fetchProducts();
 </script>
-
-<style scoped>
-@media (max-width: 640px) {
-  table, thead, tbody, th, td, tr { display: block; }
-  th, td { padding: 0.5rem 0.25rem; }
-  tr { margin-bottom: 1rem; }
-}
-</style>

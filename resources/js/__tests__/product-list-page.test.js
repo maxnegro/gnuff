@@ -48,11 +48,14 @@ describe('Product/List page', () => {
 
         await flushPromises();
 
+        expect(wrapper.find('table').exists()).toBe(false);
+        expect(wrapper.findAll('[data-test="product-card"]')).toHaveLength(1);
         expect(wrapper.text()).toContain('Pasta');
         expect(wrapper.text()).not.toContain('Latte');
 
         await wrapper.get('button').trigger('click');
 
+        expect(wrapper.findAll('[data-test="product-card"]')).toHaveLength(2);
         expect(wrapper.text()).toContain('Latte');
     });
 
@@ -87,9 +90,32 @@ describe('Product/List page', () => {
         const images = wrapper.findAll('img');
         expect(images.length).toBeGreaterThan(0);
 
-        // Check that image tags have onerror handlers (for fallback)
+        // Check that image tags have descriptive alt
         for (const img of images) {
-            expect(img.attributes('alt')).toBe('img');
+            expect(img.attributes('alt')).toBeTruthy();
         }
+    });
+
+    it('permette di ordinare i prodotti e invertire la direzione', async () => {
+        const wrapper = mount(ProductListPage, {
+            global: {
+                stubs: {
+                    ProductRatingModal: true,
+                },
+            },
+        });
+
+        await flushPromises();
+        await wrapper.get('button').trigger('click');
+
+        let cards = wrapper.findAll('[data-test="product-card"]');
+        expect(cards[0].text()).toContain('Latte');
+        expect(cards[1].text()).toContain('Pasta');
+
+        await wrapper.get('[data-test="sort-direction"]').trigger('click');
+
+        cards = wrapper.findAll('[data-test="product-card"]');
+        expect(cards[0].text()).toContain('Pasta');
+        expect(cards[1].text()).toContain('Latte');
     });
 });

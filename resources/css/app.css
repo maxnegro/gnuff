@@ -317,4 +317,31 @@
 		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
 		box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.14);
 	}
+
+	/* Product list sticky filter bar & interactive cards */
+	.app-list-header {
+		@apply sticky top-16 z-20 -mx-4 mb-4 flex flex-col gap-3 px-4 py-3 sm:static sm:mx-0 sm:px-0 sm:py-0;
+		background: color-mix(in srgb, var(--app-surface-strong) 92%, transparent);
+		backdrop-filter: blur(16px);
+	}
+
+	@media (min-width: 640px) {
+		.app-list-header {
+			background: transparent;
+			backdrop-filter: none;
+		}
+	}
+
+	.app-product-card {
+		@apply rounded-3xl p-4 cursor-pointer transition duration-150 active:scale-[0.98];
+		background: color-mix(in srgb, var(--app-surface) 75%, transparent);
+		border: 1px solid var(--app-border);
+		box-shadow: var(--app-shadow-soft);
+		backdrop-filter: blur(16px);
+	}
+
+	.app-product-card:hover {
+		border-color: rgba(34, 197, 94, 0.4);
+		background: color-mix(in srgb, var(--app-bg-accent) 28%, var(--app-surface));
+	}
 }
