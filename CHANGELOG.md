@@ -1,8 +1,13 @@
 # Changelog
 
+## [1.0.2] - 2026-11-30
+
+- feat: update deployment scripts to include development dependencies and prune after build (368a532)
+- feat: update CHANGELOG.md for version 1.0.1 with install script entry (2eb9320)
+
 ## [1.0.1] - 2026-11-30
 
-- Install script
+- feat: add deploy script for automated deployment process (e0732c4)
 
 ## [1.0.0] - 2026-11-30
 
