@@ -211,7 +211,7 @@
 
 	/* Toast notification — fixed bottom-center, theme-aware */
 	.app-toast {
-		@apply fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-2xl px-5 py-3 text-sm font-semibold;
+		@apply fixed bottom-20 left-1/2 z-[100] -translate-x-1/2 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
 		background: var(--app-surface-strong);
 		border: 1px solid var(--app-border);
 		color: var(--app-text);
@@ -350,6 +350,31 @@
 		@apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
 		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
 		color: var(--app-text);
+		border: 1px solid var(--app-border);
+	}
+
+	/* Mobile bottom navigation bar & active list pill */
+	.app-bottom-nav {
+		@apply fixed bottom-0 inset-x-0 z-40 flex items-center justify-around px-2 pb-safe sm:hidden;
+		background: color-mix(in srgb, var(--app-surface-strong) 94%, transparent);
+		border-top: 1px solid var(--app-border);
+		backdrop-filter: blur(18px);
+		min-height: 4rem;
+	}
+
+	.app-bottom-nav-item {
+		@apply flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition;
+		color: var(--app-text-soft);
+	}
+
+	.app-bottom-nav-item--active {
+		@apply font-semibold text-primary-600 dark:text-primary-400;
+	}
+
+	.app-list-pill {
+		@apply inline-flex max-w-[9.5rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--app-bg-accent) 55%, var(--app-surface-strong));
 		border: 1px solid var(--app-border);
 	}
 }

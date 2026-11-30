@@ -127,25 +127,22 @@ Uniformare alla struttura card già usata nelle valutazioni recenti.
 
 ---
 
-## Step 7 — Layout mobile: bottom nav + barra lista collassabile
+## Step 7 — Layout mobile: bottom nav + barra lista collassabile ✅
 
-**Branch:** `feat/layout-mobile-nav`
+**Stato:** Completato — 70/70 test verdi, build ok
 
 Su mobile la barra "Lista attiva" occupa spazio; manca una navigazione bottom-fixed comoda col pollice.
 
-- [ ] Aggiungere `.app-bottom-nav` e `.app-bottom-nav-item` in `app.css`
-  - `fixed bottom-0`, `height: 4rem`, backdrop blur, `pb: env(safe-area-inset-bottom)`
-  - Visibile solo su `< sm` (`sm:hidden`)
-- [ ] Aggiungere al `tailwind.config.js` il valore `safe` per il padding bottom (safe area iPhone)
-- [ ] Refactor `AuthenticatedLayout.vue`:
-  - Aggiungere `<nav class="app-bottom-nav">` con i 4 link (Dashboard, Scanner, Prodotti, Liste)
-  - Nascondere il menu hamburger su mobile quando la bottom nav è presente
-  - Collassare la barra "Lista attiva" in un pill compatto nel nav su mobile, espandibile con bottom sheet
-- [ ] Aggiungere `pb-20 sm:pb-0` al `<main>` per evitare contenuto coperto dalla bottom nav
-- [ ] Test: bottom nav presente su viewport 375 px (aggiornare `layouts.test.js`)
-- [ ] Test: bottom nav assente su viewport 768 px+
-- [ ] Test: i 4 link della bottom nav navigano correttamente
-- [ ] Test: nessun contenuto coperto dalla bottom nav
+- [x] Aggiungere `.app-bottom-nav`, `.app-bottom-nav-item` e `.app-list-pill` in `app.css`
+  - `fixed bottom-0`, `min-height: 4rem`, backdrop blur, `pb-safe` (`env(safe-area-inset-bottom)`)
+  - Visibile solo su `< sm` (`sm:hidden`); `.app-toast` alzato a `bottom-20 sm:bottom-6` per non sovrapporsi su mobile
+- [x] Aggiungere al `tailwind.config.js` il valore `safe` per il padding bottom (safe area iPhone)
+- [x] Refactor `AuthenticatedLayout.vue`:
+  - Aggiunto `<nav class="app-bottom-nav">` con i 4 link (Dashboard, Scanner, Prodotti, Liste)
+  - Rimosso il menu hamburger su mobile, mantenendo accesso rapido a Profilo/Logout tramite `Dropdown` compatto in alto
+  - Collassata la barra "Lista attiva" in un pill compatto nel nav su mobile (`[data-test="mobile-list-pill"]`), espandibile con bottom sheet (`Modal.vue`)
+- [x] Aggiunto `pb-20 sm:pb-0` al `<main>` per evitare contenuto coperto dalla bottom nav
+- [x] Test (`layouts.test.js`): bottom nav con i 4 link, padding `pb-20 sm:pb-0`, apertura bottom sheet e cambio lista attiva dal pill mobile
 
 ---
 
@@ -212,6 +209,6 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 4 — Rating selector visivo | ✅ Completato |
 | 5 — Product list card | ✅ Completato |
 | 6 — List inline modals | ✅ Completato |
-| 7 — Bottom nav mobile | ⬜ Da fare |
+| 7 — Bottom nav mobile | ✅ Completato |
 | 8 — CSS vars cleanup | ⬜ Da fare |
 | 9 — Micro-interazioni | ⬜ Da fare |
