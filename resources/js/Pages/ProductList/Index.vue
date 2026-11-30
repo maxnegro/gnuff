@@ -10,7 +10,7 @@
         <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
       </div>
     </section>
-    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center" :style="{ color: 'var(--app-text-soft)' }">Nessuna lista presente.</div>
+    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">Nessuna lista presente.</div>
     <div v-for="list in lists" :key="list.id" class="app-panel app-panel-pad">
       <div class="flex justify-between items-center mb-2">
         <div>
@@ -22,11 +22,11 @@
           <button v-if="list.owner_id === user.id" @click="deleteList(list)" class="app-button-danger px-3 py-1.5 text-xs">Elimina</button>
         </div>
       </div>
-      <div class="mb-2 text-xs" :style="{ color: 'var(--app-text-soft)' }">
+      <div class="mb-2 text-xs text-soft">
         Membri: {{ (list.users || []).map(u => u.name).join(' · ') }}
       </div>
       <div class="flex flex-wrap gap-2 mb-2">
-        <span v-for="product in list.products" :key="product.id" class="rounded-full px-3 py-1 text-xs font-medium" :style="{ background: 'color-mix(in srgb, var(--app-bg-muted) 100%, transparent)' }">{{ product.name }}</span>
+        <span v-for="product in list.products" :key="product.id" class="app-chip">{{ product.name }}</span>
       </div>
       <div class="mt-3 flex flex-col gap-2 sm:flex-row">
         <input v-model="inviteEmail[list.id]" placeholder="Invita utente (email)" class="app-input" />

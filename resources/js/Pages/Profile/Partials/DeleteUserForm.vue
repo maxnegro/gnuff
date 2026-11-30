@@ -41,10 +41,10 @@ const closeModal = () => {
 <template>
     <section class="space-y-6">
         <header>
-            <h2 class="text-lg font-semibold" :style="{ color: 'var(--app-text)' }">
+            <h2 class="text-lg font-semibold text-app">
                 Elimina Account
             </h2>
-            <p class="mt-2 text-sm" :style="{ color: 'var(--app-text-soft)' }">
+            <p class="mt-2 text-sm text-soft">
                 Una volta eliminato il tuo account, tutte le risorse e i dati verranno eliminati definitivamente. Prima di eliminare il tuo account, scarica tutti i dati che desideri conservare.
             </p>
         </header>
@@ -53,10 +53,10 @@ const closeModal = () => {
 
         <Modal :show="confirmingUserDeletion" @close="closeModal">
             <div class="p-6">
-                <h2 class="text-lg font-semibold" :style="{ color: 'var(--app-text)' }">
+                <h2 class="text-lg font-semibold text-app">
                     Sei sicuro di voler eliminare il tuo account?
                 </h2>
-                <p class="mt-2 text-sm" :style="{ color: 'var(--app-text-soft)' }">
+                <p class="mt-2 text-sm text-soft">
                     Una volta eliminato il tuo account, tutte le risorse e i dati verranno eliminati definitivamente. Inserisci la tua password per confermare.
                 </p>
                 <div class="mt-6">

@@ -25,10 +25,10 @@ const form = useForm({
 <template>
     <section>
         <header>
-            <h2 class="text-lg font-semibold" :style="{ color: 'var(--app-text)' }">
+            <h2 class="text-lg font-semibold text-app">
                 Informazioni Profilo
             </h2>
-            <p class="mt-2 text-sm" :style="{ color: 'var(--app-text-soft)' }">
+            <p class="mt-2 text-sm text-soft">
                 Aggiorna le informazioni del profilo e l'indirizzo email del tuo account.
             </p>
         </header>
@@ -47,13 +47,13 @@ const form = useForm({
             </div>
 
             <div v-if="mustVerifyEmail && user.email_verified_at === null">
-                <p class="text-sm" :style="{ color: 'var(--app-text-soft)' }">
+                <p class="text-sm text-soft">
                     Il tuo indirizzo email non è verificato.
-                    <Link :href="route('verification.send')" method="post" as="button" class="font-semibold text-primary-600 dark:text-primary-300 hover:underline">
+                    <Link :href="route('verification.send')" method="post" as="button" class="app-link">
                         Clicca qui per reinviare l'email di verifica.
                     </Link>
                 </p>
-                <div v-show="status === 'verification-link-sent'" class="mt-2 rounded-2xl px-4 py-3 text-sm font-medium text-primary-900 dark:text-primary-100" :style="{ background: 'color-mix(in srgb, var(--app-bg-accent) 100%, transparent)' }">
+                <div v-show="status === 'verification-link-sent'" class="app-status-banner mt-2 text-left">
                     Un nuovo link di verifica è stato inviato al tuo indirizzo email.
                 </div>
             </div>
@@ -61,7 +61,7 @@ const form = useForm({
             <div class="flex items-center gap-4 pt-2">
                 <PrimaryButton class="app-button-primary" :disabled="form.processing">Salva</PrimaryButton>
                 <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                    <p v-if="form.recentlySuccessful" class="text-sm" :style="{ color: 'var(--app-text-soft)' }">Salvato.</p>
+                    <p v-if="form.recentlySuccessful" class="text-sm text-soft">Salvato.</p>
                 </Transition>
             </div>
         </form>

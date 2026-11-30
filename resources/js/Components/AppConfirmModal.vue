@@ -27,7 +27,7 @@ defineEmits<{
     <Modal :show="show" max-width="sm" @close="$emit('cancel')">
         <div class="p-6">
             <h2 class="text-lg font-semibold">{{ title }}</h2>
-            <div class="mt-2 text-sm" :style="{ color: 'var(--app-text-soft)' }">
+            <div class="mt-2 text-sm text-soft">
                 <slot />
             </div>
             <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">

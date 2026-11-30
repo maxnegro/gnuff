@@ -70,7 +70,7 @@ function selectMobileList(listId) {
                         <div class="flex shrink-0 items-center">
                             <Link :href="route('dashboard')">
                                 <div class="app-logo-badge">
-                                    <ApplicationLogo class="block h-9 w-auto fill-current text-primary-700 dark:text-primary-300" />
+                                    <ApplicationLogo class="block h-9 w-auto fill-current text-primary-700" />
                                 </div>
                             </Link>
                         </div>
@@ -163,7 +163,7 @@ function selectMobileList(listId) {
             <div class="app-surface-soft rounded-3xl px-6 py-4 sm:px-8 mt-2">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                     <div class="flex items-center gap-3">
-                        <span class="text-sm font-semibold" :style="{ color: 'var(--app-text)' }">Lista attiva:</span>
+                        <span class="text-sm font-semibold text-app">Lista attiva:</span>
                         <select v-model="activeListId" @change="e => changeActiveList(e.target.value)"
                             class="app-select min-w-[11rem] pr-8 text-sm">
                             <option v-for="list in allLists" :key="list.id" :value="list.id">

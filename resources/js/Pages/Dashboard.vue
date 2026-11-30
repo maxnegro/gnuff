@@ -102,7 +102,7 @@ watch(
           <h2 class="text-lg font-semibold mb-4">Valutazioni recenti</h2>
           <div class="space-y-3">
             <div v-for="rating in ratings" :key="rating.id"
-              class="app-surface-soft rounded-3xl p-4 cursor-pointer transition hover:bg-primary-50/50 dark:hover:bg-slate-800/70"
+              class="app-product-card"
               @click="openEditModal(rating)">
               <div class="flex items-center gap-4">
                 <img :src="rating.product.image_url || placeholder" alt="Immagine prodotto"
@@ -110,7 +110,7 @@ watch(
                 <div class="flex-1 overflow-hidden">
                   <h3 class="font-semibold leading-snug">{{ rating.product.name }}</h3>
                   <p class="mt-1 text-xl">{{ emojiMap[rating.rating] }} <span class="text-sm font-medium">{{ rating.rating }}</span></p>
-                  <p class="mt-1 text-xs" :style="{ color: 'var(--app-text-soft)' }">
+                  <p class="mt-1 text-xs text-soft">
                     Valutato il {{ new Date(rating.updated_at).toLocaleDateString('it-IT') }}
                     <span v-if="rating.product_list && rating.product_list.name">
                       in <span class="font-medium">{{ rating.product_list.name }}</span>
@@ -124,7 +124,7 @@ watch(
             </div>
           </div>
         </div>
-        <div v-else class="app-panel app-empty-state text-center" :style="{ color: 'var(--app-text-soft)' }">
+        <div v-else class="app-panel app-empty-state text-center text-soft">
           <p class="text-lg">Non hai ancora fatto nessuna valutazione.</p>
           <p class="mt-2 text-sm">Inizia scansionando un codice o aggiungendo un nuovo prodotto.</p>
         </div>

@@ -65,21 +65,21 @@
             />
             <div class="flex-1 min-w-0">
               <h3 class="font-semibold leading-snug truncate">{{ product.name }}</h3>
-              <p class="mt-0.5 font-mono text-xs" :style="{ color: 'var(--app-text-soft)' }">
+              <p class="mt-0.5 font-mono text-xs text-soft">
                 {{ product.barcode }}
               </p>
               <p v-if="ratings[product.id]?.value" class="mt-1 text-xl">
                 {{ ratingEmojis[ratings[product.id].value] }}
                 <span class="text-sm font-medium">{{ ratings[product.id].value }}</span>
               </p>
-              <p v-else class="mt-1 text-xs" :style="{ color: 'var(--app-text-soft)' }">
+              <p v-else class="mt-1 text-xs text-soft">
                 Non ancora valutato
               </p>
             </div>
           </div>
         </div>
       </div>
-      <div v-else class="app-empty-state text-center" :style="{ color: 'var(--app-text-soft)' }">
+      <div v-else class="app-empty-state text-center text-soft">
         Nessun prodotto trovato.
       </div>
     </section>

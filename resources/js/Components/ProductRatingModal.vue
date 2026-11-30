@@ -370,9 +370,9 @@ async function submitManualForm() {
 <template>
   <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 backdrop-blur-sm">
     <div class="app-panel relative w-full max-w-lg p-6 sm:p-7">
-      <button @click="show = false" class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-secondary-500 transition hover:bg-secondary-100 hover:text-secondary-700 dark:text-slate-300 dark:hover:bg-secondary-800/70 dark:hover:text-white">✖</button>
+      <button @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
       <div class="mb-5 pr-10">
-        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600 dark:text-primary-300">Valutazione prodotto</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600">Valutazione prodotto</p>
       </div>
       <form v-if="manualStep === 'ean'" @submit.prevent="cercaEAN" class="flex flex-col gap-3">
         <input
@@ -388,7 +388,7 @@ async function submitManualForm() {
 <button type="submit" :disabled="manualFormLoading || !manualForm.barcode" class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
   Cerca prodotto
 </button>
-        <p v-if="manualFormError" class="text-red-500 dark:text-red-400">{{ manualFormError }}</p>
+        <p v-if="manualFormError" class="app-error-text">{{ manualFormError }}</p>
       </form>
       <div v-else-if="manualStep === 'dati'" class="flex flex-col gap-4">
         <ProductPreviewCard
@@ -458,7 +458,7 @@ async function submitManualForm() {
         />
       </div>
       <div v-else-if="manualStep === 'errore'" class="flex flex-col gap-3">
-        <p class="text-red-500 dark:text-red-400">Prodotto non trovato su OpenFoodFacts. Inserisci i dati manualmente.</p>
+        <p class="app-error-text">Prodotto non trovato su OpenFoodFacts. Inserisci i dati manualmente.</p>
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"

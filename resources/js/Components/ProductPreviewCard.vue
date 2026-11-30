@@ -1,7 +1,6 @@
 <template>
   <div
-    class="flex items-start gap-4 rounded-3xl p-4"
-    :style="{ background: 'color-mix(in srgb, var(--app-bg-muted) 100%, transparent)' }"
+    class="flex items-start gap-4 rounded-3xl bg-app-muted p-4"
   >
     <div class="flex flex-shrink-0 flex-col items-center">
       <img
@@ -27,7 +26,7 @@
     </div>
     <div class="flex flex-col gap-1 overflow-hidden">
       <div class="text-base font-bold leading-snug">{{ name || 'Nome non disponibile' }}</div>
-      <div class="text-xs font-medium" :style="{ color: 'var(--app-text-soft)' }">
+      <div class="text-xs font-medium text-soft">
         EAN: {{ barcode }}
       </div>
     </div>

@@ -36,10 +36,10 @@ const updatePassword = () => {
 <template>
     <section>
         <header>
-            <h2 class="text-lg font-semibold" :style="{ color: 'var(--app-text)' }">
+            <h2 class="text-lg font-semibold text-app">
                 Aggiorna Password
             </h2>
-            <p class="mt-2 text-sm" :style="{ color: 'var(--app-text-soft)' }">
+            <p class="mt-2 text-sm text-soft">
                 Assicurati che il tuo account utilizzi una password lunga e casuale per rimanere al sicuro.
             </p>
         </header>
@@ -66,7 +66,7 @@ const updatePassword = () => {
             <div class="flex items-center gap-4 pt-2">
                 <PrimaryButton class="app-button-primary" :disabled="form.processing">Salva</PrimaryButton>
                 <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                    <p v-if="form.recentlySuccessful" class="text-sm" :style="{ color: 'var(--app-text-soft)' }">Salvato.</p>
+                    <p v-if="form.recentlySuccessful" class="text-sm text-soft">Salvato.</p>
                 </Transition>
             </div>
         </form>

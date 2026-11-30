@@ -24,10 +24,10 @@ const submit = () => {
 <template>
     <GuestLayout>
         <Head title="Password dimenticata" />
-        <div class="mb-4 text-sm text-center" :style="{ color: 'var(--app-text-soft)' }">
+        <div class="mb-4 text-sm text-center text-soft">
             Password dimenticata? Inserisci la tua email e riceverai un link per reimpostarla.
         </div>
-        <div v-if="status" class="mb-4 rounded-2xl px-4 py-3 text-center text-sm font-medium text-primary-900 dark:text-primary-100" :style="{ background: 'color-mix(in srgb, var(--app-bg-accent) 100%, transparent)' }">
+        <div v-if="status" class="app-status-banner mb-4">
             {{ status }}
         </div>
         <form @submit.prevent="submit" class="space-y-5">

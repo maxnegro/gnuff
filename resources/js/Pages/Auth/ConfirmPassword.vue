@@ -20,7 +20,7 @@ const submit = () => {
 <template>
     <GuestLayout>
         <Head title="Conferma Password" />
-        <div class="mb-4 text-sm text-center" :style="{ color: 'var(--app-text-soft)' }">
+        <div class="mb-4 text-sm text-center text-soft">
             Questa è un'area protetta dell'applicazione. Conferma la tua password prima di continuare.
         </div>
         <form @submit.prevent="submit" class="space-y-5">

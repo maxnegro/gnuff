@@ -13,6 +13,8 @@
 		--app-border: rgba(15, 23, 42, 0.09);
 		--app-text: #17212b;
 		--app-text-soft: #52606d;
+		--app-accent: #16a34a;
+		--app-danger: #dc2626;
 		--app-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
 		--app-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
 	}
@@ -28,6 +30,8 @@
 			--app-border: rgba(148, 163, 184, 0.18);
 			--app-text: #e5eef5;
 			--app-text-soft: #9fb0c2;
+			--app-accent: #4ade80;
+			--app-danger: #f87171;
 			--app-shadow: 0 24px 50px rgba(2, 6, 23, 0.45);
 			--app-shadow-soft: 0 16px 40px rgba(2, 6, 23, 0.3);
 		}
@@ -376,5 +380,93 @@
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-bg-accent) 55%, var(--app-surface-strong));
 		border: 1px solid var(--app-border);
+	}
+
+	/* Reusable theme-aware primitives */
+	.app-status-banner {
+		@apply rounded-2xl px-4 py-3 text-center text-sm font-medium;
+		background: var(--app-bg-accent);
+		color: var(--app-text);
+	}
+
+	.app-error-text {
+		@apply text-sm font-medium;
+		color: var(--app-danger);
+	}
+
+	.app-link {
+		@apply font-semibold hover:underline;
+		color: var(--app-accent);
+	}
+
+	.app-chip {
+		@apply rounded-full px-3 py-1 text-xs font-medium;
+		background: var(--app-bg-muted);
+		color: var(--app-text);
+	}
+
+	.app-icon-btn {
+		@apply inline-flex h-10 w-10 items-center justify-center rounded-full transition;
+		color: var(--app-text-soft);
+	}
+
+	.app-icon-btn:hover,
+	.app-icon-btn:focus-visible {
+		background: var(--app-bg-muted);
+		color: var(--app-text);
+		outline: none;
+	}
+
+	.app-checkbox {
+		@apply rounded shadow-sm focus:ring-primary-500;
+		border-color: var(--app-border);
+		background: var(--app-surface-strong);
+		color: var(--app-accent);
+	}
+
+	.app-dropdown-link {
+		@apply block w-full px-4 py-2 text-start text-sm leading-5 transition duration-150 ease-in-out focus:outline-none;
+		color: var(--app-text);
+	}
+
+	.app-dropdown-link:hover,
+	.app-dropdown-link:focus {
+		background: var(--app-bg-muted);
+	}
+}
+
+@layer utilities {
+	.text-soft {
+		color: var(--app-text-soft);
+	}
+
+	.text-app {
+		color: var(--app-text);
+	}
+
+	.border-app {
+		border-color: var(--app-border);
+	}
+
+	.bg-app {
+		background-color: var(--app-bg);
+	}
+
+	.bg-app-muted {
+		background-color: var(--app-bg-muted);
+	}
+
+	.bg-app-accent {
+		background-color: var(--app-bg-accent);
+	}
+
+	.app-hover {
+		transition: background-color 0.15s ease, color 0.15s ease;
+	}
+
+	.app-hover:hover,
+	.app-hover:focus-visible {
+		background: color-mix(in srgb, var(--app-bg-muted) 90%, transparent);
+		color: var(--app-text);
 	}
 }

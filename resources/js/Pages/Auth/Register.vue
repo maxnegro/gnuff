@@ -48,9 +48,9 @@ const submit = () => {
                 <PrimaryButton class="w-full app-button-primary" :class="{ 'opacity-60': form.processing }" :disabled="form.processing">
                     Registrati
                 </PrimaryButton>
-                <div class="text-center text-sm" :style="{ color: 'var(--app-text-soft)' }">
+                <div class="text-center text-sm text-soft">
                     Hai già un account?
-                    <Link :href="route('login')" class="font-semibold text-primary-600 dark:text-primary-300 hover:underline">Accedi</Link>
+                    <Link :href="route('login')" class="app-link">Accedi</Link>
                 </div>
             </div>
         </form>

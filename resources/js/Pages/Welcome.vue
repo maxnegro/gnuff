@@ -40,7 +40,7 @@ function handleImageError() {
                             <img src="/img/icon-192.png" alt="Logo" class="h-28 w-28 rounded-[28px] object-cover" />
                         </div>
                     </div>
-                    <p class="text-base font-medium" :style="{ color: 'var(--app-text-soft)' }">Valuta le tue preferenze in fatto di cibarie.</p>
+                    <p class="text-base font-medium text-soft">Valuta le tue preferenze in fatto di cibarie.</p>
                     <div class="mt-6 flex flex-col gap-3">
                         <Link v-if="canLogin && !$page.props.auth.user" :href="route('login')"
                             class="app-button-primary w-full text-center">
@@ -55,7 +55,7 @@ function handleImageError() {
                 </div>
             </section>
         </main>
-        <footer class="app-frame py-6 text-center text-xs" :style="{ color: 'var(--app-text-soft)' }">
+        <footer class="app-frame py-6 text-center text-xs text-soft">
             Wonderful app by MN
         </footer>
     </div>

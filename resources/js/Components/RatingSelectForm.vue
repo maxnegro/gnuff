@@ -47,7 +47,7 @@
     >
       Rimuovi valutazione
     </button>
-    <p v-if="error" class="text-red-500 dark:text-red-400">{{ error }}</p>
+    <p v-if="error" class="app-error-text">{{ error }}</p>
   </form>
 </template>
 

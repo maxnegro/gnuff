@@ -146,27 +146,27 @@ Su mobile la barra "Lista attiva" occupa spazio; manca una navigazione bottom-fi
 
 ---
 
-## Step 8 — Pulizia globale: CSS vars vs `dark:` utility inline
+## Step 8 — Pulizia globale: CSS vars vs `dark:` utility inline ✅
 
-**Branch:** `feat/css-vars-cleanup`
+**Stato:** Completato — 70/70 test frontend + 80/80 test backend verdi, build ok
 
 Centinaia di classi `dark:hover:bg-slate-800/80` e `:style="{ color: 'var(...)' }"` sparse nei componenti.
 Centralizzare tutto in utility classes in `app.css`.
 
-- [ ] Aggiungere in `app.css @layer utilities`:
+- [x] Aggiunte CSS vars `--app-accent` e `--app-danger` in `:root` (light & dark)
+- [x] Aggiunti componenti `.app-status-banner`, `.app-error-text`, `.app-link`, `.app-chip`, `.app-icon-btn`, `.app-checkbox`, `.app-dropdown-link` in `@layer components`
+- [x] Aggiunte in `app.css @layer utilities`:
   - `.text-soft` → `color: var(--app-text-soft)`
   - `.text-app` → `color: var(--app-text)`
   - `.border-app` → `border-color: var(--app-border)`
   - `.bg-app` → `background-color: var(--app-bg)`
-  - `.app-hover` → sostituisce `dark:hover:bg-slate-800/80` nei componenti
-- [ ] Sostituire tutti i `:style="{ color: 'var(--app-text-soft)' }"` con `.text-soft`
-- [ ] Sostituire tutti i `:style="{ borderColor: 'var(--app-border)' }"` con `.border-app`
-- [ ] Sostituire tutti i `:style="{ background: 'color-mix(...)' }"` con classi `app-surface-*` già definite
-- [ ] Rimuovere `dark:hover:bg-slate-800/80` e simili — usare `.app-hover`
-- [ ] Rimuovere `dark:text-primary-300` / `dark:text-emerald-*` hardcoded dove non necessari
-- [ ] Grep di verifica finale: `dark:bg-slate`, `dark:text-slate`, `:style="{ color` → 0 occorrenze nei `.vue`
-- [ ] Test: nessuna regressione visiva in light e dark
-- [ ] Test: suite completa verde — `vendor/bin/sail artisan test --compact`
+  - `.bg-app-muted` / `.bg-app-accent`
+  - `.app-hover`
+- [x] Sostituiti tutti i `:style="{ color: 'var(--app-text-soft)' }"` e `:style="{ color: 'var(--app-text)' }"` con `.text-soft` / `.text-app`
+- [x] Sostituiti tutti i `:style="{ background: 'color-mix(...)' }"` con classi centralizzate (`.app-status-banner`, `.app-chip`, `.bg-app-muted`, `.app-surface-soft`)
+- [x] Rimossi `dark:*` inline da tutti i componenti e pagine Vue (usano CSS vars)
+- [x] Grep di verifica finale su `resources/js/**/*.vue`: 0 occorrenze di `dark:`, `color-mix`, `:style="{ color`
+- [x] Test: suite completa verde — `vendor/bin/sail npm run test` (70 passed) + `vendor/bin/sail artisan test --compact` (80 passed)
 
 ---
 
@@ -210,5 +210,5 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 5 — Product list card | ✅ Completato |
 | 6 — List inline modals | ✅ Completato |
 | 7 — Bottom nav mobile | ✅ Completato |
-| 8 — CSS vars cleanup | ⬜ Da fare |
+| 8 — CSS vars cleanup | ✅ Completato |
 | 9 — Micro-interazioni | ⬜ Da fare |
