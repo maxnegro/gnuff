@@ -8,14 +8,16 @@
         :alt="name ? `Immagine di ${name}` : 'Placeholder prodotto'"
         loading="lazy"
         @error="handleImageError"
-        class="h-20 w-20 cursor-pointer rounded-2xl object-cover border-2 border-transparent hover:border-indigo-400 focus:border-indigo-400 focus:outline-none"
-        @click="$emit('change-image')"
-        role="button"
-        tabindex="0"
-        @keydown.enter="$emit('change-image')"
-        @keydown.space="$emit('change-image')"
+        class="h-20 w-20 rounded-2xl object-cover border-2 border-transparent"
+        :class="editable ? 'cursor-pointer hover:border-primary-400 focus:border-primary-400 focus:outline-none' : ''"
+        :role="editable ? 'button' : undefined"
+        :tabindex="editable ? 0 : undefined"
+        @click="editable && $emit('change-image')"
+        @keydown.enter="editable && $emit('change-image')"
+        @keydown.space="editable && $emit('change-image')"
       />
       <button
+        v-if="editable"
         type="button"
         @click="$emit('change-image')"
         class="app-button-secondary mt-2 px-3 py-1.5 text-xs"
@@ -34,12 +36,18 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  name: string
-  barcode: string
-  imageUrl?: string | null
-  placeholder?: string
-}>()
+withDefaults(
+  defineProps<{
+    name: string
+    barcode: string
+    imageUrl?: string | null
+    placeholder?: string
+    editable?: boolean
+  }>(),
+  {
+    editable: true,
+  },
+)
 
 const emit = defineEmits<{
   (e: 'change-image'): void

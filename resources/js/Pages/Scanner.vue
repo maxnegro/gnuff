@@ -6,7 +6,9 @@
         :initial-step="modalStep"
         :initial-form="modalForm"
         :rating-id="modalRatingId"
+        :read-only-if-rated="true"
         @saved="onModalSaved"
+        @update:modelValue="val => { if (!val) onModalClosed() }"
       />
 
       <section>
@@ -107,6 +109,11 @@ function onError(err) {
 
 function onModalSaved() {
   showProductModal.value = false;
+  scannerPaused.value = false;
+  lastScannedBarcode = '';
+}
+
+function onModalClosed() {
   scannerPaused.value = false;
   lastScannedBarcode = '';
 }

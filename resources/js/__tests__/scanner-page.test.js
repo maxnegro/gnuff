@@ -39,6 +39,10 @@ const ProductRatingModalStub = defineComponent({
             type: Number,
             default: null,
         },
+        readOnlyIfRated: {
+            type: Boolean,
+            default: false,
+        },
     },
     emits: ['saved', 'update:modelValue'],
     template: `
@@ -48,6 +52,7 @@ const ProductRatingModalStub = defineComponent({
             <span data-test="modal-name">{{ initialForm.name }}</span>
             <span data-test="modal-rating">{{ initialForm.rating }}</span>
             <span data-test="modal-rating-id">{{ ratingId }}</span>
+            <span data-test="modal-readonly">{{ readOnlyIfRated ? 'yes' : 'no' }}</span>
             <button data-test="modal-saved" @click="$emit('saved')">save</button>
         </div>
     `,
@@ -107,6 +112,7 @@ describe('Scanner page', () => {
         expect(wrapper.get('[data-test="modal-name"]').text()).toBe('Biscotti');
         expect(wrapper.get('[data-test="modal-rating"]').text()).toBe('ok');
         expect(wrapper.get('[data-test="modal-rating-id"]').text()).toBe('42');
+        expect(wrapper.get('[data-test="modal-readonly"]').text()).toBe('yes');
         expect(wrapper.text()).toContain('▶️ Riprendi');
     });
 });
