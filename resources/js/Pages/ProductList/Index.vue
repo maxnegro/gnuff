@@ -1,8 +1,6 @@
 <template>
   <div class="app-page-stack space-y-6">
-    <div v-if="notification" :class="['rounded-2xl px-4 py-3 text-center text-sm font-medium', notificationType === 'success' ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/40 dark:text-primary-100' : 'bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-100']">
-      {{ notification }}
-    </div>
+    <AppToast />
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="app-page-title">Le mie liste</h1>
@@ -51,6 +49,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 defineOptions({ layout: AuthenticatedLayout });
 import { ref, computed } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
+import AppToast from '@/Components/AppToast.vue';
+import { useToast } from '@/composables/useToast';
+
+const { show: showNotification } = useToast();
 
 const page = usePage();
 const user = computed(() => page.props.user || page.props.auth.user);
@@ -66,14 +68,6 @@ const lists = computed(() => {
 const invitations = computed(() => page.props.invitations || []);
 const newListName = ref('');
 const inviteEmail = ref({});
-const notification = ref(null);
-const notificationType = ref('success');
-
-function showNotification(msg, type = 'success') {
-  notification.value = msg;
-  notificationType.value = type;
-  setTimeout(() => (notification.value = null), 2500);
-}
 
 function createList() {
   if (!newListName.value.trim()) return;

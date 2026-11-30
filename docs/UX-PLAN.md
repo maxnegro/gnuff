@@ -8,23 +8,25 @@ Approccio mobile-first, supporto temi sistema chiaro/scuro, gestione CSS central
 
 ---
 
-## Step 1 — Componente `AppToast` + pulizia notifiche
+## Step 1 — Componente `AppToast` + pulizia notifiche ✅
 
-**Branch:** `feat/app-toast`
+**Branch:** `feat/app-toast`  
+**Stato:** Completato — 52/52 test verdi
 
 Elimina il codice notifica duplicato in ogni pagina (`v-if="notification"` + classi dinamiche ripetute).
 
-- [ ] Creare `resources/js/Components/AppToast.vue`
-  - Props: `message: string`, `type: 'success' | 'error'`
+- [x] Creare `resources/js/Components/AppToast.vue`
+  - Nessuna prop: legge lo stato da `useToast()` (singleton reattivo)
   - Transition CSS con `app-surface`, `app-border`, colori via CSS vars
   - Auto-dismiss dopo 2.5 s
-- [ ] Creare `resources/js/composables/useToast.ts` — composable `show(msg, type)`
-- [ ] Aggiungere `.app-toast`, `.app-toast--success`, `.app-toast--error` in `app.css`
-- [ ] Sostituire il blocco notifica in `Pages/Product/List.vue` con `<AppToast>`
-- [ ] Sostituire il blocco notifica in `Pages/ProductList/Index.vue` con `<AppToast>`
-- [ ] Test: `AppToast` appare su successo e su errore
-- [ ] Test: scompare automaticamente dopo 2.5 s
-- [ ] Test: posizionamento corretto su viewport 375 px e desktop
+- [x] Creare `resources/js/composables/useToast.ts` — composable `show(msg, type)` + `clear()`
+- [x] Aggiungere `.app-toast`, `.app-toast--success`, `.app-toast--error` in `app.css`
+- [x] Sostituire il blocco notifica in `Pages/Product/List.vue` con `<AppToast>`
+- [x] Sostituire il blocco notifica in `Pages/ProductList/Index.vue` con `<AppToast>`
+- [x] Test `app-toast.test.js`: non visibile senza messaggi
+- [x] Test: appare con classe corretta su successo e su errore
+- [x] Test: scompare automaticamente dopo 2500 ms (fake timers)
+- [x] Test: `aria-live="polite"` presente per screen reader
 
 ---
 
@@ -207,7 +209,7 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 
 | Step | Stato |
 |------|-------|
-| 1 — AppToast | ⬜ Da fare |
+| 1 — AppToast | ✅ Completato |
 | 2 — NavLink design system | ⬜ Da fare |
 | 3 — Modal design system | ⬜ Da fare |
 | 4 — Rating selector visivo | ⬜ Da fare |

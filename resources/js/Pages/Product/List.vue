@@ -1,8 +1,6 @@
 <template>
   <div class="app-page-stack space-y-6">
-    <div v-if="notification" :class="['rounded-2xl px-4 py-3 text-center text-sm font-medium', notificationType === 'success' ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/40 dark:text-primary-100' : 'bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-100']">
-      {{ notification }}
-    </div>
+    <AppToast />
 
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 class="app-page-title">Prodotti</h1></div>
@@ -70,13 +68,15 @@
 
 <script setup>
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
+import AppToast from '@/Components/AppToast.vue';
+import { useToast } from '@/composables/useToast';
+
+const { show: showNotification } = useToast();
 
 const showProductModal = ref(false);
 const modalStep = ref('ean');
 const modalForm = ref({ barcode: '', name: '', image_url: '', rating: '' });
 const modalRatingId = ref(null);
-const notification = ref('');
-const notificationType = ref('success');
 
 function handleImageError(e) {
   e.target.src = placeholder;
