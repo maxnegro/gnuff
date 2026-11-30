@@ -46,20 +46,20 @@ Rimuove i colori `indigo-*` hardcoded (non sono il brand) e i `dark:` utility in
 
 ---
 
-## Step 3 — `Modal.vue` refactor nel design system
+## Step 3 — `Modal.vue` refactor nel design system ✅
 
-**Branch:** `feat/modal-design-system`
+**Stato:** Completato — 60/60 test verdi, build ok
 
 `Modal.vue` usa ancora `bg-gray-500 opacity-75` e `bg-white` hardcoded, ignorando il design system.
 
-- [ ] Aggiungere `.app-modal-overlay` e `.app-modal-content` in `app.css`
-  - Overlay: `bg-slate-950/55 backdrop-blur-sm`
-  - Contenuto: `app-panel` + `rounded-t-[28px] sm:rounded-[28px]` (bottom-sheet su mobile)
-- [ ] Refactor `Components/Modal.vue` — rimuovere classi hardcoded, usare le nuove
-- [ ] Allineare la transition (slide-up da basso su mobile, scale su desktop)
-- [ ] Verificare che `Profile/Edit.vue` e qualunque consumer di `Modal.vue` non regredisca
-- [ ] Test: apertura/chiusura animata
-- [ ] Test: chiusura con ESC e tap fuori area
+- [x] Aggiungere `.app-modal-overlay`, `.app-modal-backdrop` e `.app-modal-content` in `app.css`
+  - Overlay/Backdrop: `bg-slate-950/55 backdrop-blur-sm`
+  - Contenuto: CSS vars (`--app-surface`, `--app-border`, `--app-shadow`, `--app-text`) + `rounded-t-[28px] sm:rounded-[28px]` (bottom-sheet su mobile)
+- [x] Refactor `Components/Modal.vue` — rimuovere classi hardcoded, usare le nuove
+- [x] Allineare la transition (slide-up da basso su mobile, scale su desktop)
+- [x] Verificare che `Profile/Edit.vue` e qualunque consumer di `Modal.vue` non regredisca
+- [x] Test: apertura/chiusura animata (`modal.test.js`)
+- [x] Test: chiusura con ESC e tap fuori area (`modal.test.js`)
 
 ---
 
@@ -211,7 +211,7 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 |------|-------|
 | 1 — AppToast | ✅ Completato |
 | 2 — NavLink design system | ✅ Completato |
-| 3 — Modal design system | ⬜ Da fare |
+| 3 — Modal design system | ✅ Completato |
 | 4 — Rating selector visivo | ⬜ Da fare |
 | 5 — Product list card | ⬜ Da fare |
 | 6 — List inline modals | ⬜ Da fare |

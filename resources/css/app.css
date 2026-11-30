@@ -274,4 +274,22 @@
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
 	}
+
+	/* Modal overlay & bottom-sheet/centered content */
+	.app-modal-overlay {
+		@apply fixed inset-0 z-50 flex items-end justify-center overflow-y-auto px-0 pt-6 pb-0 sm:items-center sm:px-4 sm:py-6;
+	}
+
+	.app-modal-backdrop {
+		@apply fixed inset-0 bg-slate-950/55 backdrop-blur-sm;
+	}
+
+	.app-modal-content {
+		@apply relative w-full transform overflow-hidden rounded-t-[28px] rounded-b-none transition-all sm:mx-auto sm:rounded-[28px];
+		background: var(--app-surface);
+		border: 1px solid var(--app-border);
+		box-shadow: var(--app-shadow);
+		backdrop-filter: blur(22px);
+		color: var(--app-text);
+	}
 }
