@@ -344,4 +344,12 @@
 		border-color: rgba(34, 197, 94, 0.4);
 		background: color-mix(in srgb, var(--app-bg-accent) 28%, var(--app-surface));
 	}
+
+	/* Compact status/role badge */
+	.app-badge {
+		@apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
+		color: var(--app-text);
+		border: 1px solid var(--app-border);
+	}
 }

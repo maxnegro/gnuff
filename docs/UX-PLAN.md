@@ -101,29 +101,29 @@ Uniformare alla struttura card già usata nelle valutazioni recenti.
 
 ---
 
-## Step 6 — `ProductList/Index.vue`: modal inline per rename/delete
+## Step 6 — `ProductList/Index.vue`: modal inline per rename/delete ✅
 
-**Branch:** `feat/list-inline-modals`
+**Stato:** Completato — 68/68 test verdi, build ok
 
 `prompt()` e `confirm()` nativi del browser sono out-of-brand e bloccanti.
 
-- [ ] Creare `Components/AppConfirmModal.vue`
+- [x] Creare `Components/AppConfirmModal.vue`
   - Slot per messaggio di conferma
-  - Due pulsanti: Conferma (`app-button-danger`) / Annulla (`app-button-secondary`)
+  - Due pulsanti: Conferma (`app-button-danger` / `app-button-primary`) / Annulla (`app-button-secondary`)
   - Emette `confirm` e `cancel`
-- [ ] Creare `Components/AppInputModal.vue`
-  - Input testuale pre-compilabile
+- [x] Creare `Components/AppInputModal.vue`
+  - Input testuale pre-compilabile con focus/select automatico
   - Due pulsanti: Salva / Annulla
   - Emette `confirm(value)` e `cancel`
-- [ ] Sostituire `renameList()` — usa `AppInputModal` invece di `prompt()`
-- [ ] Sostituire `deleteList()` — usa `AppConfirmModal` invece di `confirm()`
-- [ ] Migliorare UI card lista:
+- [x] Sostituire `renameList()` — usa `AppInputModal` invece di `prompt()`
+- [x] Sostituire `deleteList()` — usa `AppConfirmModal` invece di `confirm()`
+- [x] Migliorare UI card lista:
   - Badge "owner" con `.app-badge`
   - Lista membri come testo compatto con separatore `·`
-- [ ] Aggiungere `.app-badge` in `app.css`
-- [ ] Test: rename lista mostra modal con input pre-compilato
-- [ ] Test: delete lista mostra modal di conferma
-- [ ] Test: nessun `window.prompt` / `window.confirm` nel sorgente
+- [x] Aggiungere `.app-badge` in `app.css`
+- [x] Test: rename lista mostra modal con input pre-compilato (`product-list-index.test.js`)
+- [x] Test: delete lista mostra modal di conferma (`product-list-index.test.js`)
+- [x] Test: nessun `window.prompt` / `window.confirm` nel sorgente (`product-list-index.test.js`)
 
 ---
 
@@ -211,7 +211,7 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 3 — Modal design system | ✅ Completato |
 | 4 — Rating selector visivo | ✅ Completato |
 | 5 — Product list card | ✅ Completato |
-| 6 — List inline modals | ⬜ Da fare |
+| 6 — List inline modals | ✅ Completato |
 | 7 — Bottom nav mobile | ⬜ Da fare |
 | 8 — CSS vars cleanup | ⬜ Da fare |
 | 9 — Micro-interazioni | ⬜ Da fare |
