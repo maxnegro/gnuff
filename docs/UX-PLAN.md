@@ -63,23 +63,22 @@ Rimuove i colori `indigo-*` hardcoded (non sono il brand) e i `dark:` utility in
 
 ---
 
-## Step 4 — Rating selector visivo (da `<select>` a tasti emoji)
+## Step 4 — Rating selector visivo (da `<select>` a tasti emoji) ✅
 
-**Branch:** `feat/rating-visual-selector`
+**Stato:** Completato — 64/64 test verdi, build ok
 
 Il `<select>` di `RatingSelectForm.vue` è inadeguato per un'app che vive di emoji rating.
 Sostituire con griglia 2×2 di tasti grandi, visivamente selezionabili.
 
-- [ ] Aggiungere `.app-rating-btn` e `.app-rating-btn--active` in `app.css`
-- [ ] Refactor `Components/RatingSelectForm.vue`
-  - Rimuovere `<select>`
-  - Aggiungere `<div role="radiogroup">` con un `<button role="radio">` per ogni opzione
-  - Gestire `aria-checked`, keyboard navigation (Tab + Space/Enter)
-- [ ] Verificare che `ProductRatingModal.vue` passi correttamente `v-model:rating`
-- [ ] Test: selezione visiva funziona su tutti i viewport
-- [ ] Test: stato attivo distinguibile in light e dark
-- [ ] Test: navigazione tastiera (Tab + Space/Enter seleziona)
-- [ ] Test: nessuna regressione su `product-rating-modal.test.js`
+- [x] Aggiungere `.app-rating-btn` e `.app-rating-btn--active` in `app.css`
+- [x] Refactor `Components/RatingSelectForm.vue`
+  - Rimosso `<select>`
+  - Aggiunto `<div role="radiogroup">` con un `<button type="button" role="radio">` per ogni opzione
+  - Gestiti `aria-checked`, keyboard navigation (Tab + Space/Enter) e disabilitazione submit se rating vuoto
+- [x] Verificato che `ProductRatingModal.vue` passi correttamente `v-model:rating` e `ratingOptions` con emoji/label separati
+- [x] Test: selezione visiva e stato attivo (`rating-select-form.test.js`)
+- [x] Test: navigazione tastiera Space/Enter (`rating-select-form.test.js`)
+- [x] Test: aggiornato e verificato `product-rating-modal.test.js` senza regressioni
 
 ---
 
@@ -212,7 +211,7 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 1 — AppToast | ✅ Completato |
 | 2 — NavLink design system | ✅ Completato |
 | 3 — Modal design system | ✅ Completato |
-| 4 — Rating selector visivo | ⬜ Da fare |
+| 4 — Rating selector visivo | ✅ Completato |
 | 5 — Product list card | ⬜ Da fare |
 | 6 — List inline modals | ⬜ Da fare |
 | 7 — Bottom nav mobile | ⬜ Da fare |

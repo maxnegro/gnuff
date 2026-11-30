@@ -37,10 +37,10 @@ const imageUploadLoading = ref(false)
 const eanInputRef = ref(null)
 
 const ratingOptions = [
-  { value: 'gnuf', label: '😋 Gnuf' },
-  { value: 'ok', label: '😊 Ok' },
-  { value: 'meh', label: '😐 Meh' },
-  { value: 'bleah', label: '🤮 Bleah' },
+  { value: 'gnuf', emoji: '😋', label: 'Gnuf' },
+  { value: 'ok', emoji: '😊', label: 'Ok' },
+  { value: 'meh', emoji: '😐', label: 'Meh' },
+  { value: 'bleah', emoji: '🤮', label: 'Bleah' },
 ]
 
 const placeholder = '/img/gnuff-placeholder-192.png';

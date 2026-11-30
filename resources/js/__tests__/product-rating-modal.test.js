@@ -56,7 +56,7 @@ describe('ProductRatingModal', () => {
         expect(axiosMock.get).toHaveBeenCalledWith('/product/800123');
         expect(wrapper.text()).toContain('Yogurt');
         expect(wrapper.text()).toContain('EAN: 800123');
-        expect(wrapper.find('select').element.value).toBe('gnuf');
+        expect(wrapper.get('[role="radio"][data-value="gnuf"]').attributes('aria-checked')).toBe('true');
     });
 
     it('salva la valutazione ed emette gli eventi di chiusura', async () => {
@@ -77,7 +77,7 @@ describe('ProductRatingModal', () => {
         });
 
         await flushPromises();
-        await wrapper.get('select').setValue('gnuf');
+        await wrapper.get('[role="radio"][data-value="gnuf"]').trigger('click');
         await wrapper.get('form').trigger('submit.prevent');
         await flushPromises();
 
