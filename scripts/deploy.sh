@@ -28,10 +28,13 @@ echo "==> Dipendenze PHP di produzione"
 "${COMPOSER[@]}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 echo "==> Dipendenze Node"
-npm ci --omit=dev
+npm ci --include=dev
 
 echo "==> Compilazione degli asset"
 npm run build
+
+echo "==> Rimozione delle dipendenze Node di sviluppo"
+npm prune --omit=dev
 
 echo "==> Migrazione del database"
 php artisan migrate --force --no-interaction
