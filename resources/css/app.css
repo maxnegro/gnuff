@@ -76,6 +76,7 @@
 		border-bottom: 1px solid var(--app-border);
 		box-shadow: var(--app-shadow-soft);
 		backdrop-filter: blur(18px);
+		padding-top: env(safe-area-inset-top);
 	}
 
 	.app-surface {
@@ -216,7 +217,7 @@
 
 	/* Toast notification — fixed bottom-center, theme-aware */
 	.app-toast {
-		@apply fixed bottom-20 left-1/2 z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
+		@apply fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
 		background: var(--app-surface-strong);
 		border: 1px solid var(--app-border);
 		color: var(--app-text);
@@ -302,6 +303,13 @@
 		color: var(--app-text);
 	}
 
+	/* Tiene i pulsanti sopra la barra di sistema dell'iPhone, qualunque sia il padding del contenuto */
+	.app-modal-content::after {
+		content: '';
+		display: block;
+		height: env(safe-area-inset-bottom);
+	}
+
 	/* Visual 2x2 emoji rating selector buttons */
 	.app-rating-btn {
 		@apply flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-2xl font-semibold transition cursor-pointer select-none;
@@ -329,7 +337,7 @@
 
 	/* Product list sticky filter bar & interactive cards */
 	.app-list-header {
-		@apply sticky top-16 z-20 -mx-4 mb-4 flex flex-col gap-3 px-4 py-3 sm:static sm:mx-0 sm:px-0 sm:py-0;
+		@apply sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-4 flex flex-col gap-3 px-4 py-3 sm:static sm:mx-0 sm:px-0 sm:py-0;
 		background: color-mix(in srgb, var(--app-surface-strong) 92%, transparent);
 		backdrop-filter: blur(16px);
 	}
@@ -499,5 +507,19 @@
 	.app-hover:focus-visible {
 		background: color-mix(in srgb, var(--app-bg-muted) 90%, transparent);
 		color: var(--app-text);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
 	}
 }
