@@ -122,6 +122,8 @@ chown -R www-data:www-data storage bootstrap/cache public/storage
 - Esegui `./vendor/bin/sail artisan test` per lanciare i test unitari e di integrazione.
 - Esegui `./vendor/bin/sail npm run test` per i test frontend Vue.
 
+- Esegui `./vendor/bin/sail bin phpstan analyse --memory-limit=1G` per l'analisi statica (Larastan, livello 7, 0 segnalazioni).
+
 ## Documentazione API
 Per la documentazione completa delle API RESTful, vedi [docs/api.md](docs/api.md).
 

@@ -168,6 +168,9 @@ class ProductImageCacheService
             : 'jpg';
     }
 
+    /**
+     * @return list<string>
+     */
     private function possibleExtensions(string $url): array
     {
         return array_values(array_unique(array_merge(

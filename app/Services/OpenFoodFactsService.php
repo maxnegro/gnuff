@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -21,12 +24,12 @@ class OpenFoodFactsService
      *   - cc: it (paese)
      *   - fields: code,product_name,image_url (solo questi campi)
      *
-     * @return array Array con chiavi:
-     *               - status: 1 se trovato, 0 se non trovato
-     *               - product: array|null (solo code, product_name, image_url)
-     *               - error: string|null
-     *               - error_code: string|null
-     *               - retry_after: int|null
+     * @return array<string, mixed> Array con chiavi:
+     *                              - status: 1 se trovato, 0 se non trovato
+     *                              - product: array|null (solo code, product_name, image_url)
+     *                              - error: string|null
+     *                              - error_code: string|null
+     *                              - retry_after: int|null
      */
     public function getProductByBarcode(string $barcode): array
     {
@@ -59,7 +62,7 @@ class OpenFoodFactsService
         $budget = $this->consumeUpstreamBudget('product');
 
         if (! $budget['allowed']) {
-            $retryAfter = $budget['retry_after'] ?? $this->circuitBreakerSeconds();
+            $retryAfter = $budget['retry_after'];
             $this->openCircuit('product', $retryAfter);
 
             return $this->errorResult(
@@ -186,7 +189,7 @@ class OpenFoodFactsService
         );
     }
 
-    private function http()
+    private function http(): PendingRequest
     {
         $http = Http::timeout($this->requestTimeoutSeconds())
             ->retry(
@@ -229,6 +232,8 @@ class OpenFoodFactsService
      * 1 = found, 0 = not found, null = unexpected/error.
      *
      * Supports both API v2 (status: 1|0) and v3.6 (status: "success"|"failure").
+     *
+     * @param  array<string, mixed>  $json
      */
     private function resolveOffStatus(array $json): ?int
     {
@@ -317,11 +322,14 @@ class OpenFoodFactsService
         return $status === 0 ? $this->productNotFoundTtl() : $this->productFoundTtl();
     }
 
-    private function cacheStore()
+    private function cacheStore(): Repository
     {
         return Cache::store(app()->environment('testing') ? 'array' : 'redis');
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function getCachedResult(string $cacheKey): ?array
     {
         $cached = $this->cacheStore()->get($cacheKey);
@@ -343,6 +351,9 @@ class OpenFoodFactsService
         );
     }
 
+    /**
+     * @return array{allowed: bool, retry_after: int}
+     */
     private function consumeUpstreamBudget(string $type): array
     {
         $limit = $type === 'search' ? $this->searchLimitPerMinute() : $this->productLookupLimitPerMinute();
@@ -383,12 +394,12 @@ class OpenFoodFactsService
             return null;
         }
 
-        $secondsLeft = (int) $expiresAt - now()->timestamp;
+        $secondsLeft = (int) $expiresAt - now()->getTimestamp();
 
         return $secondsLeft > 0 ? $secondsLeft : null;
     }
 
-    private function retryAfterFromResponse($response, int $fallback): int
+    private function retryAfterFromResponse(Response $response, int $fallback): int
     {
         $retryAfter = $response->header('Retry-After');
 
@@ -399,6 +410,9 @@ class OpenFoodFactsService
         return $fallback;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function errorResult(string $message, string $code, ?int $retryAfter = null): array
     {
         return [

@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use App\Models\ProductList;
 use App\Models\Rating;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): Response
     {
         $user = Auth::user();
         $activeListId = $request->input('active_list_id') ?? $request->session()->get('active_list_id');
@@ -24,7 +24,7 @@ class DashboardController extends Controller
         if ($activeListId) {
             $active_list = $all->firstWhere('id', $activeListId);
         }
-        if (!$active_list && $all->count()) {
+        if (! $active_list && $all->count()) {
             $active_list = $all->first();
         }
 

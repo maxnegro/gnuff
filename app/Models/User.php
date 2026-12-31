@@ -3,22 +3,32 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Validation\ValidationException;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\ValidationException;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public function ownedProductLists()
+    /**
+     * @return HasMany<ProductList, $this>
+     */
+    public function ownedProductLists(): HasMany
     {
         return $this->hasMany(ProductList::class, 'owner_id');
     }
 
-    public function sharedProductLists()
+    /**
+     * @return BelongsToMany<ProductList, $this>
+     */
+    public function sharedProductLists(): BelongsToMany
     {
         return $this->belongsToMany(ProductList::class, 'product_list_user');
     }
@@ -27,13 +37,13 @@ class User extends Authenticatable
     {
         parent::boot();
         static::creating(function ($model) {
-            if (!$model->validate()) {
+            if (! $model->validate()) {
                 throw new ValidationException($model->validator);
             }
         });
         static::created(function ($user) {
             // Crea una lista di default per ogni nuovo utente
-            $list = \App\Models\ProductList::create([
+            $list = ProductList::create([
                 'name' => 'Default',
                 'owner_id' => $user->id,
             ]);
@@ -43,6 +53,7 @@ class User extends Authenticatable
 
     /**
      * Validator instance for validation errors.
+     *
      * @var \Illuminate\Contracts\Validation\Validator|null
      */
     protected $validator;
@@ -59,7 +70,10 @@ class User extends Authenticatable
         'selected_list_id',
     ];
 
-    public function selectedList()
+    /**
+     * @return BelongsTo<ProductList, $this>
+     */
+    public function selectedList(): BelongsTo
     {
         return $this->belongsTo(ProductList::class, 'selected_list_id');
     }
@@ -87,12 +101,10 @@ class User extends Authenticatable
         ];
     }
 
-    public function ratings()
-    {
-        return $this->hasMany(Rating::class);
-    }
-    
-    public function rules()
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
     {
         return [
             'name' => 'required|string',
@@ -104,15 +116,17 @@ class User extends Authenticatable
     public function save(array $options = [])
     {
         // Valida solo in creazione
-        if (!$this->exists && !$this->validate()) {
+        if (! $this->exists && ! $this->validate()) {
             throw new ValidationException($this->validator);
         }
+
         return parent::save($options);
     }
 
-    public function validate()
+    public function validate(): bool
     {
         $this->validator = \Validator::make($this->attributes, $this->rules());
-        return !$this->validator->fails();
+
+        return ! $this->validator->fails();
     }
 }

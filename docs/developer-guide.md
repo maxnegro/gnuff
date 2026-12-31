@@ -42,6 +42,7 @@ La funzionalità centrale è la gestione di **liste di prodotti** con **valutazi
 | Cache | Redis (produzione) / Array (test) | — |
 | Testing | PHPUnit | v12 |
 | Frontend testing | Vitest | — |
+| Analisi statica | Larastan (PHPStan) | v3 |
 | Formatter | Laravel Pint | v1 |
 
 ---
@@ -352,6 +353,14 @@ vendor/bin/sail artisan test --filter=ProductImageUpdateTest
 # Con copertura
 vendor/bin/sail artisan test --coverage
 ```
+
+### Analisi statica
+
+```bash
+vendor/bin/sail bin phpstan analyse --memory-limit=1G
+```
+
+La configurazione è in `phpstan.neon` (livello 7) e l'obiettivo è **0 segnalazioni**: correggi la causa, senza baseline né `@phpstan-ignore`.
 
 ### Struttura test
 

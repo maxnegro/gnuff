@@ -31,6 +31,9 @@ class ProductListController extends Controller
         return $this->requestId;
     }
 
+    /**
+     * @param  array<string, mixed>  $details
+     */
     private function errorResponse(string $code, string $message, int $status, array $details = []): JsonResponse
     {
         return response()->json([
@@ -43,6 +46,9 @@ class ProductListController extends Controller
         ], $status);
     }
 
+    /**
+     * @param  Collection<int, ProductList>  $all
+     */
     private function resolveActiveList(Collection $all, ?int $selectedListId): ?ProductList
     {
         if ($selectedListId) {

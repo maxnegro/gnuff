@@ -28,6 +28,9 @@ class RatingController extends Controller
         return $this->requestId;
     }
 
+    /**
+     * @param  array<string, mixed>  $details
+     */
     private function errorResponse(string $code, string $message, int $status, array $details = []): JsonResponse
     {
         return response()->json([

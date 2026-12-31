@@ -33,6 +33,9 @@ class ProductController extends Controller
         return $this->requestId;
     }
 
+    /**
+     * @param  array<string, mixed>  $details
+     */
     private function errorResponse(string $code, string $message, int $status, array $details = []): JsonResponse
     {
         return response()->json([
@@ -46,21 +49,9 @@ class ProductController extends Controller
         ], $status);
     }
 
-    private function productLookupErrorDetails(string $barcode, ?string $errorCode, ?int $retryAfter): array
-    {
-        $details = ['barcode' => $barcode];
-
-        if ($errorCode !== null) {
-            $details['error_code'] = $errorCode;
-        }
-
-        if ($retryAfter !== null && $retryAfter > 0) {
-            $details['retry_after'] = $retryAfter;
-        }
-
-        return $details;
-    }
-
+    /**
+     * @return array<int, mixed>
+     */
     private function imageUrlRules(): array
     {
         return [
@@ -131,7 +122,7 @@ class ProductController extends Controller
 
         if ($listId) {
             // Prendi solo i prodotti associati alla lista
-            $products = ProductList::find($listId)?->products()->orderBy('name')->paginate($perPage);
+            $products = ProductList::whereKey($listId)->first()?->products()->orderBy('name')->paginate($perPage);
             if (! $products) {
                 return response()->json(['data' => []]);
             }
@@ -193,7 +184,7 @@ class ProductController extends Controller
                     $apiProduct['image_url'] ?? $apiProduct['image_front_url'] ?? null,
                     $barcode
                 );
-                $fields['name'] = $product?->name ?? ($apiProduct['product_name'] ?? null);
+                $fields['name'] = $product->name ?? ($apiProduct['product_name'] ?? null);
                 $fields['image_url'] = $product
                     ? ($imageCacheService->toStoragePath($product->image_url) ?? null)
                     : $cachedApiImage;
@@ -523,12 +514,6 @@ class ProductController extends Controller
             // Ottenere le dimensioni
             $width = imagesx($image);
             $height = imagesy($image);
-
-            if ($width === false || $height === false || $width <= 0 || $height <= 0) {
-                imagedestroy($image);
-
-                return null;
-            }
 
             // Creare una nuova immagine True Color (senza metadati)
             $normalized = imagecreatetruecolor($width, $height);
