@@ -27,6 +27,30 @@ class ProductLookupTest extends TestCase
         $this->assertDatabaseMissing('products', ['barcode' => '8000000000101']);
     }
 
+    public function test_product_unknown_to_openfoodfacts_is_reported_as_not_found(): void
+    {
+        Http::fake(['*/product/*' => Http::response([
+            'status' => 'failure',
+            'result' => ['id' => 'product_not_found'],
+        ], 404)]);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/product/8000000000101')
+            ->assertOk()
+            ->assertJsonPath('not_found', true)
+            ->assertJsonPath('product.barcode', '8000000000101')
+            ->assertJsonPath('product.name', null);
+    }
+
+    public function test_unexpected_404_from_openfoodfacts_is_reported_as_an_error(): void
+    {
+        Http::fake(['*/product/*' => Http::response('<h1>Not Found</h1>', 404)]);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/product/8000000000101')
+            ->assertStatus(502);
+    }
+
     public function test_complete_local_product_does_not_call_openfoodfacts(): void
     {
         Http::fake();
