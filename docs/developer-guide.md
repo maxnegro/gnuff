@@ -355,7 +355,9 @@ La pagina Scanner offre due lettori, selezionabili dall'utente e ricordati nel b
 - **ZXing** (predefinito): `@teckel/vue-barcode-reader`, configurato da `utils/barcodeReader.js`.
 - **Js_Barcode_Universal**: `SythosBarcodeReader.vue`, basato su `@sythos/js_barcode_universal`. La libreria decodifica solo i pixel, quindi fotocamera, torcia e ciclo dei fotogrammi sono nel componente. Analizza un ritaglio diverso a ogni fotogramma (uno ruotato, per i codici verticali) e accetta un codice solo dopo due letture uguali. Non usa `profile: 'camera'`, consigliato dalla guida della libreria: nella 1.6.15 scarta i codici EAN quando lo sfondo ai bordi dell'immagine è scuro. La versione è bloccata: a ogni aggiornamento va riprovata la lettura.
 
-Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing.
+Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing, e `update:hasTorch`, da cui dipende il pulsante della torcia.
+
+La pagina occupa tutto lo schermo e nasconde mirino e misure propri dei lettori: il video lo ritaglia il CSS, la lettura avviene sempre sul fotogramma intero. Mentre è aperto il risultato, il menu opzioni o l'inserimento a mano, il lettore è smontato. Chiuso il risultato, lo stesso codice viene ignorato per 3 secondi, perché il prodotto è ancora davanti alla fotocamera.
 
 ---
 

@@ -271,17 +271,17 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 17 — Scanner a tutto schermo
+## Step 17 — Scanner a tutto schermo ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
 La logica di lettura non cambia: il confronto tra i due lettori è ancora in corso.
 
-- [ ] Fotocamera a tutto schermo e comandi in basso
-- [ ] Torcia solo se supportata, dove il lettore permette di saperlo
-- [ ] Stato "Codice letto, cerco…" e vibrazione dove disponibile
-- [ ] Selettore del lettore in un menu opzioni
-- [ ] "Avanti il prossimo!" riattiva subito la fotocamera
+- [x] Fotocamera a tutto schermo e comandi in basso
+- [x] Torcia solo se supportata, dove il lettore permette di saperlo
+- [x] Stato "Codice letto, cerco…" e vibrazione dove disponibile
+- [x] Selettore del lettore in un menu opzioni
+- [x] "Avanti il prossimo!" riattiva subito la fotocamera
 
 ---
 
@@ -325,5 +325,5 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 14 — Dati dal server | ✅ Completato |
 | 15 — Schermata risultato | ✅ Completato |
 | 16 — Menu "⋯" | ✅ Completato |
-| 17 — Scanner a tutto schermo | Da fare |
+| 17 — Scanner a tutto schermo | ✅ Completato |
 | 18 — Stessa schermata ovunque | Da fare |

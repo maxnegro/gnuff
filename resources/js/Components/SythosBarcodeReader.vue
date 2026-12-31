@@ -25,7 +25,7 @@ const MAX_UPSCALE = 2;
 const PAUSE_BETWEEN_FRAMES_MS = 40;
 
 const props = defineProps({ torch: { type: Boolean, default: false } });
-const emit = defineEmits(['result', 'error']);
+const emit = defineEmits(['result', 'error', 'update:hasTorch']);
 
 const videoRef = ref(null);
 const canvas = document.createElement('canvas');
@@ -99,6 +99,7 @@ onMounted(async () => {
         if (stopped) {
             return;
         }
+        emit('update:hasTorch', Boolean(stream.getVideoTracks()[0]?.getCapabilities?.().torch));
         if (props.torch) {
             applyTorch();
         }
@@ -121,11 +122,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="relative mx-auto w-fit">
-        <video ref="videoRef" class="block max-h-screen w-full" muted playsinline />
-        <div
-            class="pointer-events-none absolute inset-x-[5%] inset-y-1/4 rounded-2xl border-2 border-white/80"
-            aria-hidden="true"
-        />
-    </div>
+    <video ref="videoRef" muted playsinline />
 </template>
