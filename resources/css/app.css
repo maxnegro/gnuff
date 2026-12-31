@@ -297,6 +297,30 @@
 		height: env(safe-area-inset-bottom);
 	}
 
+	/* Scala dei voti, comune a etichette e schermata risultato */
+	[data-rating='gnuf'] {
+		--rating-color: #9ddb9f;
+	}
+
+	[data-rating='ok'] {
+		--rating-color: #ffe06b;
+	}
+
+	[data-rating='meh'] {
+		--rating-color: #ffb057;
+	}
+
+	[data-rating='bleah'] {
+		--rating-color: #ff7d6e;
+	}
+
+	/* Mescolata allo sfondo, la tinta è pastello con il tema chiaro e tenue con quello scuro */
+	.app-rating-badge {
+		@apply inline-flex items-center gap-1.5 rounded-full py-1 pe-3 ps-1.5 text-sm font-semibold;
+		color: var(--app-text);
+		background: color-mix(in srgb, var(--rating-color) 38%, var(--app-bg));
+	}
+
 	/* Schermata risultato: rosa anche con il tema scuro, quindi ridefinisce i colori dell'app */
 	.app-result {
 		/* !m-0: le pagine con space-y-* danno un margine anche al <dialog> */
@@ -354,27 +378,12 @@
 	/* Lascia libero lo spazio del coniglio seduto sulla scheda */
 	.app-result-hero[data-rating] {
 		@apply pb-28;
+		background: var(--rating-color);
 	}
 
 	.app-result-hero--plain {
 		@apply flex-none pb-0;
 		background: transparent;
-	}
-
-	.app-result-hero[data-rating='gnuf'] {
-		background: #9ddb9f;
-	}
-
-	.app-result-hero[data-rating='ok'] {
-		background: #ffe06b;
-	}
-
-	.app-result-hero[data-rating='meh'] {
-		background: #ffb057;
-	}
-
-	.app-result-hero[data-rating='bleah'] {
-		background: #ff7d6e;
 	}
 
 	.app-result-hero .app-icon-btn {

@@ -69,10 +69,7 @@
               <p class="mt-0.5 font-mono text-xs text-soft">
                 {{ product.barcode }}
               </p>
-              <p v-if="ratings[product.id]?.value" class="mt-1 text-xl">
-                {{ ratingEmojis[ratings[product.id].value] }}
-                <span class="text-sm font-medium">{{ ratings[product.id].value }}</span>
-              </p>
+              <RatingBadge v-if="ratings[product.id]?.value" :rating="ratings[product.id].value" class="mt-1.5" />
               <p v-else class="mt-1 text-xs text-soft">
                 Non ancora valutato
               </p>
@@ -95,6 +92,7 @@
 <script setup>
 import ProductResult from '@/Components/ProductResult.vue';
 import ProductImage from '@/Components/ProductImage.vue';
+import RatingBadge from '@/Components/RatingBadge.vue';
 import { useToast } from '@/composables/useToast';
 
 const { show: showNotification } = useToast();
@@ -118,7 +116,6 @@ function openProduct(product) {
   showResult.value = true;
 }
 
-const ratingEmojis = { gnuf: '😋', ok: '😊', meh: '😐', bleah: '🤮' };
 const placeholder = '/img/gnuff-placeholder-192.png';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 defineOptions({ layout: AuthenticatedLayout });

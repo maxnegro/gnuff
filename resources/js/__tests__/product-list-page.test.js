@@ -56,6 +56,7 @@ describe('Product/List page', () => {
         await wrapper.get('button').trigger('click');
 
         expect(wrapper.findAll('[data-test="product-card"]')).toHaveLength(2);
+        expect(wrapper.findAll('[data-test="rating-badge"]')).toHaveLength(1);
         expect(wrapper.text()).toContain('Latte');
     });
 

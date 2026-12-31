@@ -14,6 +14,7 @@ import { ref, watch } from 'vue'
 import BarcodeEntryModal from '@/Components/BarcodeEntryModal.vue'
 import ProductResult from '@/Components/ProductResult.vue'
 import ProductImage from '@/Components/ProductImage.vue'
+import RatingBadge from '@/Components/RatingBadge.vue'
 
 const page = usePage()
 const showResult = ref(false)
@@ -46,13 +47,6 @@ defineOptions({
 
 const ratings = ref(page.props.ratings || [])
 const touchedRatingId = ref(null)
-
-const emojiMap = {
-  gnuf: '😋',
-  ok: '😊',
-  meh: '😐',
-  bleah: '🤮',
-}
 
 const placeholder = '/img/gnuff-placeholder-192.png';
 
@@ -114,7 +108,7 @@ watch(
                 />
                 <div class="flex-1 overflow-hidden">
                   <h3 class="font-semibold leading-snug">{{ rating.product.name }}</h3>
-                  <p class="mt-1 text-xl">{{ emojiMap[rating.rating] }} <span class="text-sm font-medium">{{ rating.rating }}</span></p>
+                  <RatingBadge :rating="rating.rating" class="mt-1.5" />
                   <p class="mt-1 text-xs text-soft">
                     Valutato il {{ new Date(rating.updated_at).toLocaleDateString('it-IT') }}
                     <span v-if="rating.product_list && rating.product_list.name">

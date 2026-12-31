@@ -106,6 +106,7 @@ resources/js/
     Auth/                       # Pagine autenticazione Breeze
   Components/                   # Componenti riutilizzabili
     ProductResult.vue           # Schermata risultato: mostra e cambia il voto
+    RatingBadge.vue             # Etichetta colorata di un voto
     ProductEditForm.vue         # Modifica di nome e foto, dentro ProductResult
     BarcodeEntryModal.vue       # Codice a barre scritto a mano
     SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
