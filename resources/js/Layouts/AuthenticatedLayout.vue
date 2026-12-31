@@ -133,10 +133,10 @@ function selectMobileList(listId) {
                                 <template #trigger>
                                     <span class="inline-flex rounded-md">
                                         <button type="button"
-                                            class="app-button-secondary rounded-full px-3 py-2 text-sm font-medium leading-4">
+                                            class="app-button-secondary px-4">
                                             {{ $page.props.auth.user.name }}
 
-                                            <AppIcon name="chevron-down" class="-me-0.5 ms-2 h-4 w-4" />
+                                            <AppIcon name="chevron-down" class="-me-0.5 h-4 w-4" />
                                         </button>
                                     </span>
                                 </template>
@@ -171,7 +171,7 @@ function selectMobileList(listId) {
                                 <button
                                     type="button"
                                     aria-label="Menu utente"
-                                    class="app-button-secondary rounded-full px-3 py-1.5 text-xs font-semibold"
+                                    class="app-button-secondary px-3 py-1.5 text-xs"
                                 >
                                     {{ $page.props.auth.user.name }}
                                 </button>
@@ -217,7 +217,7 @@ function selectMobileList(listId) {
                         v-for="list in allLists"
                         :key="list.id"
                         type="button"
-                        class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-semibold transition"
+                        class="w-full !justify-between text-left"
                         :class="list.id === activeListId ? 'app-button-primary' : 'app-button-secondary'"
                         @click="selectMobileList(list.id)"
                     >

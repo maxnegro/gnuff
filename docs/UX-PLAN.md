@@ -317,12 +317,12 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 
 ---
 
-## Step 21 — Pulsanti
+## Step 21 — Pulsanti ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Una sola forma per tutti i pulsanti, senza sfumature né ombre
-- [ ] Focus da tastiera sempre visibile
+- [x] Una sola forma per tutti i pulsanti, senza sfumature né ombre
+- [x] Focus da tastiera sempre visibile
 
 ---
 
@@ -370,5 +370,5 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 | 18 — Stessa schermata ovunque | ✅ Completato |
 | 19 — Icone SVG | ✅ Completato |
 | 20 — Colori | ✅ Completato |
-| 21 — Pulsanti | Da fare |
+| 21 — Pulsanti | ✅ Completato |
 | 22 — Schede a un solo livello | Da fare |

@@ -4,8 +4,8 @@
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 class="app-page-title">Prodotti</h1></div>
       <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
-        <button @click="toggleShowAll" class="app-button-secondary w-full text-xs font-semibold uppercase tracking-[0.18em]">
-          {{ showAll ? 'solo con valutazione' : 'mostra tutti' }}
+        <button @click="toggleShowAll" class="app-button-secondary w-full sm:w-auto">
+          {{ showAll ? 'Solo con valutazione' : 'Mostra tutti' }}
         </button>
       </div>
     </section>
@@ -33,7 +33,7 @@
               type="button"
               @click="toggleSortDirection"
               :aria-label="sort.direction === 'asc' ? 'Ordine crescente' : 'Ordine decrescente'"
-              class="app-button-secondary px-3 py-2.5 text-xs font-semibold"
+              class="app-button-secondary px-3"
               data-test="sort-direction"
             >
               <AppIcon :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" />

@@ -7,7 +7,7 @@
       </div>
       <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
         <input v-model="newListName" placeholder="Nuova lista..." aria-label="Nome nuova lista" class="app-input sm:min-w-[16rem]" />
-        <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
+        <button @click="createList" class="app-button-primary">Crea</button>
       </div>
     </section>
     <div v-if="invitations.length" class="app-panel app-panel-pad">

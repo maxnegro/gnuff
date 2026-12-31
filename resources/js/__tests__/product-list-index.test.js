@@ -104,7 +104,7 @@ describe('ProductList/Index', () => {
         const wrapper = mount(ProductListIndex);
 
         await wrapper.get('input[placeholder="Nuova lista..."]').setValue('Spesa settimanale');
-        await wrapper.get('button.btn.btn-primary').trigger('click');
+        await wrapper.get('button.app-button-primary').trigger('click');
 
         expect(inertiaRouter.post).toHaveBeenCalledWith(
             '/lists',
