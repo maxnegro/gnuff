@@ -75,6 +75,7 @@ app/
     Rating.php                  # Valutazione
   Policies/
     ProductListPolicy.php       # Autorizzazioni liste
+    RatingPolicy.php            # Autorizzazioni valutazioni
   Providers/
     AppServiceProvider.php      # Rate limiter, Vite config
     RouteServiceProvider.php    # Mapping route API+web
@@ -161,9 +162,15 @@ Il concetto di "lista attiva" è centrale. Viene risolta in questo ordine:
 3. Lista con nome `"Default"`
 4. Prima lista disponibile
 
-La risoluzione avviene in `HandleInertiaRequests.php` (props condivisi) e in `ProductListController::resolveActiveList()`.
+La risoluzione è centralizzata in `User::resolveActiveProductList()` e considera solo le liste accessibili all'utente (possedute o condivise): un `active_list_id` di sessione non più valido viene ignorato. Non leggere mai `session('active_list_id')` direttamente per filtrare i dati.
 
-### 3. Storage immagini
+### 3. Autorizzazioni
+
+- `ProductListPolicy`: `view` per proprietario e membri, `update`/`delete` solo per il proprietario.
+- `RatingPolicy`: `update`/`delete` per chi ha accesso alla lista della valutazione.
+- Un `list_id` ricevuto dal client va sempre verificato con `User::canAccessProductList()`.
+
+### 4. Storage immagini
 
 Le immagini prodotto sono salvate su disco `public` con path bilanciato:
 
@@ -173,7 +180,7 @@ storage/app/public/products/{sha1(barcode)[0-2]}/{sha1(barcode)[2-4]}/{barcode}-
 
 Il prefisso `/storage/` rende le immagini accessibili via URL pubblico.
 
-### 4. Enumerazioni
+### 5. Enumerazioni
 
 Usa PHP 8.1+ `enum` per valori vincolati. Esempio: `RatingEnum` con valori `gnuf|ok|meh|bleah`.
 

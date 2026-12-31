@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -31,6 +32,35 @@ class User extends Authenticatable
     public function sharedProductLists(): BelongsToMany
     {
         return $this->belongsToMany(ProductList::class, 'product_list_user');
+    }
+
+    /**
+     * Liste possedute e condivise, senza duplicati.
+     *
+     * @return Collection<int, ProductList>
+     */
+    public function accessibleProductLists(): Collection
+    {
+        return $this->ownedProductLists->concat($this->sharedProductLists)->unique('id')->values();
+    }
+
+    public function canAccessProductList(int $productListId): bool
+    {
+        return $this->accessibleProductLists()->contains('id', $productListId);
+    }
+
+    /**
+     * Risolve la lista attiva tra quelle accessibili: sessione, selezione
+     * persistita, lista "Default", prima disponibile.
+     */
+    public function resolveActiveProductList(?int $sessionListId = null): ?ProductList
+    {
+        $lists = $this->accessibleProductLists();
+
+        return $lists->firstWhere('id', $sessionListId)
+            ?? $lists->firstWhere('id', $this->selected_list_id)
+            ?? $lists->first(fn (ProductList $list): bool => strtolower($list->name) === 'default')
+            ?? $lists->first();
     }
 
     protected static function boot()

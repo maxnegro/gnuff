@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use App\Models\ProductList;
 use App\Models\Rating;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,32 +43,6 @@ class RatingController extends Controller
         ], $status);
     }
 
-    private function resolveActiveList(Request $request): ?ProductList
-    {
-        $user = $request->user();
-
-        if (! $user) {
-            return null;
-        }
-
-        $owned = $user->ownedProductLists()->get();
-        $shared = $user->sharedProductLists()->get();
-        $all = $owned->concat($shared)->unique('id')->values();
-
-        $activeListId = session('active_list_id')
-            ?? $user->selected_list_id;
-
-        if ($activeListId) {
-            $active = $all->firstWhere('id', $activeListId);
-            if ($active) {
-                return $active;
-            }
-        }
-
-        return $all->firstWhere(fn ($list) => strtolower($list->name) === 'default')
-            ?? $all->first();
-    }
-
     public function store(Request $request): JsonResponse
     {
         try {
@@ -86,7 +59,7 @@ class RatingController extends Controller
                 ]
             );
 
-            $activeList = $this->resolveActiveList($request);
+            $activeList = $request->user()->resolveActiveProductList(session('active_list_id'));
             if (! $activeList) {
                 return $this->errorResponse(
                     'ACTIVE_LIST_MISSING',
@@ -124,14 +97,14 @@ class RatingController extends Controller
         }
     }
 
-    public function userRatings(): JsonResponse
+    public function userRatings(Request $request): JsonResponse
     {
-        $activeListId = session('active_list_id');
-        if (! $activeListId) {
+        $activeList = $request->user()->resolveActiveProductList(session('active_list_id'));
+        if (! $activeList) {
             return response()->json([]); // Nessuna lista attiva selezionata
         }
 
-        $ratings = Rating::where('product_list_id', $activeListId)
+        $ratings = Rating::where('product_list_id', $activeList->id)
             ->with(['product', 'productList'])
             ->latest()
             ->take(10)
@@ -145,8 +118,9 @@ class RatingController extends Controller
      */
     public function update(Request $request, Rating $rating): JsonResponse
     {
+        $this->authorize('update', $rating);
+
         try {
-            // Autorizzazione opzionale: aggiungi qui se usi policy
             $request->validate([
                 'value' => 'required|in:gnuf,ok,meh,bleah',
             ]);
@@ -178,8 +152,9 @@ class RatingController extends Controller
      */
     public function destroy(Rating $rating): JsonResponse
     {
+        $this->authorize('delete', $rating);
+
         try {
-            // Autorizzazione opzionale: aggiungi qui se usi policy
             $rating->delete();
 
             return response()->json(['message' => 'Valutazione eliminata']);
@@ -205,14 +180,15 @@ class RatingController extends Controller
     public function index(Request $request): JsonResponse
     {
         $perPage = $request->input('per_page', 10);
-        $listId = $request->input('list_id') ?? session('active_list_id');
-        $query = Rating::with('product');
+        $listId = $request->integer('list_id')
+            ?: $request->user()->resolveActiveProductList(session('active_list_id'))?->id;
 
-        if ($listId) {
-            $query->where('product_list_id', $listId);
-        }
+        abort_if($listId && ! $request->user()->canAccessProductList($listId), 403, 'Non autorizzato');
 
-        $ratings = $query->latest()->paginate($perPage);
+        $ratings = Rating::with('product')
+            ->where('product_list_id', $listId)
+            ->latest()
+            ->paginate($perPage);
 
         return response()->json($ratings);
     }

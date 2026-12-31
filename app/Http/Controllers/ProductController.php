@@ -98,17 +98,12 @@ class ProductController extends Controller
      */
     public function listPage(Request $request): InertiaResponse
     {
-        $user = auth()->user();
-        $activeListId = $request->session()->get('active_list_id');
-        $owned = $user->ownedProductLists()->get();
-        $shared = $user->sharedProductLists()->get();
-        $all = $owned->concat($shared)->unique('id')->values();
-        $activeList = $all->firstWhere('id', $activeListId) ?? $all->first();
+        $user = $request->user();
 
         return Inertia::render('Product/List', [
-            'active_list' => $activeList,
-            'owned' => $owned,
-            'shared' => $shared,
+            'active_list' => $user->resolveActiveProductList($request->session()->get('active_list_id')),
+            'owned' => $user->ownedProductLists,
+            'shared' => $user->sharedProductLists,
         ]);
     }
 
@@ -118,9 +113,11 @@ class ProductController extends Controller
     public function apiIndex(Request $request): JsonResponse
     {
         $perPage = $request->input('per_page', 100);
-        $listId = $request->input('list_id');
+        $listId = $request->integer('list_id');
 
         if ($listId) {
+            abort_unless($request->user()->canAccessProductList($listId), 403, 'Non autorizzato');
+
             // Prendi solo i prodotti associati alla lista
             $products = ProductList::whereKey($listId)->first()?->products()->orderBy('name')->paginate($perPage);
             if (! $products) {
@@ -216,7 +213,7 @@ class ProductController extends Controller
             }
 
             // Verifica se esiste già un rating per la lista attiva
-            $activeListId = session('active_list_id');
+            $activeListId = auth()->user()?->resolveActiveProductList(session('active_list_id'))?->id;
             $existingRating = $product->ratings()
                 ->where('product_list_id', $activeListId)
                 ->first();
