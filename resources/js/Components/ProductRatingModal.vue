@@ -430,7 +430,7 @@ async function submitManualForm() {
         <div role="dialog" aria-modal="true" aria-label="Valutazione prodotto" class="app-modal-content sm:max-w-lg p-6 sm:p-7">
       <button type="button" aria-label="Chiudi" @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
       <div class="mb-5 pr-10">
-        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600">Valutazione prodotto</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-accent">Valutazione prodotto</p>
       </div>
       <form v-if="manualStep === 'ean'" @submit.prevent="cercaEAN" class="flex flex-col gap-3">
         <input

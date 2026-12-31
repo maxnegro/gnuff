@@ -13,7 +13,7 @@
 		--app-border: rgba(15, 23, 42, 0.09);
 		--app-text: #17212b;
 		--app-text-soft: #52606d;
-		--app-accent: #16a34a;
+		--app-accent: #15803d;
 		--app-danger: #dc2626;
 		--app-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
 		--app-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
@@ -56,7 +56,7 @@
 	}
 
 	::selection {
-		@apply bg-primary-600 text-white;
+		@apply bg-primary-700 text-white;
 	}
 }
 
@@ -112,7 +112,8 @@
 
 	.app-input,
 	.app-select {
-		@apply w-full rounded-2xl px-4 py-2.5 text-sm transition focus:ring-0 sm:py-3;
+		/* Sotto i 16px Safari su iPhone ingrandisce la pagina quando il campo riceve il focus */
+		@apply min-h-[2.75rem] w-full rounded-2xl px-4 py-2.5 text-base transition focus:ring-0 sm:py-3 sm:text-sm;
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-surface-strong) 88%, transparent);
 		border: 1px solid var(--app-border);
@@ -127,8 +128,8 @@
 	}
 
 	.app-button-primary {
-		@apply inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
-		background: linear-gradient(135deg, #16a34a, #15803d);
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
+		background: linear-gradient(135deg, #15803d, #166534);
 		box-shadow: 0 12px 28px rgba(21, 128, 61, 0.28);
 	}
 
@@ -138,7 +139,7 @@
 	}
 
 	.app-button-secondary {
-		@apply inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition duration-200 sm:px-5 sm:py-3;
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition duration-200 sm:px-5 sm:py-3;
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-surface-strong) 90%, transparent);
 		border: 1px solid var(--app-border);
@@ -150,8 +151,8 @@
 	}
 
 	.app-button-danger {
-		@apply inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
-		background: linear-gradient(135deg, #ef4444, #dc2626);
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
+		background: linear-gradient(135deg, #dc2626, #b91c1c);
 		box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28);
 	}
 
@@ -361,6 +362,10 @@
 		border: 1px solid var(--app-border);
 	}
 
+	.app-badge-remove {
+		@apply -me-2.5 inline-flex h-11 w-11 items-center justify-center rounded-full;
+	}
+
 	/* Mobile bottom navigation bar & active list pill */
 	.app-bottom-nav {
 		@apply fixed bottom-0 inset-x-0 z-40 flex items-center justify-around px-2 pb-safe sm:hidden;
@@ -376,11 +381,12 @@
 	}
 
 	.app-bottom-nav-item--active {
-		@apply font-semibold text-primary-600 dark:text-primary-400;
+		@apply font-semibold;
+		color: var(--app-accent);
 	}
 
 	.app-list-pill {
-		@apply inline-flex max-w-[9.5rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition;
+		@apply inline-flex min-h-[2.75rem] max-w-[9.5rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition;
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-bg-accent) 55%, var(--app-surface-strong));
 		border: 1px solid var(--app-border);
@@ -410,7 +416,7 @@
 	}
 
 	.app-icon-btn {
-		@apply inline-flex h-10 w-10 items-center justify-center rounded-full transition;
+		@apply inline-flex h-11 w-11 items-center justify-center rounded-full transition;
 		color: var(--app-text-soft);
 	}
 
@@ -429,7 +435,7 @@
 	}
 
 	.app-dropdown-link {
-		@apply block w-full px-4 py-2 text-start text-sm leading-5 transition duration-150 ease-in-out focus:outline-none;
+		@apply flex min-h-[2.75rem] w-full items-center px-4 py-2 text-start text-sm leading-5 transition duration-150 ease-in-out focus:outline-none;
 		color: var(--app-text);
 	}
 
@@ -459,6 +465,10 @@
 @layer utilities {
 	.text-soft {
 		color: var(--app-text-soft);
+	}
+
+	.text-accent {
+		color: var(--app-accent);
 	}
 
 	.text-app {

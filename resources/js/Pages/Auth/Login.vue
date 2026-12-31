@@ -61,10 +61,10 @@ const submit = () => {
                 />
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
-            <div class="flex items-center gap-2">
+            <label class="flex min-h-[2.75rem] items-center gap-2">
                 <Checkbox name="remember" v-model:checked="form.remember" />
                 <span class="text-sm text-soft">Ricordami</span>
-            </div>
+            </label>
             <div class="space-y-3 pt-2">
                 <PrimaryButton
                     class="w-full app-button-primary"
@@ -76,7 +76,7 @@ const submit = () => {
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="block text-center text-sm font-medium text-soft transition hover:opacity-75"
+                    class="flex min-h-[2.75rem] items-center justify-center text-sm font-medium text-soft transition hover:opacity-75"
                 >
                     Password dimenticata?
                 </Link>
@@ -84,7 +84,7 @@ const submit = () => {
         </form>
         <div class="mt-8 text-center text-sm text-soft">
             Non hai un account?
-            <Link :href="route('register')" class="app-link">Registrati</Link>
+            <Link :href="route('register')" class="app-link inline-flex min-h-[2.75rem] items-center">Registrati</Link>
         </div>
     </GuestLayout>
 </template>

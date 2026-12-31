@@ -43,7 +43,7 @@
           <button
             v-if="list.owner_id === user.id && member.id !== user.id"
             type="button"
-            class="ms-1 px-1"
+            class="app-badge-remove"
             data-test="remove-member"
             :aria-label="`Rimuovi ${member.name} dalla lista`"
             @click="removingMember = { list, member }"
@@ -60,7 +60,7 @@
             {{ invited.email }}
             <button
               type="button"
-              class="ms-1 px-1"
+              class="app-badge-remove"
               data-test="withdraw-invitation"
               :aria-label="`Ritira l'invito a ${invited.email}`"
               @click="withdrawInvitation(list, invited)"
