@@ -308,7 +308,8 @@
 
 	/* Schermata risultato: rosa anche con il tema scuro, quindi ridefinisce i colori dell'app */
 	.app-result {
-		@apply m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-transparent;
+		/* !m-0: le pagine con space-y-* danno un margine anche al <dialog> */
+		@apply !m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-slate-950/55 backdrop:backdrop-blur-sm;
 		color-scheme: light;
 		--app-bg: #ffd4cd;
 		--app-bg-muted: rgba(90, 45, 26, 0.08);
@@ -321,6 +322,14 @@
 		--app-danger: #b91c1c;
 		color: var(--app-text);
 		background: var(--app-bg);
+	}
+
+	/* Su schermi larghi è una finestra al centro; l'altezza fissa evita salti tra uno stato e l'altro */
+	@media (min-width: 640px) {
+		.app-result {
+			@apply !m-auto h-[40rem] max-h-[calc(100dvh-3rem)] max-w-md rounded-[28px];
+			box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+		}
 	}
 
 	.app-result[open] {
@@ -346,11 +355,11 @@
 	}
 
 	.app-result-mascot {
-		@apply absolute inset-0 m-auto h-full max-h-72 w-auto object-contain;
+		@apply absolute inset-0 m-auto h-full max-h-72 w-auto object-contain sm:max-h-44;
 	}
 
 	.app-result-mascot--gloomy {
-		@apply max-h-44;
+		@apply max-h-44 sm:max-h-36;
 	}
 
 	.app-result-card {

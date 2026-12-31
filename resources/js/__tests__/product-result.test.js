@@ -246,12 +246,14 @@ describe('ProductResult', () => {
         expect(wrapper.emitted('saved')).toHaveLength(1);
     });
 
-    it('si chiude con ESC e con il tasto Indietro', async () => {
+    it('si chiude con ESC, con il tasto Indietro e toccando lo sfondo', async () => {
         mountResult(ratedProduct);
 
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         await wrapper.get('dialog').trigger('cancel');
+        await wrapper.get('dialog').trigger('click');
+        await wrapper.get('[data-test="product-name"]').trigger('click');
 
-        expect(wrapper.emitted('update:modelValue')).toEqual([[false], [false]]);
+        expect(wrapper.emitted('update:modelValue')).toEqual([[false], [false], [false]]);
     });
 });

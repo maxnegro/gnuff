@@ -385,6 +385,7 @@ onBeforeUnmount(() => {
         data-test="product-result"
         @cancel.self.prevent="goBack"
         @close.self="close"
+        @click.self="goBack"
     >
         <div v-if="modelValue" class="app-result-page">
             <header class="flex items-center justify-between">
