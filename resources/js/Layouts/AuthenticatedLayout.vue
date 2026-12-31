@@ -183,6 +183,7 @@ const navItems = [
                                 <DropdownLink :href="route('logout')" method="post" as="button">
                                     Esci
                                 </DropdownLink>
+                                <p v-if="page.props.app_version" class="px-4 pb-1 pt-2 text-xs text-soft" data-test="app-version">Versione {{ page.props.app_version }}</p>
                             </template>
                         </Dropdown>
                     </div>

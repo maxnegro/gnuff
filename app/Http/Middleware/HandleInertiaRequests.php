@@ -34,6 +34,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'app_version' => config('app.version'),
             // Props globali per tutte le pagine
             'owned' => fn () => $request->user()
                 ? $request->user()->ownedProductLists

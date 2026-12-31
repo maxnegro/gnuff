@@ -50,4 +50,13 @@ class SharedPropsTest extends TestCase
         $this->actingAs($member)->withSession(['active_list_id' => $productList->id])->get('/dashboard')
             ->assertInertia(fn (Assert $page) => $page->where('active_list_is_shared', true));
     }
+
+    public function test_the_version_comes_from_the_version_file(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/dashboard')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('app_version', trim((string) file_get_contents(base_path('VERSION'))))
+            );
+    }
 }
