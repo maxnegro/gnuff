@@ -114,6 +114,7 @@ resources/js/
   utils/
     imageFileValidation.ts
     imageConverter.ts
+    barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
 
 routes/
   web.php                       # Route Inertia + web

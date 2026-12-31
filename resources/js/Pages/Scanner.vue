@@ -22,7 +22,7 @@
                   <button type="button" class="app-button-secondary mt-4" @click="checkCamera">Riprova</button>
                 </div>
               </div>
-              <StreamBarcodeReader v-else-if="cameraReady && !scannerPaused" @result="onResult" :torch="torchEnabled" />
+              <StreamBarcodeReader v-else-if="cameraReady && !scannerPaused" :ref="configureBarcodeReader" @result="onResult" :torch="torchEnabled" />
               <div v-else-if="scannerPaused" class="flex items-center justify-center px-4 text-center sm:px-6" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
                 <div>
                   <p class="text-lg font-semibold">Scanner in pausa</p>
@@ -51,14 +51,12 @@ import { onMounted, ref } from 'vue';
 import { StreamBarcodeReader } from '@teckel/vue-barcode-reader';
 import axios from 'axios';
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
+import { configureBarcodeReader, SUPPORTED_FORMATS } from '@/utils/barcodeReader';
 
 defineOptions({
   layout: AuthenticatedLayout,
 });
 
-
-// Valori di BarcodeFormat in @zxing/library: EAN_8, EAN_13, UPC_A
-const SUPPORTED_FORMATS = [6, 7, 14];
 
 const cameraReady = ref(false);
 const cameraError = ref('');
