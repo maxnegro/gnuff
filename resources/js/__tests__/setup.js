@@ -56,6 +56,7 @@ export function resetTestState() {
     axiosMock.get.mockReset();
     axiosMock.post.mockReset();
     axiosMock.put.mockReset();
+    axiosMock.delete.mockReset();
 }
 
 const inertiaLink = defineComponent({

@@ -17,6 +17,7 @@ export default {
             },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                display: ['"Baloo 2"', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 primary: {

@@ -250,15 +250,15 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 15 — Schermata risultato
+## Step 15 — Schermata risultato ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Mascotte, voto in grande e quattro voti sempre visibili, salvati al tocco
-- [ ] "Annulla" ripristina il voto precedente (l'autore diventa chi annulla)
-- [ ] "Com'era?" per i prodotti mai valutati
-- [ ] Nome da compilare prima di votare, se manca
-- [ ] Errore di rete con "Riprova", senza perdere il codice
+- [x] Mascotte, voto in grande e quattro voti sempre visibili, salvati al tocco
+- [x] "Annulla" ripristina il voto precedente (l'autore diventa chi annulla)
+- [x] "Com'era?" per i prodotti mai valutati
+- [x] Nome da compilare prima di votare, se manca
+- [x] Errore di rete con "Riprova", senza perdere il codice
 
 ---
 
@@ -323,7 +323,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 12 — Conferme visibili | ✅ Completato |
 | 13 — Base mobile | ✅ Completato |
 | 14 — Dati dal server | ✅ Completato |
-| 15 — Schermata risultato | Da fare |
+| 15 — Schermata risultato | ✅ Completato |
 | 16 — Menu "⋯" | Da fare |
 | 17 — Scanner a tutto schermo | Da fare |
 | 18 — Stessa schermata ovunque | Da fare |
