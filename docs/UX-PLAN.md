@@ -378,12 +378,12 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 
 ---
 
-## Step 27 — Barra di navigazione
+## Step 27 — Barra di navigazione ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] "Home" al posto di "Dashboard", nome dell'app al posto del riquadro con il logo
-- [ ] Iniziale dell'utente su schermi stretti, per lasciare spazio al nome della lista
+- [x] "Home" al posto di "Dashboard", nome dell'app al posto del riquadro con il logo
+- [x] Iniziale dell'utente su schermi stretti, per lasciare spazio al nome della lista
 
 ---
 
@@ -428,4 +428,4 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 | 24 — Prodotti | ✅ Completato |
 | 25 — Home | ✅ Completato |
 | 26 — Liste | ✅ Completato |
-| 27 — Barra di navigazione | Da fare |
+| 27 — Barra di navigazione | ✅ Completato |

@@ -582,6 +582,11 @@
 		background: var(--app-bg-accent);
 	}
 
+	.app-user-button {
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-full text-sm font-semibold focus-visible:outline focus-visible:outline-2;
+		outline-color: var(--app-text);
+	}
+
 	.app-list-pill {
 		@apply inline-flex min-h-[2.75rem] w-full max-w-[9.5rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition sm:max-w-[20rem] sm:px-4 sm:text-sm;
 		color: var(--app-text);

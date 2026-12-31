@@ -36,7 +36,7 @@ describe('layout principali', () => {
             },
         });
 
-        expect(wrapper.text()).toContain('Dashboard');
+        expect(wrapper.text()).toContain('Home');
         expect(wrapper.text()).toContain('Lista attiva:');
         expect(wrapper.text()).toContain('Header pagina');
         expect(wrapper.text()).toContain('Contenuto pagina');
@@ -53,7 +53,7 @@ describe('layout principali', () => {
         const links = bottomNav.findAll('a');
         expect(links).toHaveLength(4);
         expect(links.map((l) => l.text())).toEqual([
-            'Dashboard',
+            'Home',
             'Scanner',
             'Prodotti',
             'Liste',

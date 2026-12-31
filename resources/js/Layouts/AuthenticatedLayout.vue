@@ -29,7 +29,6 @@ function changeActiveList(listId) {
 import { onBeforeUnmount } from 'vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import AppToast from '@/Components/AppToast.vue';
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
@@ -62,7 +61,7 @@ onBeforeUnmount(() => {
 });
 
 const navItems = [
-    { routeName: 'dashboard', label: 'Dashboard', icon: 'home' },
+    { routeName: 'dashboard', label: 'Home', icon: 'home' },
     { routeName: 'scanner', label: 'Scanner', icon: 'scan' },
     { routeName: 'product.list', label: 'Prodotti', icon: 'box' },
     { routeName: 'lists.index', label: 'Liste', icon: 'list' },
@@ -86,11 +85,7 @@ const navItems = [
                     <div class="flex shrink-0">
                         <!-- Logo -->
                         <div class="flex shrink-0 items-center">
-                            <Link :href="route('dashboard')">
-                                <div class="app-logo-badge">
-                                    <ApplicationLogo class="block h-9 w-auto fill-current" />
-                                </div>
-                            </Link>
+                            <Link :href="route('dashboard')" class="inline-flex min-h-[2.75rem] items-center font-display text-[1.7rem] font-extrabold leading-none">Gnuff</Link>
                         </div>
 
                         <!-- Navigation Links -->
@@ -139,9 +134,10 @@ const navItems = [
                         <!-- Menu utente -->
                         <Dropdown align="right" width="48" class="shrink-0">
                             <template #trigger>
-                                <button type="button" aria-label="Menu utente" class="app-button-secondary px-3 text-xs sm:px-4 sm:text-sm">
-                                    <span class="max-w-[5rem] truncate sm:max-w-[5rem] lg:max-w-[10rem]">{{ $page.props.auth.user.name }}</span>
-                                    <AppIcon name="chevron-down" class="-me-0.5 hidden h-4 w-4 sm:block" />
+                                <button type="button" aria-label="Menu utente" class="app-user-button">
+                                    <span class="app-avatar h-9 w-9" aria-hidden="true">{{ $page.props.auth.user.name.charAt(0).toUpperCase() }}</span>
+                                    <span class="hidden max-w-[10rem] truncate lg:block">{{ $page.props.auth.user.name }}</span>
+                                    <AppIcon name="chevron-down" class="hidden h-4 w-4 lg:block" />
                                 </button>
                             </template>
 
@@ -159,7 +155,7 @@ const navItems = [
             </div>
         </nav>
 
-        <div class="app-shell pb-10">
+        <div class="pb-10 sm:pb-6">
             <!-- Page Heading -->
             <header class="app-frame" v-if="$slots.header">
                 <div class="app-panel px-6 py-6 sm:px-8">
