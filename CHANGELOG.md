@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.2] - 2026-12-31
+
+- fix(prodotti): coniglio del voto visibile anche sui telefoni meno alti (a4d2d65)
+- chore: update CHANGELOG.md for version 1.2.1 with new features, fixes, and improvements (8e18a90)
+
 ## [1.2.1] - 2026-12-31
 
 - feat(prodotti): un coniglio diverso per ogni voto nella finestra del risultato (33cd1e8)
