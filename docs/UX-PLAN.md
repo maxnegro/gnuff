@@ -262,12 +262,12 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 16 — Menu "⋯"
+## Step 16 — Menu "⋯" ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Modifica di nome e foto
-- [ ] "Rimuovi valutazione" con conferma
+- [x] Modifica di nome e foto
+- [x] "Rimuovi valutazione" con conferma
 
 ---
 
@@ -324,6 +324,6 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 13 — Base mobile | ✅ Completato |
 | 14 — Dati dal server | ✅ Completato |
 | 15 — Schermata risultato | ✅ Completato |
-| 16 — Menu "⋯" | Da fare |
+| 16 — Menu "⋯" | ✅ Completato |
 | 17 — Scanner a tutto schermo | Da fare |
 | 18 — Stessa schermata ovunque | Da fare |

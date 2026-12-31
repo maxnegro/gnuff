@@ -2,6 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { usePage } from '@inertiajs/vue3';
+import AppConfirmModal from '@/Components/AppConfirmModal.vue';
+import ProductEditForm from '@/Components/ProductEditForm.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import { apiErrorMessage, lookupErrorMessage } from '@/utils/apiErrors';
 import { findRating, RATINGS, UNRATED } from '@/utils/ratings';
@@ -30,6 +32,10 @@ const vote = ref(emptyVote());
 const undoVote = ref(null);
 const saving = ref(false);
 const error = ref('');
+const menuOpen = ref(false);
+const editing = ref(false);
+const confirmingRemoval = ref(false);
+const editFormRef = ref(null);
 let changed = false;
 // Cambia a ogni apertura e chiusura: le risposte arrivate dopo non riguardano più ciò che si vede
 let session = 0;
@@ -53,6 +59,14 @@ const heading = computed(() => {
     const copy = currentRating.value ?? UNRATED;
 
     return { title: copy.title, text: copy[audience.value] };
+});
+
+const savedMessage = computed(() => {
+    if (!vote.value.rating) {
+        return 'Valutazione rimossa.';
+    }
+
+    return undoVote.value?.rating ? 'Voto cambiato!' : 'Voto salvato!';
 });
 
 const authorLine = computed(() => {
@@ -93,6 +107,9 @@ function open() {
     undoVote.value = null;
     saving.value = false;
     error.value = '';
+    menuOpen.value = false;
+    editing.value = false;
+    confirmingRemoval.value = false;
     changed = false;
 
     if (!name.value) {
@@ -248,7 +265,51 @@ function undo() {
     }, 'Non sono riuscito ad annullare. Riprova.');
 }
 
-// Chiamata anche dagli eventi del <dialog>: "cancel" è il tasto Indietro di Android
+function removeVote() {
+    confirmingRemoval.value = false;
+    const previous = vote.value;
+
+    return save(async (isCurrent) => {
+        await axios.delete(`/api/rate/${previous.id}`);
+        if (isCurrent()) {
+            vote.value = emptyVote();
+            undoVote.value = previous;
+        }
+    }, 'Valutazione non rimossa. Riprova.');
+}
+
+function startEditing() {
+    menuOpen.value = false;
+    editing.value = true;
+}
+
+function handleImageSaved(url) {
+    imageUrl.value = url || '';
+    changed = true;
+}
+
+function handleProductSaved(product) {
+    name.value = product.name;
+    handleImageSaved(product.imageUrl);
+    editing.value = false;
+}
+
+/**
+ * ESC e tasto Indietro di Android: chiudono solo ciò che sta davanti.
+ */
+function goBack() {
+    if (editFormRef.value?.closeCrop()) {
+        return;
+    }
+
+    const open = [menuOpen, editing].find((state) => state.value);
+    if (open) {
+        open.value = false;
+    } else {
+        close();
+    }
+}
+
 function close() {
     if (props.modelValue) {
         emit('update:modelValue', false);
@@ -261,10 +322,11 @@ function editBarcode() {
 }
 
 function handleKeydown(event) {
-    // Modal.vue blocca ESC su tutta la pagina, quindi il <dialog> non si chiude da solo
-    if (event.key === 'Escape' && props.modelValue) {
+    // Modal.vue blocca ESC su tutta la pagina, quindi il <dialog> non si chiude da solo.
+    // La conferma si chiude da sé
+    if (event.key === 'Escape' && props.modelValue && !confirmingRemoval.value) {
         event.preventDefault();
-        close();
+        goBack();
     }
 }
 
@@ -301,7 +363,8 @@ watch(
 );
 
 onMounted(() => {
-    window.addEventListener('keydown', handleKeydown);
+    // In cattura, prima che Modal.vue chiuda la conferma
+    window.addEventListener('keydown', handleKeydown, true);
     if (props.modelValue) {
         syncDialog();
     }
@@ -309,7 +372,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     session++;
-    window.removeEventListener('keydown', handleKeydown);
+    window.removeEventListener('keydown', handleKeydown, true);
     document.body.style.overflow = '';
 });
 </script>
@@ -320,100 +383,152 @@ onBeforeUnmount(() => {
         class="app-result"
         aria-label="Risultato"
         data-test="product-result"
-        @cancel.self.prevent="close"
+        @cancel.self.prevent="goBack"
         @close.self="close"
     >
         <div v-if="modelValue" class="app-result-page">
             <header class="flex items-center justify-between">
                 <button type="button" class="app-icon-btn -ms-2 text-xl" aria-label="Chiudi" @click="close">✕</button>
+                <div v-if="status === 'ready' && name && !editing" class="relative">
+                    <button
+                        type="button"
+                        class="app-icon-btn -me-2 text-2xl font-bold"
+                        aria-label="Altre azioni"
+                        :aria-expanded="menuOpen"
+                        data-test="result-menu"
+                        @click="menuOpen = !menuOpen"
+                    >
+                        ⋯
+                    </button>
+                    <template v-if="menuOpen">
+                        <div class="fixed inset-0 z-10" data-test="menu-backdrop" @click="menuOpen = false" />
+                        <div class="app-dropdown-content absolute right-0 z-20 w-56 overflow-hidden rounded-2xl py-1 shadow-lg">
+                            <button type="button" class="app-dropdown-link" data-test="edit-product" @click="startEditing">Modifica nome o foto</button>
+                            <button
+                                v-if="vote.id"
+                                type="button"
+                                class="app-dropdown-link"
+                                data-test="remove-rating"
+                                :disabled="saving"
+                                @click="menuOpen = false; confirmingRemoval = true"
+                            >
+                                Rimuovi valutazione
+                            </button>
+                        </div>
+                    </template>
+                </div>
             </header>
 
-            <div class="app-result-stage">
-                <img
-                    src="/img/mascot-cutout.webp"
-                    alt=""
-                    width="300"
-                    height="449"
-                    class="app-result-mascot"
-                    :class="{
-                        'app-result-mascot--gloomy': status === 'error' || isGloomy,
-                        'motion-safe:animate-bounce': status === 'loading',
-                    }"
-                />
-            </div>
+            <ProductEditForm
+                v-if="editing"
+                ref="editFormRef"
+                :barcode="barcode"
+                :name="name"
+                :image-url="imageUrl"
+                @saved="handleProductSaved"
+                @image-saved="handleImageSaved"
+                @cancel="editing = false"
+            />
 
-            <div class="text-center" role="status">
-                <h2 class="font-display text-4xl font-extrabold leading-tight outline-none" tabindex="-1" autofocus data-test="result-title">{{ heading.title }}</h2>
-                <p class="mt-1 text-balance text-base font-medium" data-test="result-text">{{ heading.text }}</p>
-            </div>
+            <template v-else>
 
-            <template v-if="status === 'error'">
-                <button type="button" class="app-result-main-button" data-test="retry" @click="lookup">Riprova</button>
-                <button type="button" class="app-result-link" data-test="enter-manually" @click="enterManually">Scrivo io il nome</button>
-            </template>
-
-            <template v-else-if="status === 'ready'">
-                <div class="app-result-card">
-                    <ProductImage :src="imageUrl" :alt="name ? `Immagine di ${name}` : 'Immagine prodotto'" />
-                    <div class="min-w-0 flex-1">
-                        <p v-if="name" class="line-clamp-2 break-words font-semibold leading-snug" data-test="product-name">{{ name }}</p>
-                        <input
-                            v-else
-                            v-model="nameDraft"
-                            type="text"
-                            maxlength="255"
-                            autocomplete="off"
-                            enterkeyhint="done"
-                            aria-label="Nome del prodotto"
-                            placeholder="Nome del prodotto"
-                            class="app-input"
-                            data-test="product-name-input"
-                            @keydown.enter="$event.target.blur()"
-                        />
-                        <p class="mt-1 text-sm text-soft" data-test="product-details">{{ authorLine || barcode }}</p>
-                    </div>
+                <div class="app-result-stage">
+                    <img
+                        src="/img/mascot-cutout.webp"
+                        alt=""
+                        width="300"
+                        height="449"
+                        class="app-result-mascot"
+                        :class="{
+                            'app-result-mascot--gloomy': status === 'error' || isGloomy,
+                            'motion-safe:animate-bounce': status === 'loading',
+                        }"
+                    />
                 </div>
 
-                <div class="flex flex-col gap-2">
-                    <div role="group" aria-label="Il tuo voto" class="grid grid-cols-4 gap-2">
-                        <button
-                            v-for="option in RATINGS"
-                            :key="option.value"
-                            type="button"
-                            class="app-result-vote"
-                            :class="{ 'app-result-vote--active': vote.rating === option.value }"
-                            :aria-pressed="vote.rating === option.value"
-                            :aria-disabled="!canVote"
-                            :data-value="option.value"
-                            @click="chooseVote(option.value)"
-                        >
-                            <span class="text-3xl leading-none" aria-hidden="true">{{ option.emoji }}</span>
-                            <span class="text-sm font-semibold">{{ option.label }}</span>
-                        </button>
-                    </div>
-
-                    <div class="flex min-h-[2.75rem] items-center justify-center text-center text-sm" aria-live="polite">
-                        <p v-if="error" class="app-error-text" data-test="result-error">{{ error }}</p>
-                        <p v-else-if="saving">Salvo…</p>
-                        <p v-else-if="undoVote" data-test="vote-saved">
-                            {{ undoVote.rating ? 'Voto cambiato!' : 'Voto salvato!' }}
-                            <button type="button" class="app-result-link" data-test="undo" @click="undo">Annulla</button>
-                        </p>
-                        <p v-else-if="vote.rating">Cambiato idea? Tocca un altro voto</p>
-                        <button
-                            v-else-if="!name && canEditBarcode"
-                            type="button"
-                            class="app-result-link"
-                            data-test="edit-barcode"
-                            @click="editBarcode"
-                        >
-                            Codice sbagliato?
-                        </button>
-                    </div>
+                <div class="text-center" role="status">
+                    <h2 class="font-display text-4xl font-extrabold leading-tight outline-none" tabindex="-1" autofocus data-test="result-title">{{ heading.title }}</h2>
+                    <p class="mt-1 text-balance text-base font-medium" data-test="result-text">{{ heading.text }}</p>
                 </div>
 
-                <button type="button" class="app-result-main-button" data-test="result-close" @click="close">{{ closeLabel }}</button>
+                <template v-if="status === 'error'">
+                    <button type="button" class="app-result-main-button" data-test="retry" @click="lookup">Riprova</button>
+                    <button type="button" class="app-result-link" data-test="enter-manually" @click="enterManually">Scrivo io il nome</button>
+                </template>
+
+                <template v-else-if="status === 'ready'">
+                    <div class="app-result-card">
+                        <ProductImage :src="imageUrl" :alt="name ? `Immagine di ${name}` : 'Immagine prodotto'" />
+                        <div class="min-w-0 flex-1">
+                            <p v-if="name" class="line-clamp-2 break-words font-semibold leading-snug" data-test="product-name">{{ name }}</p>
+                            <input
+                                v-else
+                                v-model="nameDraft"
+                                type="text"
+                                maxlength="255"
+                                autocomplete="off"
+                                enterkeyhint="done"
+                                aria-label="Nome del prodotto"
+                                placeholder="Nome del prodotto"
+                                class="app-input"
+                                data-test="product-name-input"
+                                @keydown.enter="$event.target.blur()"
+                            />
+                            <p class="mt-1 text-sm text-soft" data-test="product-details">{{ authorLine || barcode }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div role="group" aria-label="Il tuo voto" class="grid grid-cols-4 gap-2">
+                            <button
+                                v-for="option in RATINGS"
+                                :key="option.value"
+                                type="button"
+                                class="app-result-vote"
+                                :class="{ 'app-result-vote--active': vote.rating === option.value }"
+                                :aria-pressed="vote.rating === option.value"
+                                :aria-disabled="!canVote"
+                                :data-value="option.value"
+                                @click="chooseVote(option.value)"
+                            >
+                                <span class="text-3xl leading-none" aria-hidden="true">{{ option.emoji }}</span>
+                                <span class="text-sm font-semibold">{{ option.label }}</span>
+                            </button>
+                        </div>
+
+                        <div class="flex min-h-[2.75rem] items-center justify-center text-center text-sm" aria-live="polite">
+                            <p v-if="error" class="app-error-text" data-test="result-error">{{ error }}</p>
+                            <p v-else-if="saving">Salvo…</p>
+                            <p v-else-if="undoVote" data-test="vote-saved">
+                                {{ savedMessage }}
+                                <button type="button" class="app-result-link" data-test="undo" @click="undo">Annulla</button>
+                            </p>
+                            <p v-else-if="vote.rating">Cambiato idea? Tocca un altro voto</p>
+                            <button
+                                v-else-if="!name && canEditBarcode"
+                                type="button"
+                                class="app-result-link"
+                                data-test="edit-barcode"
+                                @click="editBarcode"
+                            >
+                                Codice sbagliato?
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="app-result-main-button" data-test="result-close" @click="close">{{ closeLabel }}</button>
+                </template>
             </template>
         </div>
+
+        <AppConfirmModal
+            :show="confirmingRemoval"
+            title="Rimuovere la valutazione?"
+            confirm-label="Rimuovi"
+            @confirm="removeVote"
+            @cancel="confirmingRemoval = false"
+        >
+            {{ page.props.active_list_is_shared ? 'Sparisce per tutti quelli che usano questa lista.' : 'Il prodotto torna tra quelli mai valutati.' }}
+        </AppConfirmModal>
     </dialog>
 </template>
