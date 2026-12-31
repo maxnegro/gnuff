@@ -516,7 +516,15 @@ onBeforeUnmount(() => {
 
                 <template v-else-if="status === 'ready'">
                     <div class="app-result-card app-result-card--product">
-                        <img v-if="verdict" src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="app-result-sitting-mascot" />
+                        <img
+                            v-if="verdict"
+                            :src="`/img/mascot-${verdict.value}.webp`"
+                            alt=""
+                            width="379"
+                            height="480"
+                            class="app-result-sitting-mascot"
+                            data-test="result-mascot"
+                        />
                         <ProductImage
                             :src="imageUrl"
                             :alt="name ? `Immagine di ${name}` : 'Immagine prodotto'"
