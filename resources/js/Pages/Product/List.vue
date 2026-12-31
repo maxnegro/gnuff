@@ -54,9 +54,9 @@
           @touchstart.passive="touchedProductId = product.id"
           @touchend="touchedProductId = null"
           @touchcancel="touchedProductId = null"
-          @click="openEditModal(product)"
-          @keydown.enter="openEditModal(product)"
-          @keydown.space.prevent="openEditModal(product)"
+          @click="openProduct(product)"
+          @keydown.enter="openProduct(product)"
+          @keydown.space.prevent="openProduct(product)"
         >
           <div class="flex items-center gap-4">
             <ProductImage
@@ -88,18 +88,12 @@
       </div>
     </section>
 
-    <ProductRatingModal
-      v-model="showProductModal"
-      :initial-step="modalStep"
-      :initial-form="modalForm"
-      :rating-id="modalRatingId"
-      @saved="onModalSaved"
-    />
+    <ProductResult v-model="showResult" :product="selectedProduct" @saved="fetchProducts" />
   </div>
 </template>
 
 <script setup>
-import ProductRatingModal from '@/Components/ProductRatingModal.vue';
+import ProductResult from '@/Components/ProductResult.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import { useToast } from '@/composables/useToast';
 
@@ -107,27 +101,23 @@ const { show: showNotification } = useToast();
 
 const touchedProductId = ref(null);
 
-const showProductModal = ref(false);
-const modalStep = ref('ean');
-const modalForm = ref({ barcode: '', name: '', image_url: '', rating: '' });
-const modalRatingId = ref(null);
+const showResult = ref(false);
+const selectedProduct = ref(null);
 
-function openEditModal(product) {
-  modalForm.value = {
+function openProduct(product) {
+  const rating = ratings.value[product.id];
+  selectedProduct.value = {
     barcode: product.barcode,
     name: product.name,
     image_url: product.image_url,
-    rating: ratings.value[product.id]?.value || '',
+    rating: rating?.value,
+    rating_id: rating?.id,
+    author_name: rating?.author_name,
+    rated_at: rating?.updated_at,
   };
-  modalRatingId.value = ratings.value[product.id]?.id || null;
-  modalStep.value = 'dati';
-  showProductModal.value = true;
+  showResult.value = true;
 }
 
-function onModalSaved() {
-  showProductModal.value = false;
-  fetchProducts();
-}
 const ratingEmojis = { gnuf: '😋', ok: '😊', meh: '😐', bleah: '🤮' };
 const placeholder = '/img/gnuff-placeholder-192.png';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -181,7 +171,9 @@ const fetchProducts = async () => {
     const allRatings = await fetchAllPages(`/api/ratings?per_page=100&list_id=${activeListId.value}`);
     ratings.value = {};
     allRatings.forEach(r => {
-      if (r.product && r.rating) ratings.value[r.product.id] = { id: r.id, value: r.rating };
+      if (r.product && r.rating) {
+        ratings.value[r.product.id] = { id: r.id, value: r.rating, author_name: r.author_name, updated_at: r.updated_at };
+      }
     });
   } catch (e) {
     console.error('Errore in fetchProducts:', e);

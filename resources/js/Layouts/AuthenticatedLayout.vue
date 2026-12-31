@@ -30,8 +30,6 @@ watch(
 
 // Aggiorna la lista attiva lato server e aggiorna la pagina
 async function changeActiveList(listId) {
-    // Un eventuale "Annulla" ancora visibile agirebbe sulla nuova lista
-    clearToast();
     router.post(`/lists/${listId}/active`, {}, {
         preserveScroll: true,
         onSuccess: () => {
@@ -48,9 +46,6 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import Modal from '@/Components/Modal.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
-import { useToast } from '@/composables/useToast';
-
-const { clear: clearToast } = useToast();
 
 const showListSheet = ref(false);
 const navProgress = ref(0);

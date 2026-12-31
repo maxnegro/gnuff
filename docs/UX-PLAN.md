@@ -285,12 +285,12 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 
 ---
 
-## Step 18 — Stessa schermata ovunque
+## Step 18 — Stessa schermata ovunque ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Dashboard e Prodotti aprono la schermata risultato
-- [ ] Rimuovere `ProductRatingModal` e i test sostituiti
+- [x] Dashboard e Prodotti aprono la schermata risultato
+- [x] Rimuovere `ProductRatingModal` e i test sostituiti
 
 ---
 
@@ -326,4 +326,4 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 15 — Schermata risultato | ✅ Completato |
 | 16 — Menu "⋯" | ✅ Completato |
 | 17 — Scanner a tutto schermo | ✅ Completato |
-| 18 — Stessa schermata ovunque | Da fare |
+| 18 — Stessa schermata ovunque | ✅ Completato |

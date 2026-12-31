@@ -11,34 +11,32 @@ import { Head, router, usePage } from '@inertiajs/vue3'
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { ref, watch } from 'vue'
-import ProductRatingModal from '@/Components/ProductRatingModal.vue'
+import BarcodeEntryModal from '@/Components/BarcodeEntryModal.vue'
+import ProductResult from '@/Components/ProductResult.vue'
 import ProductImage from '@/Components/ProductImage.vue'
 
 const page = usePage()
-// Stato per la modale prodotto/valutazione
-const showManualForm = ref(false)
-const manualStep = ref('ean')
-const manualForm = ref({ barcode: '', name: '', image_url: '', rating: '' })
-const manualRatingId = ref(null)
+const showResult = ref(false)
+const showBarcodeEntry = ref(false)
+const selectedProduct = ref(null)
 
-function openEditModal(rating) {
-  // Se mancano nome o immagine li recupera la modale, già aperta
-  manualForm.value = {
+function openRating(rating) {
+  selectedProduct.value = {
     barcode: rating.product.barcode,
-    name: rating.product.name || '',
-    image_url: rating.product.image_url || '',
-    rating: rating.rating || '',
+    name: rating.product.name,
+    image_url: rating.product.image_url,
+    rating: rating.rating,
+    rating_id: rating.id,
+    author_name: rating.author_name,
+    rated_at: rating.updated_at,
   }
-  manualRatingId.value = rating.id
-  manualStep.value = 'dati'
-  showManualForm.value = true
+  showResult.value = true
 }
 
-function openNewModal() {
-  manualForm.value = { barcode: '', name: '', image_url: '', rating: '' }
-  manualRatingId.value = null
-  manualStep.value = 'ean'
-  showManualForm.value = true
+function openBarcode(barcode) {
+  showBarcodeEntry.value = false
+  selectedProduct.value = { barcode }
+  showResult.value = true
 }
 
 defineOptions({
@@ -80,12 +78,23 @@ watch(
           </div>
           <div class="flex flex-col gap-3 sm:flex-row">
             <button @click="$inertia.visit('/scanner')" class="app-button-primary flex items-center justify-center gap-2">📷 Scan</button>
-            <button @click="openNewModal" class="app-button-secondary flex items-center justify-center gap-2">➕ EAN</button>
+            <button data-test="open-barcode-entry" @click="selectedProduct = null; showBarcodeEntry = true" class="app-button-secondary flex items-center justify-center gap-2">➕ EAN</button>
           </div>
         </div>
 
-        <ProductRatingModal v-model="showManualForm" :initial-step="manualStep" :initial-form="manualForm" :rating-id="manualRatingId"
-          @saved="() => router.reload({ only: ['ratings'] })" />
+        <BarcodeEntryModal
+          :show="showBarcodeEntry"
+          :initial-value="selectedProduct?.barcode"
+          @confirm="openBarcode"
+          @cancel="showBarcodeEntry = false"
+        />
+        <ProductResult
+          v-model="showResult"
+          :product="selectedProduct"
+          can-edit-barcode
+          @edit-barcode="showBarcodeEntry = true"
+          @saved="() => router.reload({ only: ['ratings'] })"
+        />
 
         <div v-if="ratings.length" class="app-panel app-panel-pad">
           <h2 class="text-lg font-semibold mb-4">Valutazioni recenti</h2>
@@ -96,7 +105,7 @@ watch(
               @touchstart.passive="touchedRatingId = rating.id"
               @touchend="touchedRatingId = null"
               @touchcancel="touchedRatingId = null"
-              @click="openEditModal(rating)">
+              @click="openRating(rating)">
               <div class="flex items-center gap-4">
                 <ProductImage
                   :src="rating.product.image_url"

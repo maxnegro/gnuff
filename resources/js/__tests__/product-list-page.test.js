@@ -41,7 +41,7 @@ describe('Product/List page', () => {
         const wrapper = mount(ProductListPage, {
             global: {
                 stubs: {
-                    ProductRatingModal: true,
+                    ProductResult: true,
                 },
             },
         });
@@ -68,7 +68,7 @@ describe('Product/List page', () => {
         };
         axiosMock.get.mockImplementation((url) => Promise.resolve({ data: pages[url] }));
 
-        const wrapper = mount(ProductListPage, { global: { stubs: { ProductRatingModal: true } } });
+        const wrapper = mount(ProductListPage, { global: { stubs: { ProductResult: true } } });
         await flushPromises();
 
         expect(wrapper.findAll('[data-test="product-card"]')).toHaveLength(2);
@@ -78,7 +78,7 @@ describe('Product/List page', () => {
         const wrapper = mount(ProductListPage, {
             global: {
                 stubs: {
-                    ProductRatingModal: true,
+                    ProductResult: true,
                 },
             },
         });
@@ -94,7 +94,7 @@ describe('Product/List page', () => {
         const wrapper = mount(ProductListPage, {
             global: {
                 stubs: {
-                    ProductRatingModal: true,
+                    ProductResult: true,
                 },
             },
         });
@@ -115,7 +115,7 @@ describe('Product/List page', () => {
         const wrapper = mount(ProductListPage, {
             global: {
                 stubs: {
-                    ProductRatingModal: true,
+                    ProductResult: true,
                 },
             },
         });
@@ -132,5 +132,20 @@ describe('Product/List page', () => {
         cards = wrapper.findAll('[data-test="product-card"]');
         expect(cards[0].text()).toContain('Pasta');
         expect(cards[1].text()).toContain('Latte');
+    });
+
+    it('apre il prodotto con il suo voto e ricarica l elenco dopo una modifica', async () => {
+        const wrapper = mount(ProductListPage, { global: { stubs: { ProductResult: true } } });
+        await flushPromises();
+        await wrapper.get('[data-test="product-card"]').trigger('click');
+
+        const result = wrapper.getComponent({ name: 'ProductResult' });
+        expect(result.props('modelValue')).toBe(true);
+        expect(result.props('product')).toMatchObject({ barcode: '111', name: 'Pasta', rating: 'ok' });
+
+        axiosMock.get.mockClear();
+        result.vm.$emit('saved');
+        await flushPromises();
+        expect(axiosMock.get).toHaveBeenCalledWith('/api/products?per_page=100');
     });
 });

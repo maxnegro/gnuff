@@ -225,11 +225,6 @@
 		box-shadow: var(--app-shadow);
 	}
 
-	.app-toast-action {
-		@apply -my-3 -me-3 min-h-[2.75rem] px-3 font-bold underline underline-offset-2;
-		color: var(--app-text);
-	}
-
 	.app-toast--success {
 		border-color: rgba(34, 197, 94, 0.45);
 	}
@@ -309,31 +304,6 @@
 		content: '';
 		display: block;
 		height: env(safe-area-inset-bottom);
-	}
-
-	/* Visual 2x2 emoji rating selector buttons */
-	.app-rating-btn {
-		@apply flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-2xl font-semibold transition cursor-pointer select-none;
-		color: var(--app-text);
-		background: color-mix(in srgb, var(--app-surface-strong) 80%, transparent);
-		border: 2px solid var(--app-border);
-	}
-
-	.app-rating-btn:hover {
-		border-color: rgba(34, 197, 94, 0.5);
-		transform: translateY(-2px);
-	}
-
-	.app-rating-btn:focus-visible {
-		outline: none;
-		border-color: #16a34a;
-		box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
-	}
-
-	.app-rating-btn--active {
-		border-color: #16a34a;
-		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
-		box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.14);
 	}
 
 	/* Schermata risultato: rosa anche con il tema scuro, quindi ridefinisce i colori dell'app */

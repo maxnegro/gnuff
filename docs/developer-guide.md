@@ -105,8 +105,9 @@ resources/js/
       Edit.vue
     Auth/                       # Pagine autenticazione Breeze
   Components/                   # Componenti riutilizzabili
-    ProductRatingModal.vue      # Modale valutazione prodotto
-    ProductPreviewCard.vue
+    ProductResult.vue           # Schermata risultato: mostra e cambia il voto
+    ProductEditForm.vue         # Modifica di nome e foto, dentro ProductResult
+    BarcodeEntryModal.vue       # Codice a barre scritto a mano
     SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
     ImageCropModal.vue
   composables/
@@ -114,6 +115,8 @@ resources/js/
   utils/
     imageFileValidation.ts
     imageConverter.ts
+    ratings.js                  # I quattro voti e i loro testi
+    apiErrors.js                # Messaggi per le richieste fallite
     barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
 
 routes/
@@ -345,6 +348,14 @@ Tutti i componenti UI generici sono in `resources/js/Components/`. Prima di crea
 ### Composable
 
 La logica condivisa frontend va in `resources/js/composables/`. Esempio: `useImageCropper.ts`.
+
+---
+
+### Schermata risultato
+
+`ProductResult.vue` è la stessa in Scanner, Dashboard e Prodotti. Riceve il prodotto già pronto oppure il solo `barcode`, che cerca da sé. Il voto si salva al tocco; `saved` arriva alla chiusura, una volta sola, se qualcosa è cambiato.
+
+È un `<dialog>` aperto con `showModal()`, quindi sta sopra a tutto, toast compresi: conferme ed errori vanno mostrati al suo interno.
 
 ---
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useToast } from '@/composables/useToast'
 
-const { message, type, action, runAction } = useToast()
+const { message, type } = useToast()
 </script>
 
 <template>
@@ -20,10 +20,7 @@ const { message, type, action, runAction } = useToast()
             class="app-toast"
             :class="type === 'success' ? 'app-toast--success' : 'app-toast--error'"
         >
-            <span>{{ message }}</span>
-            <button v-if="action" type="button" data-test="toast-action" class="app-toast-action" @click="runAction">
-                {{ action.label }}
-            </button>
+            {{ message }}
         </div>
     </Transition>
 </template>
