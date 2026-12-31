@@ -64,8 +64,8 @@ class ProductListController extends Controller
     public function index(): InertiaResponse
     {
         $user = Auth::user();
-        $owned = $user->ownedProductLists()->with(['users:id,name', 'products', 'invitedUsers:id,email'])->get();
-        $shared = $user->sharedProductLists()->with(['users:id,name', 'products'])->get();
+        $owned = $user->ownedProductLists()->with(['users:id,name', 'invitedUsers:id,email'])->withCount('products')->get();
+        $shared = $user->sharedProductLists()->with(['users:id,name'])->withCount('products')->get();
         $active = $user->resolveActiveProductList();
         $invitations = $user->invitedProductLists()->with('owner:id,name')->get()
             ->map(fn (ProductList $list): array => [

@@ -51,9 +51,7 @@
           >✕</button>
         </span>
       </div>
-      <div class="flex flex-wrap gap-2 mb-2">
-        <span v-for="product in list.products" :key="product.id" class="app-chip">{{ product.name }}</span>
-      </div>
+      <p class="mb-2 text-sm text-soft" data-test="product-count">{{ productCountLabel(list.products_count) }}</p>
       <div v-if="list.invited_users?.length" class="mb-2 text-xs text-soft" data-test="pending-invitations">
         <div class="flex flex-wrap items-center gap-2">
           In attesa di risposta:
@@ -137,6 +135,11 @@ const renamingList = ref(null);
 const deletingList = ref(null);
 const removingMember = ref(null); // { list, member }: se member è l'utente corrente, sta uscendo
 const isLeaving = computed(() => removingMember.value?.member.id === user.value.id);
+
+function productCountLabel(count) {
+  if (!count) return 'Nessun prodotto valutato';
+  return count === 1 ? '1 prodotto valutato' : `${count} prodotti valutati`;
+}
 
 function createList() {
   if (!newListName.value.trim()) return;

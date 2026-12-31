@@ -18,7 +18,7 @@ describe('ProductList/Index', () => {
                     name: 'Dispensa',
                     owner_id: 10,
                     users: [{ id: 10, name: 'Mario' }],
-                    products: [{ id: 100, name: 'Pasta' }],
+                    products_count: 3,
                 },
             ],
             shared: [
@@ -27,7 +27,7 @@ describe('ProductList/Index', () => {
                     name: 'Dispensa',
                     owner_id: 10,
                     users: [{ id: 10, name: 'Mario' }],
-                    products: [{ id: 100, name: 'Pasta' }],
+                    products_count: 3,
                 },
             ],
             invitations: [
@@ -43,6 +43,7 @@ describe('ProductList/Index', () => {
         expect(wrapper.text()).toContain('Dispensa');
         expect(wrapper.text()).toContain('Inviti ricevuti');
         expect(wrapper.text()).toContain('Casa da Giulia');
+        expect(wrapper.findAll('[data-test="product-count"]').map((count) => count.text())).toEqual(['3 prodotti valutati']);
         expect(wrapper.findAll('button').filter((button) => button.text() === 'Rinomina')).toHaveLength(1);
     });
 
