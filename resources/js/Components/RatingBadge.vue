@@ -11,7 +11,7 @@ const option = computed(() => findRating(props.rating));
 
 <template>
     <span v-if="option" class="app-rating-badge" :data-rating="option.value" data-test="rating-badge">
-        <span class="text-lg leading-none" aria-hidden="true">{{ option.emoji }}</span>
+        <span class="app-rating-badge-face" aria-hidden="true">{{ option.emoji }}</span>
         {{ option.label }}
     </span>
 </template>

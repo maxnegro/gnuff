@@ -314,11 +314,15 @@
 		--rating-color: #ff7d6e;
 	}
 
-	/* Mescolata allo sfondo, la tinta è pastello con il tema chiaro e tenue con quello scuro */
 	.app-rating-badge {
-		@apply inline-flex items-center gap-1.5 rounded-full py-1 pe-3 ps-1.5 text-sm font-semibold;
+		@apply flex w-fit items-center gap-2.5 p-[3px] text-sm font-semibold;
 		color: var(--app-text);
-		background: color-mix(in srgb, var(--rating-color) 38%, var(--app-bg));
+	}
+
+	/* Tondo bianco anche con il tema scuro: le faccine gialle si perdono sui fondi colorati */
+	.app-rating-badge-face {
+		@apply inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-lg leading-none;
+		box-shadow: 0 0 0 3px var(--rating-color);
 	}
 
 	/* Schermata risultato: rosa anche con il tema scuro, quindi ridefinisce i colori dell'app */
