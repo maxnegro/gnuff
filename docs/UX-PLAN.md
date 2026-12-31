@@ -295,6 +295,46 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 
 ---
 
+## Step 19 — Icone SVG
+
+**Stato:** Da fare
+
+Le emoji cambiano da un sistema all'altro: restano solo per i voti.
+
+- [ ] Componente `AppIcon`, senza nuove dipendenze
+- [ ] Icone al posto delle emoji in navigazione, scanner, pulsanti e stati vuoti
+
+---
+
+## Step 20 — Colori
+
+**Stato:** Da fare
+
+- [ ] Neutri caldi, in chiaro e in scuro
+- [ ] Verde solo per le azioni, rosa della mascotte come accento
+- [ ] Contrasto del testo almeno 4,5:1
+- [ ] Colori di sistema e della PWA allineati
+
+---
+
+## Step 21 — Pulsanti
+
+**Stato:** Da fare
+
+- [ ] Una sola forma per tutti i pulsanti, senza sfumature né ombre
+- [ ] Focus da tastiera sempre visibile
+
+---
+
+## Step 22 — Schede a un solo livello
+
+**Stato:** Da fare
+
+- [ ] Niente schede dentro altre schede
+- [ ] Bordo sottile al posto di ombre e sfocature; ombra solo su ciò che sta sopra la pagina
+
+---
+
 ## Checklist trasversale (da tenere verde ad ogni step)
 
 - [x] `vendor/bin/sail artisan test --compact` verde (80/80)
@@ -328,3 +368,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 16 — Menu "⋯" | ✅ Completato |
 | 17 — Scanner a tutto schermo | ✅ Completato |
 | 18 — Stessa schermata ovunque | ✅ Completato |
+| 19 — Icone SVG | Da fare |
+| 20 — Colori | Da fare |
+| 21 — Pulsanti | Da fare |
+| 22 — Schede a un solo livello | Da fare |
