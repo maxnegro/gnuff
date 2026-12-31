@@ -87,12 +87,12 @@ class ProductController extends Controller
             abort_unless($request->user()->canAccessProductList($listId), 403, 'Non autorizzato');
 
             // Prendi solo i prodotti associati alla lista
-            $products = ProductList::whereKey($listId)->first()?->products()->orderBy('name')->paginate($perPage);
+            $products = ProductList::whereKey($listId)->first()?->products()->orderBy('name')->orderBy('products.id')->paginate($perPage);
             if (! $products) {
                 return response()->json(['data' => []]);
             }
         } else {
-            $products = Product::orderBy('name')->paginate($perPage);
+            $products = Product::orderBy('name')->orderBy('id')->paginate($perPage);
         }
 
         return response()->json($products);

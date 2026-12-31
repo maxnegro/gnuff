@@ -400,8 +400,8 @@ async function submitManualForm() {
         leave-from-class="opacity-100 translate-y-0 sm:scale-100"
         leave-to-class="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
       >
-        <div class="app-modal-content sm:max-w-lg p-6 sm:p-7">
-      <button @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
+        <div role="dialog" aria-modal="true" aria-label="Valutazione prodotto" class="app-modal-content sm:max-w-lg p-6 sm:p-7">
+      <button type="button" aria-label="Chiudi" @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
       <div class="mb-5 pr-10">
         <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600">Valutazione prodotto</p>
       </div>
@@ -511,6 +511,7 @@ async function submitManualForm() {
             @change="handleCameraCapture"
           />
         </div>
+        <p v-if="!manualForm.name && !manualFormLoading" class="text-sm text-soft">Nome non disponibile su OpenFoodFacts: inseriscilo per salvare.</p>
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"
@@ -523,7 +524,7 @@ async function submitManualForm() {
         />
       </div>
       <div v-else-if="manualStep === 'errore'" class="flex flex-col gap-3">
-        <p class="app-error-text">Prodotto non trovato su OpenFoodFacts. Inserisci i dati manualmente.</p>
+        <p class="app-error-text">Non è stato possibile recuperare il prodotto. Inserisci i dati manualmente.</p>
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"

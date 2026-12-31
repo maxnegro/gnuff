@@ -6,7 +6,7 @@
         <h1 class="app-page-title">Le mie liste</h1>
       </div>
       <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
-        <input v-model="newListName" placeholder="Nuova lista..." class="app-input sm:min-w-[16rem]" />
+        <input v-model="newListName" placeholder="Nuova lista..." aria-label="Nome nuova lista" class="app-input sm:min-w-[16rem]" />
         <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
       </div>
     </section>
@@ -19,7 +19,7 @@
       <div class="flex justify-between items-center mb-2">
         <div>
           <span class="font-bold">{{ list.name }}</span>
-          <span v-if="list.owner_id === user.id" class="app-badge ml-2">owner</span>
+          <span v-if="list.owner_id === user.id" class="app-badge ml-2">proprietario</span>
         </div>
         <div class="flex gap-2">
           <button v-if="list.owner_id === user.id" @click="renameList(list)" class="app-button-secondary px-3 py-1.5 text-xs">Rinomina</button>
@@ -143,9 +143,9 @@ function inviteUser(list) {
   router.post(`/lists/${list.id}/invite`, { email }, {
     onSuccess: () => {
       inviteEmail.value[list.id] = '';
-      showNotification('Invito inviato!');
+      showNotification('Utente aggiunto alla lista!');
     },
-    onError: () => showNotification('Errore invio invito', 'error')
+    onError: (errors) => showNotification(errors.email || 'Errore invio invito', 'error')
   });
 }
 

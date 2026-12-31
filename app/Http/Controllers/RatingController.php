@@ -156,6 +156,7 @@ class RatingController extends Controller
         $ratings = Rating::with('product')
             ->where('product_list_id', $listId)
             ->latest()
+            ->latest('id')
             ->paginate($perPage);
 
         return response()->json($ratings);

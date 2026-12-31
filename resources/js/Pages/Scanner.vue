@@ -15,9 +15,15 @@
         <div class="app-panel app-panel-pad overflow-hidden">
           <div class="app-surface-soft rounded-[24px] border-dashed border-primary-400/50 p-4">
             <div class="overflow-hidden rounded-[20px] bg-app-muted" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
-              <StreamBarcodeReader v-if="!scannerPaused" :facing-mode="'environment'" @result="onResult" @error="onError"
-                :torch="torchEnabled" />
-              <div v-else class="flex items-center justify-center px-4 text-center sm:px-6" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
+              <div v-if="cameraError" role="alert" data-test="camera-error" class="flex items-center justify-center px-4 text-center sm:px-6" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
+                <div>
+                  <p class="text-lg font-semibold">Fotocamera non disponibile</p>
+                  <p class="mt-2 text-sm text-soft">{{ cameraError }}</p>
+                  <button type="button" class="app-button-secondary mt-4" @click="checkCamera">Riprova</button>
+                </div>
+              </div>
+              <StreamBarcodeReader v-else-if="cameraReady && !scannerPaused" @result="onResult" :torch="torchEnabled" />
+              <div v-else-if="scannerPaused" class="flex items-center justify-center px-4 text-center sm:px-6" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
                 <div>
                   <p class="text-lg font-semibold">Scanner in pausa</p>
                   <p class="mt-2 text-sm text-soft">Riprendi la scansione dopo aver chiuso o salvato la modale prodotto.</p>
@@ -31,6 +37,7 @@
             <button @click="togglePause" class="btn app-button-primary flex-1">
               {{ scannerPaused ? '▶️ Riprendi' : '⏸️ Pausa' }}
             </button>
+            <button type="button" data-test="manual-entry" @click="openManualEntry" class="btn app-button-secondary flex-1">⌨️ Inserisci EAN</button>
           </div>
         </div>
       </section>
@@ -40,7 +47,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
-import { ref, computed } from 'vue';
+import { onMounted, ref } from 'vue';
 import { StreamBarcodeReader } from '@teckel/vue-barcode-reader';
 import axios from 'axios';
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
@@ -50,6 +57,11 @@ defineOptions({
 });
 
 
+// Valori di BarcodeFormat in @zxing/library: EAN_8, EAN_13, UPC_A
+const SUPPORTED_FORMATS = [6, 7, 14];
+
+const cameraReady = ref(false);
+const cameraError = ref('');
 const torchEnabled = ref(false);
 const scannerPaused = ref(false);
 // Stato per la modale prodotto/valutazione
@@ -61,6 +73,30 @@ let lastScannedBarcode = '';
 let barcodeLookupInFlight = false;
 
 
+// Il lettore non segnala i permessi negati e ritenta all'infinito: va montato solo se la fotocamera risponde.
+async function checkCamera() {
+  cameraError.value = '';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    stream.getTracks().forEach((track) => track.stop());
+    cameraReady.value = true;
+  } catch (error) {
+    cameraError.value = error?.name === 'NotAllowedError'
+      ? 'Consenti l\'accesso alla fotocamera nelle impostazioni del browser, oppure inserisci il codice a mano.'
+      : 'Verifica che la fotocamera sia collegata, non sia usata da un\'altra app e che il sito sia aperto in HTTPS.';
+  }
+}
+
+onMounted(checkCamera);
+
+function openManualEntry() {
+  scannerPaused.value = true;
+  modalForm.value = { barcode: '', name: '', image_url: '', rating: '' };
+  modalRatingId.value = null;
+  modalStep.value = 'ean';
+  showProductModal.value = true;
+}
+
 function toggleTorch() {
   torchEnabled.value = !torchEnabled.value;
 }
@@ -70,7 +106,7 @@ function togglePause() {
 }
 
 async function onResult(result) {
-  if ((result.format == 7) || (result.format == 14)) {
+  if (SUPPORTED_FORMATS.includes(result.format)) {
     const barcode = result.text;
     if (barcode === lastScannedBarcode || barcodeLookupInFlight) {
       return;
@@ -101,10 +137,6 @@ async function onResult(result) {
       barcodeLookupInFlight = false;
     }
   }
-}
-
-function onError(err) {
-  console.error('Errore scanner:', err);
 }
 
 function onModalSaved() {

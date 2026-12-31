@@ -59,6 +59,21 @@ describe('Product/List page', () => {
         expect(wrapper.text()).toContain('Latte');
     });
 
+    it('carica tutte le pagine di prodotti e valutazioni', async () => {
+        const pages = {
+            '/api/products?per_page=100': { data: [{ id: 1, name: 'Pasta', barcode: '111' }], last_page: 2 },
+            '/api/products?per_page=100&page=2': { data: [{ id: 2, name: 'Latte', barcode: '222' }], last_page: 2 },
+            '/api/ratings?per_page=100&list_id=7': { data: [{ product: { id: 1 }, rating: 'ok' }], last_page: 2 },
+            '/api/ratings?per_page=100&list_id=7&page=2': { data: [{ product: { id: 2 }, rating: 'ok' }], last_page: 2 },
+        };
+        axiosMock.get.mockImplementation((url) => Promise.resolve({ data: pages[url] }));
+
+        const wrapper = mount(ProductListPage, { global: { stubs: { ProductRatingModal: true } } });
+        await flushPromises();
+
+        expect(wrapper.findAll('[data-test="product-card"]')).toHaveLength(2);
+    });
+
     it('filtra per nome dal campo di ricerca', async () => {
         const wrapper = mount(ProductListPage, {
             global: {
