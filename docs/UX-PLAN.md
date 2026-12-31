@@ -254,7 +254,8 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 **Stato:** Completato
 
-- [x] Mascotte, voto in grande e quattro voti sempre visibili, salvati al tocco
+- [x] Voto a tutto colore, prodotto subito sotto e mascotte piccola sulla scheda
+- [x] Quattro voti sempre visibili, salvati al tocco
 - [x] "Annulla" ripristina il voto precedente (l'autore diventa chi annulla)
 - [x] "Com'era?" per i prodotti mai valutati
 - [x] Nome da compilare prima di votare, se manca

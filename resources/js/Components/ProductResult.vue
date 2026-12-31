@@ -43,7 +43,8 @@ let session = 0;
 const audience = computed(() => (page.props.active_list_is_shared ? 'shared' : 'solo'));
 const currentRating = computed(() => findRating(vote.value.rating));
 const canVote = computed(() => !saving.value && Boolean(name.value || nameDraft.value.trim()));
-const isGloomy = computed(() => ['meh', 'bleah'].includes(vote.value.rating));
+// Il voto da mostrare in grande: non c'è finché si cerca, si modifica o manca
+const verdict = computed(() => (status.value === 'ready' && !editing.value ? currentRating.value : null));
 
 const heading = computed(() => {
     if (status.value === 'loading') {
@@ -388,37 +389,70 @@ onBeforeUnmount(() => {
         @click.self="goBack"
     >
         <div v-if="modelValue" class="app-result-page">
-            <header class="flex items-center justify-between">
-                <button type="button" class="app-icon-btn -ms-2 text-xl" aria-label="Chiudi" @click="close">✕</button>
-                <div v-if="status === 'ready' && name && !editing" class="relative">
-                    <button
-                        type="button"
-                        class="app-icon-btn -me-2 text-2xl font-bold"
-                        aria-label="Altre azioni"
-                        :aria-expanded="menuOpen"
-                        data-test="result-menu"
-                        @click="menuOpen = !menuOpen"
+            <section
+                class="app-result-hero"
+                :class="{
+                    'app-result-hero--plain': editing,
+                    'app-result-hero--with-card': status === 'ready' && !editing,
+                }"
+                :data-rating="verdict?.value"
+            >
+                <header class="flex items-center justify-between">
+                    <button type="button" class="app-icon-btn -ms-2 text-xl" aria-label="Chiudi" @click="close">✕</button>
+                    <div v-if="status === 'ready' && name && !editing" class="relative">
+                        <button
+                            type="button"
+                            class="app-icon-btn -me-2 text-2xl font-bold"
+                            aria-label="Altre azioni"
+                            :aria-expanded="menuOpen"
+                            data-test="result-menu"
+                            @click="menuOpen = !menuOpen"
+                        >
+                            ⋯
+                        </button>
+                        <template v-if="menuOpen">
+                            <div class="fixed inset-0 z-10" data-test="menu-backdrop" @click="menuOpen = false" />
+                            <div class="app-dropdown-content absolute right-0 z-20 w-56 overflow-hidden rounded-2xl py-1 shadow-lg">
+                                <button type="button" class="app-dropdown-link" data-test="edit-product" @click="startEditing">Modifica nome o foto</button>
+                                <button
+                                    v-if="vote.id"
+                                    type="button"
+                                    class="app-dropdown-link"
+                                    data-test="remove-rating"
+                                    :disabled="saving"
+                                    @click="menuOpen = false; confirmingRemoval = true"
+                                >
+                                    Rimuovi valutazione
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </header>
+
+                <div v-if="!editing" class="app-result-message" role="status">
+                    <span v-if="verdict" class="app-result-emoji" aria-hidden="true">{{ verdict.emoji }}</span>
+                    <div v-else class="app-result-stage">
+                        <img
+                            src="/img/mascot-cutout.webp"
+                            alt=""
+                            width="300"
+                            height="449"
+                            class="app-result-mascot"
+                            :class="{ 'motion-safe:animate-bounce': status === 'loading' }"
+                        />
+                    </div>
+                    <h2
+                        class="font-display font-extrabold outline-none"
+                        :class="verdict ? 'app-result-verdict' : 'text-4xl leading-tight'"
+                        tabindex="-1"
+                        autofocus
+                        data-test="result-title"
                     >
-                        ⋯
-                    </button>
-                    <template v-if="menuOpen">
-                        <div class="fixed inset-0 z-10" data-test="menu-backdrop" @click="menuOpen = false" />
-                        <div class="app-dropdown-content absolute right-0 z-20 w-56 overflow-hidden rounded-2xl py-1 shadow-lg">
-                            <button type="button" class="app-dropdown-link" data-test="edit-product" @click="startEditing">Modifica nome o foto</button>
-                            <button
-                                v-if="vote.id"
-                                type="button"
-                                class="app-dropdown-link"
-                                data-test="remove-rating"
-                                :disabled="saving"
-                                @click="menuOpen = false; confirmingRemoval = true"
-                            >
-                                Rimuovi valutazione
-                            </button>
-                        </div>
-                    </template>
+                        {{ heading.title }}
+                    </h2>
+                    <p class="max-w-[16rem] text-balance text-lg font-medium leading-snug" data-test="result-text">{{ heading.text }}</p>
                 </div>
-            </header>
+            </section>
 
             <ProductEditForm
                 v-if="editing"
@@ -432,36 +466,21 @@ onBeforeUnmount(() => {
             />
 
             <template v-else>
-
-                <div class="app-result-stage">
-                    <img
-                        src="/img/mascot-cutout.webp"
-                        alt=""
-                        width="300"
-                        height="449"
-                        class="app-result-mascot"
-                        :class="{
-                            'app-result-mascot--gloomy': status === 'error' || isGloomy,
-                            'motion-safe:animate-bounce': status === 'loading',
-                        }"
-                    />
-                </div>
-
-                <div class="text-center" role="status">
-                    <h2 class="font-display text-4xl font-extrabold leading-tight outline-none" tabindex="-1" autofocus data-test="result-title">{{ heading.title }}</h2>
-                    <p class="mt-1 text-balance text-base font-medium" data-test="result-text">{{ heading.text }}</p>
-                </div>
-
                 <template v-if="status === 'error'">
                     <button type="button" class="app-result-main-button" data-test="retry" @click="lookup">Riprova</button>
                     <button type="button" class="app-result-link" data-test="enter-manually" @click="enterManually">Scrivo io il nome</button>
                 </template>
 
                 <template v-else-if="status === 'ready'">
-                    <div class="app-result-card">
-                        <ProductImage :src="imageUrl" :alt="name ? `Immagine di ${name}` : 'Immagine prodotto'" />
+                    <div class="app-result-card app-result-card--product">
+                        <img v-if="verdict" src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="app-result-sitting-mascot" />
+                        <ProductImage
+                            :src="imageUrl"
+                            :alt="name ? `Immagine di ${name}` : 'Immagine prodotto'"
+                            img-class="app-result-photo"
+                        />
                         <div class="min-w-0 flex-1">
-                            <p v-if="name" class="line-clamp-2 break-words font-semibold leading-snug" data-test="product-name">{{ name }}</p>
+                            <p v-if="name" class="line-clamp-2 break-words text-xl font-bold leading-tight" data-test="product-name">{{ name }}</p>
                             <input
                                 v-else
                                 v-model="nameDraft"

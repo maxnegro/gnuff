@@ -302,7 +302,8 @@
 		/* !m-0: le pagine con space-y-* danno un margine anche al <dialog> */
 		@apply !m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-slate-950/55 backdrop:backdrop-blur-sm;
 		color-scheme: light;
-		--app-bg: #ffd4cd;
+		--app-bg: #fff6f3;
+		--result-pink: #ffd4cd;
 		--app-bg-muted: rgba(90, 45, 26, 0.08);
 		--app-surface: #ffffff;
 		--app-surface-strong: #ffffff;
@@ -318,7 +319,7 @@
 	/* Su schermi larghi è una finestra al centro; l'altezza fissa evita salti tra uno stato e l'altro */
 	@media (min-width: 640px) {
 		.app-result {
-			@apply !m-auto h-[40rem] max-h-[calc(100dvh-3rem)] max-w-md rounded-[28px];
+			@apply !m-auto h-[44rem] max-h-[calc(100dvh-3rem)] max-w-md rounded-[28px];
 			box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
 		}
 	}
@@ -336,21 +337,73 @@
 
 	.app-result-page {
 		@apply mx-auto flex min-h-full w-full max-w-md flex-col gap-4 px-5;
-		padding-top: calc(0.5rem + env(safe-area-inset-top));
 		padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
 	}
 
-	/* Prende lo spazio che avanza: voti e pulsante restano fermi in basso, qualunque sia il testo */
+	/* Il campo colorato: prende lo spazio che avanza, così voti e pulsante restano fermi in basso */
+	.app-result-hero {
+		@apply -mx-5 flex flex-1 flex-col rounded-b-[40px] px-5 pb-6;
+		padding-top: calc(0.5rem + env(safe-area-inset-top));
+		background: var(--result-pink);
+	}
+
+	.app-result-hero--with-card {
+		@apply pb-20;
+	}
+
+	/* Lascia libero lo spazio del coniglio seduto sulla scheda */
+	.app-result-hero[data-rating] {
+		@apply pb-28;
+	}
+
+	.app-result-hero--plain {
+		@apply flex-none pb-0;
+		background: transparent;
+	}
+
+	.app-result-hero[data-rating='gnuf'] {
+		background: #9ddb9f;
+	}
+
+	.app-result-hero[data-rating='ok'] {
+		background: #ffd667;
+	}
+
+	.app-result-hero[data-rating='meh'] {
+		background: #d8cbc2;
+	}
+
+	.app-result-hero[data-rating='bleah'] {
+		background: #ff9d8a;
+	}
+
+	.app-result-hero .app-icon-btn {
+		color: var(--app-text);
+	}
+
+	.app-result-message {
+		@apply flex flex-1 flex-col items-center justify-center gap-1 text-center;
+	}
+
+	/* Le misure seguono l'altezza dello schermo: su quelli bassi tutto resta visibile */
+	.app-result-emoji,
+	.app-result-verdict {
+		@apply sm:text-[4.5rem];
+		font-size: clamp(2.75rem, 10.5dvh, 6rem);
+		line-height: 1.05;
+	}
+
 	.app-result-stage {
-		@apply relative min-h-[5rem] flex-1;
+		@apply relative w-full;
+		height: clamp(4rem, 15dvh, 11rem);
 	}
 
 	.app-result-mascot {
-		@apply absolute inset-0 m-auto h-full max-h-72 w-auto object-contain sm:max-h-44;
+		@apply absolute inset-0 m-auto h-full w-auto object-contain;
 	}
 
-	.app-result-mascot--gloomy {
-		@apply max-h-44 sm:max-h-36;
+	.app-result-sitting-mascot {
+		@apply absolute -top-[4.6rem] right-4 h-20 w-auto;
 	}
 
 	.app-result-card {
@@ -358,9 +411,32 @@
 		box-shadow: 0 8px 24px rgba(90, 45, 26, 0.12);
 	}
 
+	.app-result-card--product {
+		@apply relative -mt-20;
+	}
+
+	.app-result-photo {
+		@apply h-24 w-24 rounded-2xl object-contain;
+	}
+
+	@media (max-height: 720px) {
+		.app-result-hero[data-rating] {
+			@apply pb-20;
+		}
+
+		.app-result-photo {
+			@apply h-16 w-16;
+		}
+
+		/* Qui coprirebbe il testo */
+		.app-result-sitting-mascot {
+			@apply hidden;
+		}
+	}
+
 	.app-result-vote {
-		@apply flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 rounded-2xl border-[3px] border-transparent transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 aria-disabled:opacity-50;
-		background: #ffe9e5;
+		@apply flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 rounded-2xl border-[3px] border-transparent transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 aria-disabled:opacity-50;
+		background: #ffe3dd;
 		outline-color: var(--app-text);
 	}
 

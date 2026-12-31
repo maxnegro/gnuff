@@ -48,7 +48,7 @@ describe('ProductResult', () => {
     it('mostra voto, autore e data di un prodotto già valutato senza cercarlo', () => {
         mountResult(ratedProduct);
 
-        expect(text('result-title')).toBe('Gnuuuf!');
+        expect(text('result-title')).toBe('Gnuf!');
         expect(text('product-name')).toBe('Biscotti');
         expect(text('product-details')).toBe('Parola di Marco, 12 dicembre 2020');
         expect(activeVotes()).toEqual(['gnuf']);
@@ -76,7 +76,7 @@ describe('ProductResult', () => {
         await flushPromises();
 
         expect(axiosMock.get).toHaveBeenCalledExactlyOnceWith('/product/8001234567890');
-        expect(text('result-title')).toBe('Meeeh…');
+        expect(text('result-title')).toBe('Meh…');
         expect(text('product-details')).toBe('Parola tua');
     });
 
