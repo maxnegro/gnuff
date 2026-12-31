@@ -337,7 +337,7 @@
 
 	/* Product list sticky filter bar & interactive cards */
 	.app-list-header {
-		@apply sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-4 flex flex-col gap-3 px-4 py-3 sm:static sm:mx-0 sm:px-0 sm:py-0;
+		@apply sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 mb-4 flex flex-col gap-3 rounded-t-[28px] px-4 pb-3 pt-4 sm:static sm:mx-0 sm:mt-0 sm:rounded-none sm:p-0;
 		background: color-mix(in srgb, var(--app-surface-strong) 92%, transparent);
 		backdrop-filter: blur(16px);
 	}
