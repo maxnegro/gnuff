@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.1] - 2026-12-31
+
+- feat(prodotti): un coniglio diverso per ogni voto nella finestra del risultato (33cd1e8)
+- fix(prodotti): nome sempre intero nella finestra del risultato (6905bf2)
+- test(scanner): rende deterministico il test sulla conferma del secondo fotogramma (5fdaa23)
+- chore(deps): rimuove @tailwindcss/vite, mai usato (0048ed3)
+- chore(deps): aggiorna le dipendenze PHP e npm e chiude le vulnerabilità segnalate da npm audit (7d1e007)
+- chore: update CHANGELOG.md for version 1.2.0 with new features, fixes, and improvements (8fb1714)
+
 ## [1.2.0] - 2026-12-31
 
 - feat(ui): versione dell'app nel menu utente (a1ad1f5)
