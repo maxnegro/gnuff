@@ -187,6 +187,112 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 
 ---
 
+## Step 10 — Avvio diretto
+
+**Stato:** Da fare
+
+L'app installata si apre su `/`: chi ha già fatto l'accesso trova la pagina di benvenuto e deve toccare un pulsante in più.
+
+- [ ] `/` reindirizza alla dashboard chi ha già fatto l'accesso
+- [ ] Rimuovere da `Welcome.vue` il pulsante "Vai alla Dashboard", non più raggiungibile
+- [ ] Test: ospite e utente autenticato
+
+---
+
+## Step 11 — Codice inserito a mano
+
+**Stato:** Da fare
+
+La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un codice inesistente portava comunque alla valutazione.
+
+- [ ] Tastiera numerica
+- [ ] Ricerca automatica solo con 13 cifre e cifra di controllo valida, altrimenti con "Cerca prodotto"
+- [ ] Messaggio esplicito se il prodotto non esiste, con la possibilità di correggere il codice o aggiungerlo
+- [ ] Test: un codice parziale non avvia la ricerca
+
+---
+
+## Step 12 — Conferme visibili
+
+**Stato:** Da fare
+
+- [ ] `AppToast` nel layout, così i messaggi appaiono in ogni pagina
+- [ ] `useToast` accetta un'azione opzionale (es. "Annulla")
+- [ ] Messaggio dopo il salvataggio e la rimozione di una valutazione; la rimozione si può annullare
+- [ ] Dalla dashboard il prodotto si apre subito, senza attendere il server
+- [ ] Test: messaggi, pulsante dell'azione, annullamento, apertura immediata
+
+---
+
+## Step 13 — Base mobile
+
+**Stato:** Da fare
+
+- [ ] Aree di tocco di almeno 44 px
+- [ ] Campi a 16 px su mobile (sotto, Safari su iPhone ingrandisce la pagina)
+- [ ] Contrasto dei pulsanti di almeno 4,5:1
+- [ ] Margini di sicurezza iPhone attivi (`viewport-fit=cover`)
+- [ ] Rispetto di `prefers-reduced-motion`
+- [ ] Titolo in ogni pagina
+- [ ] Icona leggera nella dashboard
+- [ ] Angoli del pannello Prodotti su mobile
+
+---
+
+## Step 14 — Dati dal server per la schermata risultato
+
+**Stato:** Da fare
+
+- [ ] `/product/{barcode}` restituisce anche autore e data della valutazione
+- [ ] La pagina sa se la lista è condivisa (testi al singolare o al plurale)
+- [ ] Aggiornare `docs/api.md`
+
+---
+
+## Step 15 — Schermata risultato
+
+**Stato:** Da fare
+
+- [ ] Mascotte, voto in grande e quattro voti sempre visibili, salvati al tocco
+- [ ] "Annulla" ripristina il voto precedente (l'autore diventa chi annulla)
+- [ ] "Com'era?" per i prodotti mai valutati
+- [ ] Nome da compilare prima di votare, se manca
+- [ ] Errore di rete con "Riprova", senza perdere il codice
+
+---
+
+## Step 16 — Menu "⋯"
+
+**Stato:** Da fare
+
+- [ ] Modifica di nome e foto
+- [ ] "Rimuovi valutazione" con conferma
+
+---
+
+## Step 17 — Scanner a tutto schermo
+
+**Stato:** Da fare
+
+La logica di lettura non cambia: il confronto tra i due lettori è ancora in corso.
+
+- [ ] Fotocamera a tutto schermo e comandi in basso
+- [ ] Torcia solo se supportata, dove il lettore permette di saperlo
+- [ ] Stato "Codice letto, cerco…" e vibrazione dove disponibile
+- [ ] Selettore del lettore in un menu opzioni
+- [ ] "Avanti il prossimo!" riattiva subito la fotocamera
+
+---
+
+## Step 18 — Stessa schermata ovunque
+
+**Stato:** Da fare
+
+- [ ] Dashboard e Prodotti aprono la schermata risultato
+- [ ] Rimuovere `ProductRatingModal` e i test sostituiti
+
+---
+
 ## Checklist trasversale (da tenere verde ad ogni step)
 
 - [x] `vendor/bin/sail artisan test --compact` verde (80/80)
@@ -211,3 +317,12 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 | 7 — Bottom nav mobile | ✅ Completato |
 | 8 — CSS vars cleanup | ✅ Completato |
 | 9 — Micro-interazioni | ✅ Completato |
+| 10 — Avvio diretto | Da fare |
+| 11 — Codice inserito a mano | Da fare |
+| 12 — Conferme visibili | Da fare |
+| 13 — Base mobile | Da fare |
+| 14 — Dati dal server | Da fare |
+| 15 — Schermata risultato | Da fare |
+| 16 — Menu "⋯" | Da fare |
+| 17 — Scanner a tutto schermo | Da fare |
+| 18 — Stessa schermata ovunque | Da fare |
