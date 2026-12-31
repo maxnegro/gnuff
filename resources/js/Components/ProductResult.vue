@@ -8,6 +8,7 @@ import ProductEditForm from '@/Components/ProductEditForm.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import { apiErrorMessage, lookupErrorMessage } from '@/utils/apiErrors';
 import { formatDate } from '@/utils/dates';
+import { refreshOfflineCopy, rememberProduct, savedVotes } from '@/utils/offline';
 import { findRating, RATINGS, UNRATED } from '@/utils/ratings';
 
 const props = defineProps({
@@ -33,12 +34,15 @@ const imageUrl = ref('');
 const vote = ref(emptyVote());
 const undoVote = ref(null);
 const saving = ref(false);
+const savedAt = ref(null); // Valorizzato se il voto viene dalla copia salvata nel browser
 const error = ref('');
 const menuOpen = ref(false);
 const editing = ref(false);
 const confirmingRemoval = ref(false);
 const editFormRef = ref(null);
 let changed = false;
+// Se il voto è già salvato qui, con poca linea non vale la pena aspettare di più
+const LOOKUP_TIMEOUT_MS = 2500;
 // Cambia a ogni apertura e chiusura: le risposte arrivate dopo non riguardano più ciò che si vede
 let session = 0;
 
@@ -101,6 +105,7 @@ function open() {
         ratedAt: product.rated_at ?? null,
     };
     undoVote.value = null;
+    savedAt.value = null;
     saving.value = false;
     error.value = '';
     menuOpen.value = false;
@@ -125,13 +130,41 @@ async function fetchProduct() {
     return data;
 }
 
+async function fetchInTime() {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), LOOKUP_TIMEOUT_MS);
+    });
+    try {
+        return await Promise.race([fetchProduct(), timeout]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+const activeListId = () => page.props.active_list?.id;
+
+function updateOfflineCopy() {
+    rememberProduct(activeListId(), {
+        barcode: barcode.value,
+        name: name.value,
+        image_url: imageUrl.value,
+        rating: vote.value.rating,
+        rating_id: vote.value.id,
+        author_name: vote.value.author,
+        rated_at: vote.value.ratedAt,
+    });
+}
+
 async function lookup() {
     const current = session;
     status.value = 'loading';
     error.value = '';
+    const votes = savedVotes(activeListId());
+    const saved = votes?.products.find((product) => product.barcode === barcode.value);
 
     try {
-        const data = await fetchProduct();
+        const data = await (saved ? fetchInTime() : fetchProduct());
         if (current !== session) {
             return;
         }
@@ -145,10 +178,21 @@ async function lookup() {
         };
         status.value = 'ready';
     } catch (e) {
-        if (current === session) {
-            error.value = lookupErrorMessage(e);
-            status.value = 'error';
+        if (current !== session) {
+            return;
         }
+        if (saved) {
+            name.value = saved.name;
+            imageUrl.value = saved.image_url || '';
+            vote.value = { rating: saved.rating, id: saved.rating_id, author: saved.author_name || '', ratedAt: saved.rated_at };
+            savedAt.value = votes.savedAt;
+            status.value = 'ready';
+            return;
+        }
+        error.value = votes && !e.response
+            ? 'Non riesco a collegarmi. Tra i voti salvati qui, questo prodotto non c\'è.'
+            : lookupErrorMessage(e);
+        status.value = 'error';
     }
 }
 
@@ -181,7 +225,10 @@ async function save(request, fallbackMessage) {
         await request(() => current === session);
         if (current === session) {
             changed = true;
+            savedAt.value = null;
+            updateOfflineCopy();
         } else {
+            refreshOfflineCopy(activeListId(), { afterChange: true });
             emit('saved');
         }
 
@@ -282,6 +329,7 @@ function startEditing() {
 function handleImageSaved(url) {
     imageUrl.value = url || '';
     changed = true;
+    updateOfflineCopy();
 }
 
 function handleProductSaved(product) {
@@ -518,6 +566,7 @@ onBeforeUnmount(() => {
                                 {{ savedMessage }}
                                 <button type="button" class="app-result-link" data-test="undo" @click="undo">Annulla</button>
                             </p>
+                            <p v-else-if="savedAt" data-test="saved-vote">Non riesco a collegarmi: questo è il voto salvato qui, {{ formatDate(savedAt) }}.</p>
                             <p v-else-if="vote.rating">Cambiato idea? Tocca un altro voto</p>
                             <button
                                 v-else-if="!name && canEditBarcode"

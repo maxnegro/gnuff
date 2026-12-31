@@ -1,6 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
-import axios from 'axios';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppIcon from '@/Components/AppIcon.vue';
 import Dropdown from '@/Components/Dropdown.vue';
@@ -9,7 +8,9 @@ import ProductRow from '@/Components/ProductRow.vue';
 import ProductSearchField from '@/Components/ProductSearchField.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useToast } from '@/composables/useToast';
+import { formatDate } from '@/utils/dates';
 import { isBarcodeLike } from '@/utils/ean';
+import { fetchAllPages, fetchVotes, savedVotes } from '@/utils/offline';
 import { RATINGS, UNRATED } from '@/utils/ratings';
 
 defineOptions({ layout: AuthenticatedLayout });
@@ -38,23 +39,10 @@ const sort = ref('name');
 const ratedProducts = ref([]);
 const catalogue = ref(null); // Tutti i prodotti: serve solo per quelli senza voto
 const loading = ref(false);
+const savedAt = ref(null); // Valorizzato se si vedono i voti salvati, perché il server non risponde
 const showResult = ref(false);
 const selectedProduct = ref(null);
 let request = 0;
-
-// L'API restituisce al massimo 100 elementi per pagina
-async function fetchAllPages(url) {
-    const items = [];
-    let currentPage = 1;
-    let lastPage = 1;
-    do {
-        const { data } = await axios.get(currentPage === 1 ? url : `${url}&page=${currentPage}`);
-        items.push(...data.data);
-        lastPage = data.last_page ?? 1;
-        currentPage++;
-    } while (currentPage <= lastPage);
-    return items;
-}
 
 async function fetchProducts() {
     const current = ++request;
@@ -64,30 +52,31 @@ async function fetchProducts() {
         return;
     }
 
+    const saved = savedVotes(listId);
+    if (saved) {
+        ratedProducts.value = saved.products;
+    }
+
     loading.value = true;
     try {
-        const [ratings, products] = await Promise.all([
-            fetchAllPages(`/api/ratings?per_page=100&list_id=${listId}`),
+        const [rated, products] = await Promise.all([
+            fetchVotes(listId),
             filter.value === 'unrated' ? fetchAllPages('/api/products?per_page=100') : null,
         ]);
         // Nel frattempo può essere cambiata la lista o il filtro
         if (current !== request) {
             return;
         }
-        ratedProducts.value = ratings
-            .filter((rating) => rating.product && rating.rating)
-            .map((rating) => ({
-                ...rating.product,
-                rating: rating.rating,
-                rating_id: rating.id,
-                author_name: rating.author_name,
-                rated_at: rating.updated_at,
-            }));
+        ratedProducts.value = rated;
+        savedAt.value = null;
         catalogue.value = products;
     } catch (error) {
         if (current === request) {
             console.error('Errore in fetchProducts:', error);
-            showNotification('Impossibile caricare i prodotti. Riprova.', 'error');
+            savedAt.value = saved?.savedAt ?? null;
+            if (!saved || filter.value === 'unrated') {
+                showNotification('Impossibile caricare i prodotti. Riprova.', 'error');
+            }
         }
     } finally {
         if (current === request) {
@@ -99,8 +88,8 @@ async function fetchProducts() {
 const visibleProducts = computed(() => {
     let products = ratedProducts.value;
     if (filter.value === 'unrated') {
-        const ratedIds = new Set(products.map((product) => product.id));
-        products = (catalogue.value ?? []).filter((product) => !ratedIds.has(product.id));
+        const ratedBarcodes = new Set(products.map((product) => product.barcode));
+        products = (catalogue.value ?? []).filter((product) => !ratedBarcodes.has(product.barcode));
     } else if (filter.value !== 'all') {
         products = products.filter((product) => product.rating === filter.value);
     }
@@ -146,6 +135,10 @@ watch(filter, (value) => {
         fetchProducts();
     }
 });
+
+// Tornata la connessione, i voti salvati lasciano il posto a quelli aggiornati
+onMounted(() => window.addEventListener('online', fetchProducts));
+onBeforeUnmount(() => window.removeEventListener('online', fetchProducts));
 
 fetchProducts();
 </script>
@@ -198,8 +191,11 @@ fetchProducts();
             </div>
         </div>
 
+        <p v-if="savedAt && filter !== 'unrated'" role="status" class="text-sm text-soft" data-test="saved-votes">
+            Non riesco a collegarmi: questi sono i voti salvati qui, {{ formatDate(savedAt) }}.
+        </p>
         <div v-if="visibleProducts.length" class="app-panel app-product-rows" data-test="product-card-list">
-            <ProductRow v-for="product in visibleProducts" :key="product.id" :product="product" @click="openProduct(product)" />
+            <ProductRow v-for="product in visibleProducts" :key="product.barcode" :product="product" @click="openProduct(product)" />
         </div>
         <p v-else-if="loading" role="status" class="app-empty-state text-center text-soft">Caricamento prodotti…</p>
         <section v-else class="app-hero app-hero--message" data-test="empty">

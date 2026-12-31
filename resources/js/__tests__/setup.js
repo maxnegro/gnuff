@@ -51,6 +51,7 @@ export function setPageProps(overrides = {}) {
 }
 
 export function resetTestState() {
+    clearOfflineCopy();
     setPageProps();
     inertiaRouter.post.mockReset();
     inertiaRouter.put.mockReset();
@@ -127,5 +128,8 @@ config.global.stubs = {
     transition: false,
     teleport: true,
 };
+
+// Dopo i mock: importa axios
+const { clearOfflineCopy } = await import('@/utils/offline');
 
 resetTestState();

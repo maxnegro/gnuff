@@ -121,6 +121,7 @@ resources/js/
     ratings.js                  # I quattro voti e i loro testi
     dates.js                    # Date in italiano
     apiErrors.js                # Messaggi per le richieste fallite
+    offline.js                  # Copia dei voti per quando manca la connessione
     barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
 
 routes/
@@ -370,6 +371,17 @@ La logica condivisa frontend va in `resources/js/composables/`. Esempio: `useIma
 `ProductResult.vue` è la stessa in Scanner, Dashboard e Prodotti. Riceve il prodotto già pronto oppure il solo `barcode`, che cerca da sé. Il voto si salva al tocco; `saved` arriva alla chiusura, una volta sola, se qualcosa è cambiato.
 
 È un `<dialog>` aperto con `showModal()`, quindi sta sopra a tutto, toast compresi: conferme ed errori vanno mostrati al suo interno.
+
+---
+
+### Uso senza connessione
+
+Senza rete si possono consultare i voti, non cambiarli. La copia sta in due posti:
+
+- **Voti della lista attiva**: `utils/offline.js`, in `localStorage`. Si aggiorna all'apertura, al cambio di lista, al ritorno della connessione e dopo ogni voto.
+- **Pagine e file**: `public/sw.js`. Conserva Home, Scanner e Prodotti insieme a tutta la build, e usa la copia se il server non risponde entro 4 secondi. Una pagina nuova da aprire senza connessione va aggiunta a `PAGES`.
+
+La copia si cancella alla prima pagina vista senza accesso. Con `npm run dev` il service worker è disattivato: per provarlo servono `npm run build` e un indirizzo HTTPS o `localhost`.
 
 ---
 

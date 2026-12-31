@@ -387,6 +387,19 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 
 ---
 
+## Step 28 — Consultazione senza connessione ✅
+
+**Stato:** Completato
+
+**Obiettivo:** al supermercato la linea è spesso assente o lenta: il voto di un prodotto già provato deve comparire lo stesso.
+
+- [x] Home, Scanner e Prodotti si aprono dalla copia salvata, anche se la linea resta appesa
+- [x] Scansione e ricerca trovano i voti salvati della lista attiva, e la schermata dice che sono una copia
+- [x] Votare richiede la connessione: nessun voto resta in sospeso
+- [x] All'uscita la copia si cancella
+
+---
+
 ## Checklist trasversale (da tenere verde ad ogni step)
 
 - [x] `vendor/bin/sail artisan test --compact` verde (80/80)
@@ -429,3 +442,4 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 | 25 — Home | ✅ Completato |
 | 26 — Liste | ✅ Completato |
 | 27 — Barra di navigazione | ✅ Completato |
+| 28 — Consultazione senza connessione | ✅ Completato |

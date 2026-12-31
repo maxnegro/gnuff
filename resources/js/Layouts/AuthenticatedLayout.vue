@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { onBeforeUnmount, onMounted, ref, computed, watch } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 
 const page = usePage();
@@ -26,13 +26,14 @@ function changeActiveList(listId) {
 
     router.post(`/lists/${listId}/active`, {}, { preserveScroll: true });
 }
-import { onBeforeUnmount } from 'vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import AppToast from '@/Components/AppToast.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
+import { useToast } from '@/composables/useToast';
+import { refreshOfflineCopy, savedVotes } from '@/utils/offline';
 
 const navProgress = ref(0);
 const isNavigating = ref(false);
@@ -54,7 +55,41 @@ const unbindFinish = router.on?.('finish', () => {
     }, 180);
 });
 
+const { show: showNotification } = useToast();
+const unbindException = router.on?.('exception', (event) => {
+    if (event.detail.exception?.code === 'ERR_NETWORK') {
+        event.preventDefault();
+        showNotification('Per questo serve la connessione. Riprova più tardi.', 'error');
+    }
+});
+
+// La copia per quando manca la connessione: l'app installata può restare aperta per giorni
+const COPY_MAX_AGE_MS = 10 * 60 * 1000;
+
+function updateOfflineCopy() {
+    if (activeList.value) {
+        refreshOfflineCopy(activeList.value.id);
+    }
+}
+
+function updateOldOfflineCopy() {
+    const savedAt = savedVotes(activeList.value?.id)?.savedAt;
+    if (document.visibilityState === 'visible' && !(Date.now() - Date.parse(savedAt) < COPY_MAX_AGE_MS)) {
+        updateOfflineCopy();
+    }
+}
+
+watch(() => activeList.value?.id, updateOfflineCopy);
+onMounted(() => {
+    updateOfflineCopy();
+    window.addEventListener('online', updateOfflineCopy);
+    document.addEventListener('visibilitychange', updateOldOfflineCopy);
+});
+
 onBeforeUnmount(() => {
+    window.removeEventListener('online', updateOfflineCopy);
+    document.removeEventListener('visibilitychange', updateOldOfflineCopy);
+    unbindException?.();
     unbindStart?.();
     unbindProgress?.();
     unbindFinish?.();
