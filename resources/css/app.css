@@ -218,7 +218,8 @@
 	/* Toast notification — fixed bottom-center, theme-aware */
 	.app-toast {
 		@apply fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
-		background: var(--app-surface-strong);
+		/* Sfondo pieno: il testo sottostante non deve trasparire */
+		background: linear-gradient(var(--app-surface-strong), var(--app-surface-strong)), var(--app-bg);
 		border: 1px solid var(--app-border);
 		color: var(--app-text);
 		box-shadow: var(--app-shadow);
@@ -440,6 +441,10 @@
 		border-color: var(--app-border);
 		background: var(--app-surface-strong);
 		color: var(--app-accent);
+	}
+
+	.app-dropdown-content {
+		background: linear-gradient(var(--app-surface-strong), var(--app-surface-strong)), var(--app-bg);
 	}
 
 	.app-dropdown-link {
