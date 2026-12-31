@@ -30,7 +30,7 @@ Tutti gli endpoint richiedono un utente autenticato con **cookie di sessione**. 
 |-----------|------|-------------|
 | `per_page` | integer | Da 1 a 100, default 100 |
 | `page` | integer | Pagina |
-| `list_id` | integer | Filtra per lista accessibile all'utente |
+| `list_id` | integer | Solo i prodotti valutati in questa lista, che deve essere accessibile all'utente |
 
 Risposta: paginazione standard Laravel (`data`, `current_page`, `last_page`, `total`, ...).
 

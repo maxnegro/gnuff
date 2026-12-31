@@ -35,10 +35,12 @@ class ProductList extends Model
     }
 
     /**
+     * Prodotti valutati nella lista.
+     *
      * @return BelongsToMany<Product, $this>
      */
     public function products(): BelongsToMany
     {
-        return $this->belongsToMany(Product::class, 'product_list_product');
+        return $this->belongsToMany(Product::class, 'ratings');
     }
 }

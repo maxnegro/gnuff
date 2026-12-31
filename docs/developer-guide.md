@@ -26,7 +26,7 @@ Browser → Inertia.js (Vue 3) → Laravel Controller → Eloquent Model → Dat
 Browser → REST API (Sanctum)   → Laravel Controller → Eloquent Model → Database
 ```
 
-La funzionalità centrale è la gestione di **liste di prodotti** con **valutazioni**. Un utente possiede liste di prodotti, ogni prodotto in una lista riceve una valutazione (`gnuf|ok|meh|bleah`).
+La funzionalità centrale è la gestione di **liste di prodotti** con **valutazioni**. Un utente possiede liste di prodotti, ogni prodotto in una lista riceve una valutazione (`gnuf|ok|meh|bleah`). Un prodotto appartiene a una lista **solo se vi è stato valutato**: `ProductList::products()` passa dalla tabella `ratings`.
 
 ---
 
@@ -90,7 +90,6 @@ database/
     2025_04_19_100000_create_products_table.php
     2025_04_19_100001_create_product_lists_table.php
     2025_04_19_100002_create_product_list_user_table.php
-    2025_04_19_100003_create_product_list_product_table.php
     2025_04_19_100004_safe_ratings_to_lists.php
     (migrazioni Breeze...)
 
