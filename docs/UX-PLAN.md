@@ -224,18 +224,19 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 13 — Base mobile
+## Step 13 — Base mobile ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Aree di tocco di almeno 44 px
-- [ ] Campi a 16 px su mobile (sotto, Safari su iPhone ingrandisce la pagina)
-- [ ] Contrasto dei pulsanti di almeno 4,5:1
-- [ ] Margini di sicurezza iPhone attivi (`viewport-fit=cover`)
-- [ ] Rispetto di `prefers-reduced-motion`
-- [ ] Titolo in ogni pagina
-- [ ] Icona leggera nella dashboard
-- [ ] Angoli del pannello Prodotti su mobile
+- [x] Aree di tocco di almeno 44 px
+- [x] Campi a 16 px su mobile (sotto, Safari su iPhone ingrandisce la pagina)
+- [x] Contrasto dei pulsanti di almeno 4,5:1
+- [x] Margini di sicurezza iPhone attivi (`viewport-fit=cover`)
+- [x] Rispetto di `prefers-reduced-motion`
+- [x] Titolo in ogni pagina
+- [x] Icona leggera nella dashboard
+- [x] Angoli del pannello Prodotti su mobile
+- [x] Menu utente leggibile nel tema scuro
 
 ---
 
@@ -320,7 +321,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 10 — Avvio diretto | ✅ Completato |
 | 11 — Codice inserito a mano | ✅ Completato |
 | 12 — Conferme visibili | ✅ Completato |
-| 13 — Base mobile | Da fare |
+| 13 — Base mobile | ✅ Completato |
 | 14 — Dati dal server | Da fare |
 | 15 — Schermata risultato | Da fare |
 | 16 — Menu "⋯" | Da fare |
