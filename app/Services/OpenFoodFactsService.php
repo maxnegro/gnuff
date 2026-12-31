@@ -308,7 +308,7 @@ class OpenFoodFactsService
 
     private function circuitBreakerSeconds(): int
     {
-        return max(1, (int) config('openfoodfacts.circuit_breaker_seconds', 300));
+        return max(1, (int) config('openfoodfacts.circuit_breaker_seconds', 60));
     }
 
     private function productFoundTtl(): int

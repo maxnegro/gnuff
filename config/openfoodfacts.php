@@ -29,7 +29,7 @@ return [
 
     'server_id' => env('OPENFOODFACTS_SERVER_ID', 'default'),
 
-    'circuit_breaker_seconds' => env('OPENFOODFACTS_CIRCUIT_BREAKER_SECONDS', 300),
+    'circuit_breaker_seconds' => env('OPENFOODFACTS_CIRCUIT_BREAKER_SECONDS', 60),
 
     'image_timeout_seconds' => env('OPENFOODFACTS_IMAGE_TIMEOUT_SECONDS', 10),
 
