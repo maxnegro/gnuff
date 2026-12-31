@@ -1,8 +1,8 @@
 // Valori degli enum BarcodeFormat e DecodeHintType di @zxing/library, che non è
 // una dipendenza diretta. Il test barcode-reader.test.js ne verifica la corrispondenza.
-const EAN_8 = 6;
-const EAN_13 = 7;
-const UPC_A = 14;
+export const EAN_8 = 6;
+export const EAN_13 = 7;
+export const UPC_A = 14;
 const HINT_POSSIBLE_FORMATS = 2;
 const HINT_TRY_HARDER = 3;
 

@@ -107,6 +107,7 @@ resources/js/
   Components/                   # Componenti riutilizzabili
     ProductRatingModal.vue      # Modale valutazione prodotto
     ProductPreviewCard.vue
+    SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
     ImageCropModal.vue
   composables/
     useImageCropper.ts          # Logica crop immagini
@@ -344,6 +345,17 @@ Tutti i componenti UI generici sono in `resources/js/Components/`. Prima di crea
 ### Composable
 
 La logica condivisa frontend va in `resources/js/composables/`. Esempio: `useImageCropper.ts`.
+
+---
+
+### Lettori di codici a barre
+
+La pagina Scanner offre due lettori, selezionabili dall'utente e ricordati nel browser:
+
+- **ZXing** (predefinito): `@teckel/vue-barcode-reader`, configurato da `utils/barcodeReader.js`.
+- **Sythos** (in prova): `SythosBarcodeReader.vue`, basato su `@sythos/js_barcode_universal`. La libreria decodifica solo i pixel, quindi fotocamera, torcia e ciclo dei fotogrammi sono nel componente. La versione è bloccata: a ogni aggiornamento va riprovata la lettura.
+
+Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing.
 
 ---
 

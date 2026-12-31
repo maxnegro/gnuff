@@ -58,11 +58,21 @@ const ProductRatingModalStub = defineComponent({
     `,
 });
 
+vi.mock('@/Components/SythosBarcodeReader.vue', () => ({
+    __esModule: true,
+    default: defineComponent({
+        name: 'SythosBarcodeReader',
+        emits: ['result', 'error'],
+        template: '<div data-test="sythos-reader" />',
+    }),
+}));
+
 const getUserMedia = vi.fn();
 
 describe('Scanner page', () => {
     beforeEach(() => {
         resetTestState();
+        localStorage.clear();
         getUserMedia.mockReset();
         getUserMedia.mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] });
         Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
@@ -80,6 +90,21 @@ describe('Scanner page', () => {
 
         await wrapper.get('[data-test="manual-entry"]').trigger('click');
         expect(wrapper.get('[data-test="modal-step"]').text()).toBe('ean');
+    });
+
+    it('passa al lettore Sythos e ricorda la scelta', async () => {
+        const options = { global: { stubs: { ProductRatingModal: ProductRatingModalStub } } };
+        const wrapper = mount(ScannerPage, options);
+        await flushPromises();
+        expect(wrapper.find('[data-test="torch-state"]').exists()).toBe(true);
+
+        await wrapper.get('[data-test="engine"]').setValue('sythos');
+        await vi.waitFor(() => expect(wrapper.find('[data-test="sythos-reader"]').exists()).toBe(true));
+        expect(wrapper.find('[data-test="torch-state"]').exists()).toBe(false);
+
+        const reopened = mount(ScannerPage, options);
+        await flushPromises();
+        expect(reopened.get('[data-test="engine"]').element.value).toBe('sythos');
     });
 
     it('attiva torcia e pausa scanner dai controlli UI', async () => {

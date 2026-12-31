@@ -22,6 +22,7 @@
                   <button type="button" class="app-button-secondary mt-4" @click="checkCamera">Riprova</button>
                 </div>
               </div>
+              <SythosBarcodeReader v-else-if="cameraReady && !scannerPaused && engine === 'sythos'" @result="onResult" @error="showCameraError" :torch="torchEnabled" />
               <StreamBarcodeReader v-else-if="cameraReady && !scannerPaused" :ref="configureBarcodeReader" @result="onResult" :torch="torchEnabled" />
               <div v-else-if="scannerPaused" class="flex items-center justify-center px-4 text-center sm:px-6" :style="{ minHeight: 'clamp(16rem, 56vh, 24rem)' }">
                 <div>
@@ -31,6 +32,14 @@
               </div>
             </div>
           </div>
+
+          <label class="mt-4 flex items-center justify-between gap-3 text-sm text-soft">
+            Lettore
+            <select v-model="engine" class="app-select" data-test="engine">
+              <option value="zxing">ZXing</option>
+              <option value="sythos">Sythos (in prova)</option>
+            </select>
+          </label>
 
           <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button @click="toggleTorch" class="btn app-button-secondary flex-1">🔦 Torcia</button>
@@ -47,16 +56,23 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
-import { onMounted, ref } from 'vue';
+import { defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import { StreamBarcodeReader } from '@teckel/vue-barcode-reader';
 import axios from 'axios';
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
 import { configureBarcodeReader, SUPPORTED_FORMATS } from '@/utils/barcodeReader';
 
+// In un chunk separato perché pesa quanto ZXing
+const SythosBarcodeReader = defineAsyncComponent(() => import('@/Components/SythosBarcodeReader.vue'));
+
 defineOptions({
   layout: AuthenticatedLayout,
 });
 
+
+const ENGINE_KEY = 'gnuff-scanner-engine';
+const engine = ref(localStorage.getItem(ENGINE_KEY) === 'sythos' ? 'sythos' : 'zxing');
+watch(engine, (value) => localStorage.setItem(ENGINE_KEY, value));
 
 const cameraReady = ref(false);
 const cameraError = ref('');
@@ -79,10 +95,14 @@ async function checkCamera() {
     stream.getTracks().forEach((track) => track.stop());
     cameraReady.value = true;
   } catch (error) {
-    cameraError.value = error?.name === 'NotAllowedError'
-      ? 'Consenti l\'accesso alla fotocamera nelle impostazioni del browser, oppure inserisci il codice a mano.'
-      : 'Verifica che la fotocamera sia collegata, non sia usata da un\'altra app e che il sito sia aperto in HTTPS.';
+    showCameraError(error);
   }
+}
+
+function showCameraError(error) {
+  cameraError.value = error?.name === 'NotAllowedError'
+    ? 'Consenti l\'accesso alla fotocamera nelle impostazioni del browser, oppure inserisci il codice a mano.'
+    : 'Verifica che la fotocamera sia collegata, non sia usata da un\'altra app e che il sito sia aperto in HTTPS.';
 }
 
 onMounted(checkCamera);
