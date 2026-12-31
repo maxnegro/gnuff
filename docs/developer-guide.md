@@ -117,6 +117,7 @@ resources/js/
     imageFileValidation.ts
     imageConverter.ts
     ratings.js                  # I quattro voti e i loro testi
+    dates.js                    # Date in italiano
     apiErrors.js                # Messaggi per le richieste fallite
     barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
 
@@ -350,6 +351,7 @@ Tutti i componenti UI generici sono in `resources/js/Components/`. Prima di crea
 
 I colori sono variabili CSS in `resources/css/app.css`, con i valori per tema chiaro e scuro.
 
+- **Testi**: danno sempre del "tu", anche nelle liste condivise.
 - **Icone**: `<AppIcon name="…" />`; per aggiungerne una basta un tracciato 24×24 nel componente. Le emoji sono riservate ai voti.
 - **Colori**: verde per le azioni, rosa (`--app-bg-accent`, `--app-highlight`) per evidenziare, rosso per ciò che elimina.
 - **Pulsanti**: `app-button-primary`, `app-button-secondary`, `app-button-danger`. Forma e altezza sono comuni: non vanno ridefinite nelle pagine.

@@ -1,6 +1,6 @@
 /**
  * I quattro voti, con i testi mostrati nella schermata del risultato.
- * `solo` e `shared` si rivolgono a chi usa una lista personale o condivisa.
+ * `text` dà del "tu" e resta vero anche se ha votato un'altra persona della lista.
  */
 export const RATINGS = [
     {
@@ -8,39 +8,34 @@ export const RATINGS = [
         emoji: '😋',
         label: 'Gnuf',
         title: 'Gnuf!',
-        solo: 'Ti è piaciuto un sacco. Nel carrello, di corsa!',
-        shared: 'Vi è piaciuto un sacco. Nel carrello, di corsa!',
+        text: 'Piaciuto un sacco. Nel carrello, di corsa!',
     },
     {
         value: 'ok',
         emoji: '😊',
         label: 'Ok',
         title: 'Ok…',
-        solo: 'Ti è piaciuto, senza fuochi d\'artificio. Si può riprendere.',
-        shared: 'Vi è piaciuto, senza fuochi d\'artificio. Si può riprendere.',
+        text: 'Piaciuto, ma senza fuochi d\'artificio. Si può riprendere.',
     },
     {
         value: 'meh',
         emoji: '😐',
         label: 'Meh',
         title: 'Meh…',
-        solo: 'Non ti ha convinto. C\'è di meglio sullo scaffale.',
-        shared: 'Non vi ha convinto. C\'è di meglio sullo scaffale.',
+        text: 'Non ha convinto. C\'è di meglio sullo scaffale.',
     },
     {
         value: 'bleah',
         emoji: '🤮',
         label: 'Bleah',
         title: 'Bleah!',
-        solo: 'Che brutto ricordo. Rimettilo giù, piano piano.',
-        shared: 'Che brutto ricordo. Rimettetelo giù, piano piano.',
+        text: 'Che brutto ricordo. Rimettilo giù, piano piano.',
     },
 ];
 
 export const UNRATED = {
     title: 'Com\'era?',
-    solo: 'Dai un voto: la prossima volta te lo ricordo io.',
-    shared: 'Date un voto: la prossima volta ve lo ricordo io.',
+    text: 'Dai un voto: la prossima volta te lo ricordo io.',
 };
 
 export function findRating(value) {

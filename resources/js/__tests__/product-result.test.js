@@ -55,14 +55,14 @@ describe('ProductResult', () => {
         expect(axiosMock.get).not.toHaveBeenCalled();
     });
 
-    it('si rivolge al plurale solo se la lista è condivisa', () => {
+    it('usa gli stessi testi al singolare anche se la lista è condivisa', () => {
         mountResult(ratedProduct);
-        expect(text('result-text')).toContain('Ti è piaciuto');
+        const soloText = text('result-text');
         wrapper.unmount();
 
         setPageProps({ active_list_is_shared: true });
         mountResult(ratedProduct);
-        expect(text('result-text')).toContain('Vi è piaciuto');
+        expect(text('result-text')).toBe(soloText);
     });
 
     it('cerca il prodotto quando riceve solo il codice', async () => {

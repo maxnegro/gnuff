@@ -7,6 +7,7 @@ import AppConfirmModal from '@/Components/AppConfirmModal.vue';
 import ProductEditForm from '@/Components/ProductEditForm.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import { apiErrorMessage, lookupErrorMessage } from '@/utils/apiErrors';
+import { formatDate } from '@/utils/dates';
 import { findRating, RATINGS, UNRATED } from '@/utils/ratings';
 
 const props = defineProps({
@@ -41,7 +42,6 @@ let changed = false;
 // Cambia a ogni apertura e chiusura: le risposte arrivate dopo non riguardano più ciò che si vede
 let session = 0;
 
-const audience = computed(() => (page.props.active_list_is_shared ? 'shared' : 'solo'));
 const currentRating = computed(() => findRating(vote.value.rating));
 const canVote = computed(() => !saving.value && Boolean(name.value || nameDraft.value.trim()));
 // Il voto da mostrare in grande: non c'è finché si cerca, si modifica o manca
@@ -55,12 +55,12 @@ const heading = computed(() => {
         return { title: 'Uffa!', text: error.value };
     }
     if (!name.value) {
-        return { title: 'E questo cos\'è?', text: 'Non lo conosco ancora: scrivi come si chiama e dagli un voto.' };
+        return { title: 'Mai provato!', text: 'Scrivi come si chiama e dagli un voto.' };
     }
 
     const copy = currentRating.value ?? UNRATED;
 
-    return { title: copy.title, text: copy[audience.value] };
+    return { title: copy.title, text: copy.text };
 });
 
 const savedMessage = computed(() => {
@@ -84,13 +84,6 @@ const authorLine = computed(() => {
 
 function emptyVote() {
     return { rating: '', id: null, author: '', ratedAt: null };
-}
-
-function formatDate(value) {
-    const date = new Date(value);
-    const isThisYear = date.getFullYear() === new Date().getFullYear();
-
-    return date.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: isThisYear ? undefined : 'numeric' });
 }
 
 function open() {

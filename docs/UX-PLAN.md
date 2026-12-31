@@ -335,14 +335,14 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 
 ---
 
-## Step 23 — Testi al singolare
+## Step 23 — Testi al singolare ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
 Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del "tu", anche nelle liste condivise.
 
-- [ ] Una sola versione dei testi dei voti, valida chiunque abbia votato
-- [ ] "Mai provato!" per i codici mai visti
+- [x] Una sola versione dei testi dei voti, valida chiunque abbia votato
+- [x] "Mai provato!" per i codici mai visti
 
 ---
 
@@ -424,7 +424,7 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 | 20 — Colori | ✅ Completato |
 | 21 — Pulsanti | ✅ Completato |
 | 22 — Schede a un solo livello | ✅ Completato |
-| 23 — Testi al singolare | Da fare |
+| 23 — Testi al singolare | ✅ Completato |
 | 24 — Prodotti | Da fare |
 | 25 — Home | Da fare |
 | 26 — Liste | Da fare |
