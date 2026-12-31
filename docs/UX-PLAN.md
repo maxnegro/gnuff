@@ -306,14 +306,14 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 
 ---
 
-## Step 20 — Colori
+## Step 20 — Colori ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Neutri caldi, in chiaro e in scuro
-- [ ] Verde solo per le azioni, rosa della mascotte come accento
-- [ ] Contrasto del testo almeno 4,5:1
-- [ ] Colori di sistema e della PWA allineati
+- [x] Neutri caldi, in chiaro e in scuro
+- [x] Verde solo per le azioni, rosa della mascotte come accento
+- [x] Contrasto del testo almeno 4,5:1
+- [x] Colori di sistema e della PWA allineati
 
 ---
 
@@ -369,6 +369,6 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 | 17 — Scanner a tutto schermo | ✅ Completato |
 | 18 — Stessa schermata ovunque | ✅ Completato |
 | 19 — Icone SVG | ✅ Completato |
-| 20 — Colori | Da fare |
+| 20 — Colori | ✅ Completato |
 | 21 — Pulsanti | Da fare |
 | 22 — Schede a un solo livello | Da fare |

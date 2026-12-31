@@ -107,7 +107,7 @@ function selectMobileList(listId) {
                         <div class="flex shrink-0 items-center">
                             <Link :href="route('dashboard')">
                                 <div class="app-logo-badge">
-                                    <ApplicationLogo class="block h-9 w-auto fill-current text-primary-700" />
+                                    <ApplicationLogo class="block h-9 w-auto fill-current" />
                                 </div>
                             </Link>
                         </div>

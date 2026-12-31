@@ -5,35 +5,37 @@
 @layer base {
 	:root {
 		color-scheme: light;
-		--app-bg: #f4f7f2;
-		--app-bg-accent: rgba(22, 163, 74, 0.12);
-		--app-bg-muted: rgba(15, 23, 42, 0.06);
-		--app-surface: rgba(255, 255, 255, 0.88);
-		--app-surface-strong: rgba(255, 255, 255, 0.96);
-		--app-border: rgba(15, 23, 42, 0.09);
-		--app-text: #17212b;
-		--app-text-soft: #52606d;
+		--app-bg: #faf5f0;
+		--app-bg-accent: #ffe3dd;
+		--app-bg-muted: rgba(90, 45, 26, 0.07);
+		--app-surface: #ffffff;
+		--app-surface-strong: #ffffff;
+		--app-border: rgba(90, 45, 26, 0.14);
+		--app-text: #2e211b;
+		--app-text-soft: #6d5a50;
 		--app-accent: #15803d;
-		--app-danger: #dc2626;
-		--app-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
-		--app-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
+		--app-highlight: #ee8f80;
+		--app-danger: #b91c1c;
+		--app-shadow: 0 18px 45px rgba(90, 45, 26, 0.12);
+		--app-shadow-soft: 0 10px 30px rgba(90, 45, 26, 0.07);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root {
 			color-scheme: dark;
-			--app-bg: #09111b;
-			--app-bg-accent: rgba(74, 222, 128, 0.16);
-			--app-bg-muted: rgba(148, 163, 184, 0.12);
-			--app-surface: rgba(10, 18, 30, 0.82);
-			--app-surface-strong: rgba(15, 23, 42, 0.92);
-			--app-border: rgba(148, 163, 184, 0.18);
-			--app-text: #e5eef5;
-			--app-text-soft: #9fb0c2;
+			--app-bg: #171210;
+			--app-bg-accent: #4a2f2a;
+			--app-bg-muted: rgba(255, 228, 215, 0.09);
+			--app-surface: #231c19;
+			--app-surface-strong: #2b2320;
+			--app-border: rgba(255, 228, 215, 0.15);
+			--app-text: #f6ede8;
+			--app-text-soft: #bba99f;
 			--app-accent: #4ade80;
+			--app-highlight: #f5a497;
 			--app-danger: #f87171;
-			--app-shadow: 0 24px 50px rgba(2, 6, 23, 0.45);
-			--app-shadow-soft: 0 16px 40px rgba(2, 6, 23, 0.3);
+			--app-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+			--app-shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.3);
 		}
 	}
 
@@ -45,9 +47,6 @@
 		@apply min-h-screen antialiased;
 		color: var(--app-text);
 		background-color: var(--app-bg);
-		background-image:
-			radial-gradient(circle at top, var(--app-bg-accent), transparent 32%),
-			radial-gradient(circle at bottom right, var(--app-bg-muted), transparent 26%);
 	}
 
 	body,
@@ -148,7 +147,7 @@
 
 	.app-button-secondary:hover {
 		transform: translateY(-1px);
-		border-color: rgba(34, 197, 94, 0.4);
+		border-color: var(--app-highlight);
 	}
 
 	.app-button-danger {
@@ -164,7 +163,7 @@
 
 	.app-logo-badge {
 		@apply rounded-[24px] p-2.5 sm:p-3;
-		background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(220, 252, 231, 0.72));
+		background: #ffffff;
 		box-shadow: var(--app-shadow-soft);
 	}
 
@@ -232,18 +231,19 @@
 
 	.app-nav-link:hover,
 	.app-nav-link:focus {
-		@apply border-primary-300;
+		border-color: var(--app-highlight);
 		color: var(--app-text);
 	}
 
 	.app-nav-link--active {
-		@apply border-primary-500 font-semibold;
+		@apply font-semibold;
+		border-color: var(--app-highlight);
 		color: var(--app-text);
 	}
 
 	.app-nav-link--active:hover,
 	.app-nav-link--active:focus {
-		@apply border-primary-600;
+		border-color: var(--app-highlight);
 		color: var(--app-text);
 	}
 
@@ -254,20 +254,21 @@
 
 	.app-nav-link-mobile:hover,
 	.app-nav-link-mobile:focus {
-		@apply border-primary-300;
+		border-color: var(--app-highlight);
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-bg-muted) 80%, transparent);
 	}
 
 	.app-nav-link-mobile--active {
-		@apply border-primary-500 font-semibold;
+		@apply font-semibold;
+		border-color: var(--app-highlight);
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
 	}
 
 	.app-nav-link-mobile--active:hover,
 	.app-nav-link-mobile--active:focus {
-		@apply border-primary-600;
+		border-color: var(--app-highlight);
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-bg-accent) 90%, transparent);
 	}
@@ -278,7 +279,7 @@
 	}
 
 	.app-modal-backdrop {
-		@apply fixed inset-0 bg-slate-950/55 backdrop-blur-sm;
+		@apply fixed inset-0 bg-black/50;
 	}
 
 	.app-modal-content {
@@ -328,10 +329,12 @@
 	/* Schermata risultato: rosa anche con il tema scuro, quindi ridefinisce i colori dell'app */
 	.app-result {
 		/* !m-0: le pagine con space-y-* danno un margine anche al <dialog> */
-		@apply !m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-slate-950/55 backdrop:backdrop-blur-sm;
+		@apply !m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-black/50;
 		color-scheme: light;
 		--app-bg: #fff6f3;
 		--result-pink: #ffd4cd;
+		--app-bg-accent: #ffe3dd;
+		--app-highlight: #ee8f80;
 		--app-bg-muted: rgba(90, 45, 26, 0.08);
 		--app-surface: #ffffff;
 		--app-surface-strong: #ffffff;
@@ -348,7 +351,7 @@
 	@media (min-width: 640px) {
 		.app-result {
 			@apply !m-auto h-[44rem] max-h-[calc(100dvh-1.5rem)] max-w-md rounded-[28px];
-			box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+			box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 		}
 	}
 
@@ -507,16 +510,14 @@
 	}
 
 	.app-product-card:hover {
-		border-color: rgba(34, 197, 94, 0.4);
-		background: color-mix(in srgb, var(--app-bg-accent) 28%, var(--app-surface));
+		border-color: var(--app-highlight);
 	}
 
 	/* Compact status/role badge */
 	.app-badge {
 		@apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
-		background: color-mix(in srgb, var(--app-bg-accent) 70%, transparent);
+		background: var(--app-bg-accent);
 		color: var(--app-text);
-		border: 1px solid var(--app-border);
 	}
 
 	.app-badge-remove {
@@ -539,13 +540,22 @@
 
 	.app-bottom-nav-item--active {
 		@apply font-semibold;
-		color: var(--app-accent);
+		color: var(--app-text);
+	}
+
+	/* La pagina corrente si riconosce dalla pastiglia rosa: il verde è solo per le azioni */
+	.app-bottom-nav-item .app-icon {
+		@apply box-content rounded-full px-4 py-1 transition;
+	}
+
+	.app-bottom-nav-item--active .app-icon {
+		background: var(--app-bg-accent);
 	}
 
 	.app-list-pill {
 		@apply inline-flex min-h-[2.75rem] max-w-[9.5rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition;
 		color: var(--app-text);
-		background: color-mix(in srgb, var(--app-bg-accent) 55%, var(--app-surface-strong));
+		background: var(--app-bg-accent);
 		border: 1px solid var(--app-border);
 	}
 
@@ -607,8 +617,7 @@
 	/* Inertia navigation progress bar & page transitions */
 	.app-progress-bar {
 		@apply fixed top-0 left-0 z-[110] h-0.5 transition-all duration-200 ease-out;
-		background: linear-gradient(90deg, #22c55e, #16a34a);
-		box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+		background: var(--app-highlight);
 	}
 
 	.app-page-enter-active,
