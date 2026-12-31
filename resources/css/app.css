@@ -343,7 +343,7 @@
 	/* Su schermi larghi è una finestra al centro; l'altezza fissa evita salti tra uno stato e l'altro */
 	@media (min-width: 640px) {
 		.app-result {
-			@apply !m-auto h-[44rem] max-h-[calc(100dvh-3rem)] max-w-md rounded-[28px];
+			@apply !m-auto h-[44rem] max-h-[calc(100dvh-1.5rem)] max-w-md rounded-[28px];
 			box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
 		}
 	}
@@ -397,9 +397,15 @@
 	/* Le misure seguono l'altezza dello schermo: su quelli bassi tutto resta visibile */
 	.app-result-emoji,
 	.app-result-verdict {
-		@apply sm:text-[4.5rem];
 		font-size: clamp(2.75rem, 10.5dvh, 6rem);
 		line-height: 1.05;
+	}
+
+	@media (min-width: 640px) {
+		.app-result-emoji,
+		.app-result-verdict {
+			font-size: clamp(2.5rem, 9dvh, 4.5rem);
+		}
 	}
 
 	.app-result-stage {
@@ -428,7 +434,7 @@
 		@apply h-24 w-24 rounded-2xl object-contain;
 	}
 
-	@media (max-height: 720px) {
+	@media (max-height: 760px) {
 		.app-result-hero[data-rating] {
 			@apply pb-20;
 		}
@@ -440,6 +446,17 @@
 		/* Qui coprirebbe il testo */
 		.app-result-sitting-mascot {
 			@apply hidden;
+		}
+	}
+
+	/* Finestra del browser bassa, come sui portatili: più compatta, per non dover scorrere */
+	@media (min-width: 640px) and (max-height: 680px) {
+		.app-result-page {
+			@apply gap-2 pb-3;
+		}
+
+		.app-result-card {
+			@apply py-3;
 		}
 	}
 
