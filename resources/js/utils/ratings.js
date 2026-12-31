@@ -34,7 +34,7 @@ export const RATINGS = [
 ];
 
 export const UNRATED = {
-    title: 'Com\'era?',
+    title: 'Mai provato!',
     text: 'Dai un voto: la prossima volta te lo ricordo io.',
 };
 

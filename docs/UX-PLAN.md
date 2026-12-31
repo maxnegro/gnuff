@@ -342,7 +342,7 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del "tu", anche nelle liste condivise.
 
 - [x] Una sola versione dei testi dei voti, valida chiunque abbia votato
-- [x] "Mai provato!" per i codici mai visti
+- [x] "Mai provato!" per ogni prodotto senza voto; il nome si chiede solo se non lo conosce nemmeno Open Food Facts
 
 ---
 

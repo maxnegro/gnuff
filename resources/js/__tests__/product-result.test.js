@@ -127,7 +127,7 @@ describe('ProductResult', () => {
         mockRateResponse('ok', { id: 99 });
         axiosMock.delete.mockResolvedValue({});
         mountResult(unratedProduct);
-        expect(text('result-title')).toBe('Com\'era?');
+        expect(text('result-title')).toBe('Mai provato!');
         await voteButton('ok').trigger('click');
         await flushPromises();
         expect(text('vote-saved')).toContain('Voto salvato!');
@@ -137,7 +137,7 @@ describe('ProductResult', () => {
 
         expect(axiosMock.delete).toHaveBeenCalledExactlyOnceWith('/api/rate/99');
         expect(activeVotes()).toEqual([]);
-        expect(text('result-title')).toBe('Com\'era?');
+        expect(text('result-title')).toBe('Mai provato!');
     });
 
     it('torna al voto precedente e lo spiega se il salvataggio fallisce', async () => {

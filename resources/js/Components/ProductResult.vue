@@ -55,7 +55,8 @@ const heading = computed(() => {
         return { title: 'Uffa!', text: error.value };
     }
     if (!name.value) {
-        return { title: 'Mai provato!', text: 'Scrivi come si chiama e dagli un voto.' };
+        // Nemmeno Open Food Facts lo conosce
+        return { title: UNRATED.title, text: 'Non so come si chiama: scrivilo tu e dagli un voto.' };
     }
 
     const copy = currentRating.value ?? UNRATED;
