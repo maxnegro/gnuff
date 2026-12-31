@@ -112,7 +112,7 @@ class ProductController extends Controller
      */
     public function apiIndex(Request $request): JsonResponse
     {
-        $perPage = $request->input('per_page', 100);
+        $perPage = $this->perPage($request, 100);
         $listId = $request->integer('list_id');
 
         if ($listId) {
@@ -247,7 +247,7 @@ class ProductController extends Controller
             }
 
             $validated = $request->validate([
-                'barcode' => 'required',
+                'barcode' => ['required', 'string', 'regex:/\A'.Product::BARCODE_PATTERN.'\z/'],
                 'name' => 'required|string|max:255',
                 'image_url' => $this->imageUrlRules(),
             ]);

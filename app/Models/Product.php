@@ -14,6 +14,11 @@ class Product extends Model
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
+    /**
+     * Formato ammesso per i barcode in ingresso: finiscono anche nei percorsi dei file.
+     */
+    public const string BARCODE_PATTERN = '[A-Za-z0-9_-]{1,64}';
+
     protected $fillable = ['barcode', 'name', 'image_url'];
 
     /**

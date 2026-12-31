@@ -83,6 +83,7 @@ app/
   Services/
     OpenFoodFactsService.php    # Integrazione API esterna
     ProductImageCacheService.php # Cache immagini remote
+    RemoteHostResolver.php      # Verifica host pubblici (anti-SSRF)
 
 database/
   factories/                    # (vuoto - non usati)
@@ -179,6 +180,10 @@ storage/app/public/products/{sha1(barcode)[0-2]}/{sha1(barcode)[2-4]}/{barcode}-
 ```
 
 Il prefisso `/storage/` rende le immagini accessibili via URL pubblico.
+
+Gli URL remoti passano sempre da `ProductImageCacheService::cacheRemoteImage()`, che accetta solo host con IP pubblico (`RemoteHostResolver`), verifica ogni redirect e limita il download a 10 MB. Non usare `Http::get()` diretto su URL forniti dagli utenti. Nei test `RemoteHostResolver` è sostituito da un mock in `tests/TestCase.php`.
+
+I barcode in ingresso devono rispettare `Product::BARCODE_PATTERN`, perché finiscono nel percorso dei file.
 
 ### 5. Enumerazioni
 

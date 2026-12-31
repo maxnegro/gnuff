@@ -18,7 +18,7 @@ class ProductImageCacheServiceTest extends TestCase
 
     public function test_absolute_local_storage_url_is_normalized_to_relative_storage_path(): void
     {
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
 
         $localUrl = $service->cacheRemoteImage(
             'http://localhost:8180/storage/products/40/3f/8001720500049-0d55d5504e39c849.jpg',
@@ -38,7 +38,7 @@ class ProductImageCacheServiceTest extends TestCase
             ]),
         ]);
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $localUrl = $service->cacheRemoteImage('https://example.com/image.png', '1234567890123');
 
         $this->assertNotNull($localUrl);
@@ -64,7 +64,7 @@ class ProductImageCacheServiceTest extends TestCase
         );
         Storage::disk('public')->put($path, $this->validImageBytes());
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $localUrl = $service->cacheRemoteImage('https://example.com/existing.png', $barcode);
 
         $this->assertSame(Storage::disk('public')->url($path), $localUrl);
@@ -81,7 +81,7 @@ class ProductImageCacheServiceTest extends TestCase
             ]),
         ]);
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $firstUrl = $service->cacheRemoteImage('https://example.com/image.jpg', '1234567890123');
         $secondUrl = $service->cacheRemoteImage('https://example.com/image.jpg', '1234567890123');
 
@@ -92,7 +92,7 @@ class ProductImageCacheServiceTest extends TestCase
 
     public function test_returns_null_for_invalid_url_scheme(): void
     {
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
 
         $localUrl = $service->cacheRemoteImage('file:///tmp/not-allowed.png', '1234567890123');
 
@@ -107,7 +107,7 @@ class ProductImageCacheServiceTest extends TestCase
             'https://example.com/*' => Http::response('not found', 404),
         ]);
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $localUrl = $service->cacheRemoteImage('https://example.com/missing.jpg', '1234567890123');
 
         $this->assertNull($localUrl);
@@ -124,7 +124,7 @@ class ProductImageCacheServiceTest extends TestCase
             ]),
         ]);
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $localUrl = $service->cacheRemoteImage('https://example.com/no-extension', '1234567890123');
 
         $this->assertNotNull($localUrl);
@@ -144,7 +144,7 @@ class ProductImageCacheServiceTest extends TestCase
             ]),
         ]);
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $localUrl = $service->cacheRemoteImage('https://example.com/not-image', '1234567890123');
 
         $this->assertNull($localUrl);
@@ -161,7 +161,7 @@ class ProductImageCacheServiceTest extends TestCase
             ]),
         ]);
 
-        $service = new ProductImageCacheService;
+        $service = app(ProductImageCacheService::class);
         $localUrl = $service->cacheRemoteImage('https://example.com/broken.jpg', '1234567890123');
 
         $this->assertNull($localUrl);

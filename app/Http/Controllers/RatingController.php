@@ -47,7 +47,7 @@ class RatingController extends Controller
     {
         try {
             $request->validate([
-                'barcode' => 'required|string',
+                'barcode' => ['required', 'string', 'regex:/\A'.Product::BARCODE_PATTERN.'\z/'],
                 'value' => 'required|in:gnuf,ok,meh,bleah',
             ]);
 
@@ -179,7 +179,7 @@ class RatingController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->input('per_page', 10);
+        $perPage = $this->perPage($request, 10);
         $listId = $request->integer('list_id')
             ?: $request->user()->resolveActiveProductList(session('active_list_id'))?->id;
 
