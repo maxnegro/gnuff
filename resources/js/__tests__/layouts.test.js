@@ -10,6 +10,11 @@ describe('layout principali', () => {
     });
 
     it('renderizza la navigazione autenticata e la lista attiva', () => {
+        setPageProps({
+            owned: [{ id: 1, name: 'Casa', owner_id: 10 }],
+            active_list: { id: 1, name: 'Casa' },
+        });
+
         const wrapper = mount(AuthenticatedLayout, {
             slots: {
                 default: '<div>Contenuto pagina</div>',
@@ -66,7 +71,7 @@ describe('layout principali', () => {
         expect(main.classes()).toContain('sm:pb-0');
     });
 
-    it('apre il bottom sheet mobile per cambiare la lista attiva dal pill', async () => {
+    it('cambia la lista attiva dal menu nella barra in alto', async () => {
         setPageProps({
             owned: [
                 { id: 1, name: 'Lista personale', owner_id: 10 },
@@ -79,14 +84,20 @@ describe('layout principali', () => {
             slots: { default: '<div>Contenuto</div>' },
         });
 
-        const pill = wrapper.get('[data-test="mobile-list-pill"]');
+        const pill = wrapper.get('[data-test="list-pill"]');
         expect(pill.text()).toContain('Lista personale');
 
         await pill.trigger('click');
 
-        const sheet = wrapper.get('[data-test="mobile-list-sheet"]');
-        const casaBtn = sheet.findAll('button').find((b) => b.text().includes('Casa'));
-        await casaBtn.trigger('click');
+        const menu = wrapper.get('[data-test="list-menu"]');
+        const [current, casa] = menu.findAll('button');
+        expect(menu.isVisible()).toBe(true);
+        expect(current.attributes('aria-current')).toBe('true');
+
+        await current.trigger('click');
+        expect(inertiaRouter.post).not.toHaveBeenCalled();
+
+        await casa.trigger('click');
 
         expect(inertiaRouter.post).toHaveBeenCalledWith(
             '/lists/2/active',

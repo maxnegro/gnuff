@@ -140,7 +140,7 @@ Su mobile la barra "Lista attiva" occupa spazio; manca una navigazione bottom-fi
 - [x] Refactor `AuthenticatedLayout.vue`:
   - Aggiunto `<nav class="app-bottom-nav">` con i 4 link (Dashboard, Scanner, Prodotti, Liste)
   - Rimosso il menu hamburger su mobile, mantenendo accesso rapido a Profilo/Logout tramite `Dropdown` compatto in alto
-  - Collassata la barra "Lista attiva" in un pill compatto nel nav su mobile (`[data-test="mobile-list-pill"]`), espandibile con bottom sheet (`Modal.vue`)
+  - Collassata la barra "Lista attiva" in un pill compatto nel nav su mobile (`[data-test="mobile-list-pill"]`), espandibile con bottom sheet (`Modal.vue`); poi sostituito da un menu a tendina sotto il pill, lo stesso su desktop
 - [x] Aggiunto `pb-20 sm:pb-0` al `<main>` per evitare contenuto coperto dalla bottom nav
 - [x] Test (`layouts.test.js`): bottom nav con i 4 link, padding `pb-20 sm:pb-0`, apertura bottom sheet e cambio lista attiva dal pill mobile
 
