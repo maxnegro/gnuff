@@ -162,7 +162,7 @@ La risoluzione è centralizzata in `User::resolveActiveProductList()` e consider
 
 ### 3. Autorizzazioni
 
-- `ProductListPolicy`: `view` per proprietario e membri, `update`/`delete` solo per il proprietario.
+- `ProductListPolicy`: `view` per proprietario e membri, `update`/`delete` solo per il proprietario, `removeMember` per il proprietario o per il membro che esce.
 - Gli inviti in attesa stanno in `product_list_invitations` e non danno accesso: l'utente entra in `product_list_user` solo quando accetta.
 - `RatingPolicy`: `update`/`delete` per chi ha accesso alla lista della valutazione.
 - Un `list_id` ricevuto dal client va sempre verificato con `User::canAccessProductList()`.

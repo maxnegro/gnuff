@@ -135,6 +135,27 @@ class ProductListController extends Controller
         return redirect()->back();
     }
 
+    public function withdrawInvite(ProductList $productList, User $user): RedirectResponse
+    {
+        $this->authorize('update', $productList);
+
+        // Se nel frattempo l'invitato ha risposto non c'è nulla da ritirare: la pagina ricaricata lo mostra
+        $productList->invitedUsers()->detach([$user->id]);
+
+        return redirect()->back();
+    }
+
+    /**
+     * Rimuove un membro, oppure fa uscire dalla lista l'utente corrente.
+     */
+    public function removeMember(ProductList $productList, User $user): RedirectResponse
+    {
+        $this->authorize('removeMember', [$productList, $user]);
+        $productList->users()->detach([$user->id]);
+
+        return redirect()->back();
+    }
+
     public function acceptInvite(ProductList $productList): RedirectResponse
     {
         DB::transaction(function () use ($productList): void {

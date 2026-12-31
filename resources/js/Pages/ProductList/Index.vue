@@ -34,16 +34,40 @@
         <div class="flex gap-2">
           <button v-if="list.owner_id === user.id" @click="renameList(list)" class="app-button-secondary px-3 py-1.5 text-xs">Rinomina</button>
           <button v-if="list.owner_id === user.id" @click="deleteList(list)" class="app-button-danger px-3 py-1.5 text-xs">Elimina</button>
+          <button v-if="list.owner_id !== user.id" type="button" @click="removingMember = { list, member: user }" class="app-button-secondary px-3 py-1.5 text-xs">Esci dalla lista</button>
         </div>
       </div>
-      <div class="mb-2 text-xs text-soft">
-        Membri: {{ (list.users || []).map(u => u.name).join(' · ') }}
+      <div class="mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
+        Membri:
+        <span v-for="member in list.users || []" :key="member.id" class="app-badge">
+          {{ member.name }}
+          <button
+            v-if="list.owner_id === user.id && member.id !== user.id"
+            type="button"
+            class="ms-1 px-1"
+            data-test="remove-member"
+            :aria-label="`Rimuovi ${member.name} dalla lista`"
+            @click="removingMember = { list, member }"
+          >✕</button>
+        </span>
       </div>
       <div class="flex flex-wrap gap-2 mb-2">
         <span v-for="product in list.products" :key="product.id" class="app-chip">{{ product.name }}</span>
       </div>
       <div v-if="list.invited_users?.length" class="mb-2 text-xs text-soft" data-test="pending-invitations">
-        In attesa di risposta: {{ list.invited_users.map(u => u.email).join(' · ') }}
+        <div class="flex flex-wrap items-center gap-2">
+          In attesa di risposta:
+          <span v-for="invited in list.invited_users" :key="invited.id" class="app-badge">
+            {{ invited.email }}
+            <button
+              type="button"
+              class="ms-1 px-1"
+              data-test="withdraw-invitation"
+              :aria-label="`Ritira l'invito a ${invited.email}`"
+              @click="withdrawInvitation(list, invited)"
+            >✕</button>
+          </span>
+        </div>
       </div>
       <div v-if="list.owner_id === user.id" class="mt-3 flex flex-col gap-2 sm:flex-row">
         <input v-model="inviteEmail[list.id]" placeholder="Invita utente (email)" class="app-input" />
@@ -68,6 +92,18 @@
       @cancel="deletingList = null"
     >
       Sei sicuro di voler eliminare la lista <strong>{{ deletingList?.name }}</strong>? L'operazione non è reversibile.
+    </AppConfirmModal>
+
+    <AppConfirmModal
+      :show="Boolean(removingMember)"
+      :title="isLeaving ? 'Esci dalla lista' : 'Rimuovi membro'"
+      :confirm-label="isLeaving ? 'Esci' : 'Rimuovi'"
+      @confirm="confirmRemoveMember"
+      @cancel="removingMember = null"
+    >
+      <template v-if="isLeaving">Vuoi uscire da <strong>{{ removingMember?.list.name }}</strong>?</template>
+      <template v-else>Vuoi rimuovere <strong>{{ removingMember?.member.name }}</strong> da <strong>{{ removingMember?.list.name }}</strong>?</template>
+      Le valutazioni già inserite restano nella lista. Per rientrare servirà un nuovo invito.
     </AppConfirmModal>
   </div>
 </template>
@@ -100,6 +136,8 @@ const newListName = ref('');
 const inviteEmail = ref({});
 const renamingList = ref(null);
 const deletingList = ref(null);
+const removingMember = ref(null); // { list, member }: se member è l'utente corrente, sta uscendo
+const isLeaving = computed(() => removingMember.value?.member.id === user.value.id);
 
 function createList() {
   if (!newListName.value.trim()) return;
@@ -137,6 +175,24 @@ function confirmDeleteList() {
   router.delete(`/lists/${list.id}`, {
     onSuccess: () => showNotification('Lista eliminata!'),
     onError: () => showNotification('Errore nella cancellazione', 'error')
+  });
+}
+
+function confirmRemoveMember() {
+  if (!removingMember.value) return;
+  const { list, member } = removingMember.value;
+  const message = isLeaving.value ? 'Hai lasciato la lista!' : 'Membro rimosso!';
+  removingMember.value = null;
+  router.delete(`/lists/${list.id}/members/${member.id}`, {
+    onSuccess: () => showNotification(message),
+    onError: () => showNotification('Operazione non riuscita', 'error')
+  });
+}
+
+function withdrawInvitation(list, invited) {
+  router.delete(`/lists/${list.id}/invitations/${invited.id}`, {
+    onSuccess: () => showNotification('Invito ritirato!'),
+    onError: () => showNotification('Errore nel ritiro dell\'invito', 'error')
   });
 }
 

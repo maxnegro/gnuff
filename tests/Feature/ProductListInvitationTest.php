@@ -81,6 +81,56 @@ class ProductListInvitationTest extends TestCase
         $this->invite('ospite@example.com')->assertSessionHasErrors(['email' => 'L\'utente è già stato invitato']);
     }
 
+    public function test_owner_can_withdraw_an_invitation(): void
+    {
+        $this->invite('ospite@example.com');
+        $url = "/lists/{$this->productList->id}/invitations/{$this->guest->id}";
+
+        $this->actingAs($this->guest)->delete($url)->assertForbidden();
+        $this->actingAs($this->owner)->delete($url)->assertRedirect();
+
+        $this->assertDatabaseEmpty('product_list_invitations');
+        $this->actingAs($this->guest)->post("/lists/{$this->productList->id}/accept")->assertForbidden();
+    }
+
+    public function test_owner_can_remove_a_member(): void
+    {
+        $this->productList->users()->attach($this->guest);
+
+        $this->actingAs($this->owner)->delete($this->memberUrl($this->guest))->assertRedirect();
+
+        $this->assertFalse($this->guest->fresh()->canAccessProductList($this->productList->id));
+    }
+
+    public function test_member_can_leave_the_list_while_it_is_active(): void
+    {
+        $this->productList->users()->attach($this->guest);
+        $this->actingAs($this->guest)->post("/lists/{$this->productList->id}/active");
+
+        $this->delete($this->memberUrl($this->guest))->assertRedirect();
+
+        $this->actingAs($this->guest->fresh())->get('/lists')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('active_list.name', 'Default')
+            ->has('shared', 1));
+    }
+
+    public function test_member_cannot_remove_others_and_owner_cannot_be_removed(): void
+    {
+        $other = User::factory()->create();
+        $this->productList->users()->attach([$this->owner->id, $this->guest->id, $other->id]);
+
+        $this->actingAs($this->guest)->delete($this->memberUrl($other))->assertForbidden();
+        $this->delete($this->memberUrl($this->owner))->assertForbidden();
+        $this->actingAs($this->owner)->delete($this->memberUrl($this->owner))->assertForbidden();
+
+        $this->assertSame(3, $this->productList->users()->count());
+    }
+
+    private function memberUrl(User $user): string
+    {
+        return "/lists/{$this->productList->id}/members/{$user->id}";
+    }
+
     public function test_only_the_owner_can_invite(): void
     {
         $this->productList->users()->attach($this->guest);

@@ -42,6 +42,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lists/{productList}/accept', [ProductListController::class, 'acceptInvite'])->name('lists.accept')->middleware('throttle:api');
     Route::post('/lists/{productList}/decline', [ProductListController::class, 'declineInvite'])->name('lists.decline')->middleware('throttle:api');
 
+    Route::delete('/lists/{productList}/invitations/{user}', [ProductListController::class, 'withdrawInvite'])->name('lists.invitations.destroy')->middleware('throttle:api');
+    Route::delete('/lists/{productList}/members/{user}', [ProductListController::class, 'removeMember'])->name('lists.members.destroy')->middleware('throttle:api');
+
     // Imposta la lista attiva per la sessione
     Route::post('/lists/{productList}/active', [ProductListController::class, 'setActive'])->name('lists.setActive')->middleware('throttle:api');
 

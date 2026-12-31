@@ -55,6 +55,44 @@ describe('ProductList/Index', () => {
         expect(inertiaRouter.post).toHaveBeenLastCalledWith('/lists/5/decline', {}, expect.any(Object));
     });
 
+    it('permette al proprietario di rimuovere membri e ritirare inviti', async () => {
+        setPageProps({
+            user: { id: 10, name: 'Mario' },
+            owned: [{
+                id: 1,
+                name: 'Dispensa',
+                owner_id: 10,
+                users: [{ id: 10, name: 'Mario' }, { id: 11, name: 'Giulia' }],
+                invited_users: [{ id: 12, email: 'luca@example.com' }],
+            }],
+        });
+        const wrapper = mount(ProductListIndex);
+
+        await wrapper.get('[data-test="withdraw-invitation"]').trigger('click');
+        expect(inertiaRouter.delete).toHaveBeenLastCalledWith('/lists/1/invitations/12', expect.any(Object));
+
+        expect(wrapper.findAll('[data-test="remove-member"]')).toHaveLength(1);
+        await wrapper.get('[data-test="remove-member"]').trigger('click');
+        expect(inertiaRouter.delete).toHaveBeenCalledTimes(1);
+        await wrapper.findAll('button').find((b) => b.text() === 'Rimuovi').trigger('click');
+        expect(inertiaRouter.delete).toHaveBeenLastCalledWith('/lists/1/members/11', expect.any(Object));
+    });
+
+    it('permette a un membro solo di uscire dalla lista', async () => {
+        setPageProps({
+            user: { id: 11, name: 'Giulia' },
+            owned: [],
+            shared: [{ id: 1, name: 'Dispensa', owner_id: 10, users: [{ id: 10, name: 'Mario' }, { id: 11, name: 'Giulia' }] }],
+        });
+        const wrapper = mount(ProductListIndex);
+        const button = (label) => wrapper.findAll('button').find((b) => b.text() === label);
+
+        expect(wrapper.find('[data-test="remove-member"]').exists()).toBe(false);
+        await button('Esci dalla lista').trigger('click');
+        await button('Esci').trigger('click');
+        expect(inertiaRouter.delete).toHaveBeenLastCalledWith('/lists/1/members/11', expect.any(Object));
+    });
+
     it('crea una lista e mostra la notifica di successo', async () => {
         inertiaRouter.post.mockImplementation((url, payload, options) => {
             options.onSuccess?.();

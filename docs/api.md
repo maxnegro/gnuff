@@ -96,6 +96,11 @@ Le altre rotte `/lists` (creazione, modifica, eliminazione, `invite`, `accept`, 
 1. Il proprietario chiama `POST /lists/{id}/invite` con `email` di un utente registrato. Errore se l'utente non esiste, fa già parte della lista o è già stato invitato.
 2. L'invitato vede l'invito nella pagina Liste, segnalato nella navigazione. Finché non accetta **non ha accesso** alla lista. Non viene inviata alcuna email.
 3. `POST /lists/{id}/accept` lo aggiunge ai membri, `POST /lists/{id}/decline` elimina l'invito. Senza un invito valido la risposta è `403`. Dopo un rifiuto il proprietario può invitarlo di nuovo.
+4. Prima della risposta il proprietario può ritirare l'invito con `DELETE /lists/{id}/invitations/{userId}`.
+
+### Membri
+
+`DELETE /lists/{id}/members/{userId}` rimuove un membro. Il proprietario può rimuovere chiunque tranne sé stesso; un membro può rimuovere solo sé stesso, cioè uscire dalla lista. Negli altri casi la risposta è `403`. Le valutazioni già inserite restano nella lista.
 
 ## Rate Limiting
 
