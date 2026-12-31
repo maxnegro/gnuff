@@ -366,15 +366,15 @@
 	}
 
 	.app-result-hero[data-rating='ok'] {
-		background: #ffd667;
+		background: #ffe06b;
 	}
 
 	.app-result-hero[data-rating='meh'] {
-		background: #d8cbc2;
+		background: #ffb057;
 	}
 
 	.app-result-hero[data-rating='bleah'] {
-		background: #ff9d8a;
+		background: #ff7d6e;
 	}
 
 	.app-result-hero .app-icon-btn {
