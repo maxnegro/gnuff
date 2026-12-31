@@ -1,43 +1,23 @@
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4"
-    :class="{ 'p-0': isMobile }">
-    <!-- Overlay with modern backdrop blur -->
-    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-md" @click="onCancel"></div>
+  <div v-if="isOpen" class="app-modal-overlay">
+    <div class="app-modal-backdrop" @click="onCancel"></div>
 
-    <!-- Immersive dark modal container - fullscreen on mobile -->
-    <div class="relative bg-slate-900 border border-slate-800 text-white rounded-[28px] shadow-2xl p-6 sm:p-7 max-w-md w-full mx-auto overflow-hidden transition-all duration-300 scale-100"
-      :class="{ 'rounded-none max-w-none h-screen': isMobile }">
-      <!-- Header -->
-      <div class="flex items-center justify-between mb-5">
-        <h2 class="text-lg font-bold text-slate-100">Ritaglia Immagine</h2>
-        <button
-          type="button"
-          @click="onCancel"
-          class="text-slate-400 hover:text-white p-1 rounded-full hover:bg-slate-800 transition"
-          aria-label="Chiudi modale"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
+    <div class="app-modal-content flex flex-col gap-4 p-5 sm:max-w-md sm:p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-2xl font-extrabold">Ritaglia la foto</h2>
+        <button type="button" class="app-icon-btn -me-2 text-xl" aria-label="Chiudi il ritaglio" @click="onCancel">✕</button>
       </div>
 
-      <!-- Loading State -->
-      <div v-if="isLoading" class="flex flex-col items-center justify-center py-16 space-y-4">
-        <div class="animate-spin rounded-full h-8 w-8 border-2 border-indigo-500 border-t-transparent"></div>
-        <p class="text-sm text-slate-400">Caricamento immagine...</p>
+      <div v-if="isLoading" class="flex flex-col items-center justify-center gap-4 py-16">
+        <div class="h-8 w-8 animate-spin rounded-full border-2 border-primary-700 border-t-transparent"></div>
+        <p class="text-sm text-soft">Caricamento immagine...</p>
       </div>
 
-      <!-- Error State -->
-      <div v-if="error" class="mb-4 p-4 bg-red-950/60 rounded-2xl border border-red-900/50">
-        <p class="text-sm text-red-400">{{ error }}</p>
-      </div>
+      <p v-if="error" class="app-error-text" role="alert">{{ error }}</p>
 
-      <!-- Canvas and Controls -->
-      <div v-show="image && !isLoading" class="space-y-5">
-        <!-- Interactive Canvas Wrapper -->
-        <div class="relative mx-auto w-full aspect-square bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-inner select-none cursor-move"
-          :class="{ 'aspect-video sm:aspect-square': isMobile }">
+      <div v-show="image && !isLoading" class="flex flex-col gap-4">
+        <!-- Quadrato come il canvas, altrimenti la foto appare deformata -->
+        <div class="mx-auto aspect-square w-full max-w-[min(100%,50dvh)] cursor-move select-none overflow-hidden rounded-3xl bg-app-muted">
           <canvas
             :ref="setCanvasElement"
             @mousedown="onMousedown"
@@ -52,16 +32,10 @@
             @keydown.arrow-left="handleArrowLeft"
             @keydown.arrow-right="handleArrowRight"
           ></canvas>
-
-          <!-- Gesture Instructions Badge -->
-          <div class="absolute bottom-3 left-1/2 transform -translate-x-1/2 bg-slate-950/70 backdrop-blur-md text-[10px] text-slate-300 px-3.5 py-1.5 rounded-full pointer-events-none select-none uppercase tracking-wider font-semibold border border-slate-800/40">
-            Trascina per spostare • Pizzica per zoomare
-          </div>
         </div>
+        <p class="text-center text-sm text-soft">Trascina per spostare, pizzica per ingrandire</p>
 
-        <!-- Zoom Slider & Reset -->
-        <div class="flex items-center gap-3 bg-slate-950/40 p-3 rounded-2xl border border-slate-800/80">
-          <span class="text-xs font-semibold text-slate-500 select-none" aria-hidden="true">-</span>
+        <div class="flex items-center gap-3">
           <input
             type="range"
             :value="zoom"
@@ -69,37 +43,22 @@
             :max="maxZoom"
             step="0.05"
             @input="handleZoomChange"
-            class="flex-1 accent-indigo-500 bg-slate-800 rounded-lg appearance-none h-1.5 cursor-pointer"
+            class="h-11 min-w-0 flex-1 cursor-pointer accent-primary-700"
             role="slider"
             aria-label="Regola lo zoom dell'immagine"
           />
-          <span class="text-xs font-semibold text-slate-500 select-none" aria-hidden="true">+</span>
-          <span class="text-xs font-mono text-slate-400 min-w-[32px] text-right" aria-label="Zoom percentage">{{ zoomPercentage }}%</span>
-          <button
-            type="button"
-            @click="imageCropper.reset"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition min-h-[44px] min-w-[44px]"
-            aria-label="Resetta zoom e posizione"
-          >
-            Reset
-          </button>
+          <span class="min-w-[3rem] text-right text-sm tabular-nums text-soft">{{ zoomPercentage }}%</span>
+          <button type="button" class="app-button-secondary" aria-label="Resetta zoom e posizione" @click="imageCropper.reset">Reset</button>
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="flex gap-3 mt-6">
+      <div class="flex gap-3">
+        <button type="button" class="app-button-secondary flex-1" @click="onCancel">Annulla</button>
         <button
           type="button"
-          @click="onCancel"
-          class="flex-1 px-4 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700/50 text-slate-300 rounded-2xl font-semibold transition min-h-[44px]"
-        >
-          Annulla
-        </button>
-        <button
-          type="button"
-          @click="onConfirm"
+          class="app-button-primary flex-1 disabled:cursor-not-allowed disabled:opacity-60"
           :disabled="!image || isLoading"
-          class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-semibold shadow-lg shadow-indigo-600/20 transition disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+          @click="onConfirm"
         >
           Conferma
         </button>
@@ -109,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount, onMounted } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useImageCropper } from '@/composables/useImageCropper'
 
 interface Props {
@@ -126,7 +85,6 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
 const canvasElement = ref<HTMLCanvasElement | null>(null)
-const isMobile = ref(false)
 const imageCropper = useImageCropper(400, 400)
 const { image, zoom, isLoading, error, maxZoom, minZoom } = imageCropper
 
@@ -146,14 +104,6 @@ const lastTap = ref(0)
 
 // Touch visual feedback
 const isTouchActive = ref(false)
-
-// Detect mobile viewport
-onMounted(() => {
-  isMobile.value = window.innerWidth < 640
-  window.addEventListener('resize', () => {
-    isMobile.value = window.innerWidth < 640
-  })
-})
 
 watch(
   () => imageCropper.image.value,
@@ -321,9 +271,6 @@ const onConfirm = async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('mousemove', onMousemove)
   window.removeEventListener('mouseup', onMouseup)
-  window.removeEventListener('resize', () => {
-    isMobile.value = window.innerWidth < 640
-  })
   if (canvasElement.value) {
     canvasElement.value.removeEventListener('touchstart', onTouchStart)
     canvasElement.value.removeEventListener('touchmove', onTouchMove)
