@@ -42,15 +42,12 @@ function handleImageError() {
                     </div>
                     <p class="text-base font-medium text-soft">Valuta le tue preferenze in fatto di cibarie.</p>
                     <div class="mt-6 flex flex-col gap-3">
-                        <Link v-if="canLogin && !$page.props.auth.user" :href="route('login')"
+                        <Link v-if="canLogin" :href="route('login')"
                             class="app-button-primary w-full text-center">
                             Accedi</Link>
-                        <Link v-if="canRegister && !$page.props.auth.user" :href="route('register')"
+                        <Link v-if="canRegister" :href="route('register')"
                             class="app-button-secondary w-full text-center">
                             Registrati</Link>
-                        <Link v-if="$page.props.auth.user" :href="route('dashboard')"
-                            class="app-button-primary w-full text-center">
-                            Vai alla Dashboard</Link>
                     </div>
                 </div>
             </section>

@@ -187,15 +187,15 @@ Dettagli che distinguono un'app "funziona" da un'app "si sente premium".
 
 ---
 
-## Step 10 — Avvio diretto
+## Step 10 — Avvio diretto ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
 L'app installata si apre su `/`: chi ha già fatto l'accesso trova la pagina di benvenuto e deve toccare un pulsante in più.
 
-- [ ] `/` reindirizza alla dashboard chi ha già fatto l'accesso
-- [ ] Rimuovere da `Welcome.vue` il pulsante "Vai alla Dashboard", non più raggiungibile
-- [ ] Test: ospite e utente autenticato
+- [x] `/` reindirizza alla dashboard chi ha già fatto l'accesso
+- [x] Rimuovere da `Welcome.vue` il pulsante "Vai alla Dashboard", non più raggiungibile
+- [x] Test: ospite e utente autenticato
 
 ---
 
@@ -317,7 +317,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 7 — Bottom nav mobile | ✅ Completato |
 | 8 — CSS vars cleanup | ✅ Completato |
 | 9 — Micro-interazioni | ✅ Completato |
-| 10 — Avvio diretto | Da fare |
+| 10 — Avvio diretto | ✅ Completato |
 | 11 — Codice inserito a mano | Da fare |
 | 12 — Conferme visibili | Da fare |
 | 13 — Base mobile | Da fare |
