@@ -199,16 +199,16 @@ L'app installata si apre su `/`: chi ha già fatto l'accesso trova la pagina di 
 
 ---
 
-## Step 11 — Codice inserito a mano
+## Step 11 — Codice inserito a mano ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
 La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un codice inesistente portava comunque alla valutazione.
 
-- [ ] Tastiera numerica
-- [ ] Ricerca automatica solo con 13 cifre e cifra di controllo valida, altrimenti con "Cerca prodotto"
-- [ ] Messaggio esplicito se il prodotto non esiste, con la possibilità di correggere il codice o aggiungerlo
-- [ ] Test: un codice parziale non avvia la ricerca
+- [x] Tastiera numerica
+- [x] Ricerca automatica solo con 13 cifre e cifra di controllo valida, altrimenti con "Cerca prodotto"
+- [x] Messaggio esplicito se il prodotto non esiste, con la possibilità di correggere il codice o aggiungerlo
+- [x] Test: un codice parziale non avvia la ricerca
 
 ---
 
@@ -318,7 +318,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 8 — CSS vars cleanup | ✅ Completato |
 | 9 — Micro-interazioni | ✅ Completato |
 | 10 — Avvio diretto | ✅ Completato |
-| 11 — Codice inserito a mano | Da fare |
+| 11 — Codice inserito a mano | ✅ Completato |
 | 12 — Conferme visibili | Da fare |
 | 13 — Base mobile | Da fare |
 | 14 — Dati dal server | Da fare |

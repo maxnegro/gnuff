@@ -94,6 +94,64 @@ describe('ProductRatingModal', () => {
         expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
     });
 
+    it('non cerca un codice incompleto finché non lo chiede l utente', async () => {
+        axiosMock.get.mockResolvedValue({ data: { product: { name: 'Pasta' }, rating: null } });
+        const wrapper = mount(ProductRatingModal, { props: { modelValue: true } });
+        const input = wrapper.get('input[placeholder="EAN (barcode)"]');
+
+        vi.useFakeTimers();
+        await input.setValue('400638133');
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+        expect(axiosMock.get).not.toHaveBeenCalled();
+
+        await input.setValue('4006381333931');
+        await flushPromises();
+
+        expect(axiosMock.get).toHaveBeenCalledExactlyOnceWith('/product/4006381333931');
+        expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
+    });
+
+    it('segnala un codice inesistente e permette di correggerlo o di aggiungere il prodotto', async () => {
+        axiosMock.get.mockResolvedValue({
+            data: { product: { barcode: '80012345', name: null, image_url: null }, rating: null, not_found: true },
+        });
+        const wrapper = mount(ProductRatingModal, { props: { modelValue: true } });
+        const input = wrapper.get('input[placeholder="EAN (barcode)"]');
+
+        await input.setValue('80012345');
+        await wrapper.get('form').trigger('submit.prevent');
+        await flushPromises();
+
+        expect(wrapper.find('[role="radiogroup"]').exists()).toBe(false);
+        expect(wrapper.get('[data-test="product-not-found"]').text()).toContain('Nessun prodotto con questo codice');
+
+        await input.setValue('80012346');
+        expect(wrapper.find('[data-test="product-not-found"]').exists()).toBe(false);
+
+        await wrapper.get('form').trigger('submit.prevent');
+        await flushPromises();
+        await wrapper.get('[data-test="product-not-found"] button').trigger('click');
+
+        expect(wrapper.text()).toContain('EAN: 80012346');
+        expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
+    });
+
+    it('ignora la risposta di una ricerca superata da una nuova apertura', async () => {
+        let resolveLookup;
+        axiosMock.get.mockReturnValue(new Promise((resolve) => { resolveLookup = resolve; }));
+        const wrapper = mount(ProductRatingModal, { props: { modelValue: true } });
+        await wrapper.get('input[placeholder="EAN (barcode)"]').setValue('4006381333931');
+
+        await wrapper.setProps({ modelValue: false });
+        await wrapper.setProps({ modelValue: true });
+        resolveLookup({ data: { product: { name: 'Pasta' }, rating: 'ok', rating_id: 1 } });
+        await flushPromises();
+
+        expect(wrapper.find('input[placeholder="EAN (barcode)"]').exists()).toBe(true);
+        expect(wrapper.find('[data-test="readonly-product-view"]').exists()).toBe(false);
+    });
+
     it('mostra prima read-only quando readOnlyIfRated è true (flusso Scanner)', async () => {
         const wrapper = mount(ProductRatingModal, {
             props: {

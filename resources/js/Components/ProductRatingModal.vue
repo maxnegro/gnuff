@@ -5,6 +5,7 @@ import ImageCropModal from './ImageCropModal.vue'
 import ProductPreviewCard from './ProductPreviewCard.vue'
 import RatingSelectForm from './RatingSelectForm.vue'
 import { validateImageFile } from '@/utils/imageFileValidation'
+import { isValidEan13 } from '@/utils/ean'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -26,7 +27,7 @@ const manualForm = ref({ ...props.initialForm })
 const currentRatingId = ref(props.ratingId)
 const manualFormError = ref('')
 const manualFormLoading = ref(false)
-const manualProductFound = ref(false)
+const productNotFound = ref(false)
 const showImageInput = ref(false)
 const newImageUrl = ref('')
 const showImageCropModal = ref(false)
@@ -51,7 +52,6 @@ const currentRatingOption = computed(() =>
 
 const placeholder = '/img/gnuff-placeholder-192.png';
 
-let barcodeLookupTimer = null
 let activeBarcodeLookup = null
 
 function setManualLookupError(error) {
@@ -97,7 +97,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleEscClose)
-  clearTimeout(barcodeLookupTimer)
 })
 
 
@@ -111,9 +110,9 @@ watch(() => props.modelValue, async (v) => {
         : props.initialStep
     // Usa sempre i dati dal DB come base
     manualForm.value = { ...props.initialForm }
-    clearTimeout(barcodeLookupTimer)
-    barcodeLookupTimer = null
     activeBarcodeLookup = null
+    manualFormLoading.value = false
+    productNotFound.value = false
     manualFormError.value = ''
     showImageInput.value = false
     newImageUrl.value = ''
@@ -145,65 +144,69 @@ watch(() => props.modelValue, async (v) => {
   }
 })
 
-function scheduleBarcodeLookup() {
-  if (!manualForm.value.barcode) {
-    manualFormLoading.value = false
-    return
-  }
-
-  if (activeBarcodeLookup) {
-    return
-  }
-
+function handleBarcodeInput() {
   manualFormError.value = ''
-  manualFormLoading.value = true
-  clearTimeout(barcodeLookupTimer)
-  barcodeLookupTimer = setTimeout(() => cercaEAN(), 350)
+  productNotFound.value = false
+
+  // Gli altri codici potrebbero essere incompleti: li cerca l'utente con il pulsante
+  if (isValidEan13(manualForm.value.barcode.trim())) {
+    cercaEAN()
+  }
 }
 
 async function cercaEAN() {
-  if (barcodeLookupTimer) {
-    clearTimeout(barcodeLookupTimer)
-    barcodeLookupTimer = null
-  }
-
   const barcode = manualForm.value.barcode.trim()
   if (!barcode) {
     manualFormError.value = 'Inserisci un codice a barre.'
-    manualFormLoading.value = false
     return
   }
 
-  if (activeBarcodeLookup === barcode && manualFormLoading.value) {
+  if (activeBarcodeLookup === barcode) {
     return
   }
 
+  manualForm.value.barcode = barcode
   manualFormError.value = ''
+  productNotFound.value = false
   manualFormLoading.value = true
-  manualProductFound.value = false
   activeBarcodeLookup = barcode
 
   try {
     const res = await axios.get(`/product/${encodeURIComponent(barcode)}`)
-    if (res.data && res.data.product) {
+    // Nel frattempo la modale può essere stata chiusa e riaperta
+    if (activeBarcodeLookup !== barcode) {
+      return
+    }
+
+    if (res.data?.not_found) {
+      productNotFound.value = true
+    } else if (res.data?.product) {
       manualForm.value.name = res.data.product.name || ''
       manualForm.value.image_url = res.data.product.image_url || ''
       manualForm.value.rating = res.data.rating || ''
       currentRatingId.value = res.data.rating_id ?? null
-      manualProductFound.value = true
       manualStep.value = res.data.rating ? 'readonly' : 'dati'
     } else {
       manualStep.value = 'errore'
     }
   } catch (e) {
+    if (activeBarcodeLookup !== barcode) {
+      return
+    }
     setManualLookupError(e)
     manualStep.value = 'errore'
   } finally {
     if (activeBarcodeLookup === barcode) {
       activeBarcodeLookup = null
+      manualFormLoading.value = false
     }
-    manualFormLoading.value = false
   }
+}
+
+function addMissingProduct() {
+  manualForm.value = { barcode: manualForm.value.barcode, name: '', image_url: '', rating: '' }
+  currentRatingId.value = null
+  manualStep.value = 'dati'
 }
 
 async function updateImageUrl() {
@@ -409,16 +412,25 @@ async function submitManualForm() {
         <input
           v-model="manualForm.barcode"
           type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-label="Codice a barre"
           placeholder="EAN (barcode)"
           class="app-input"
           required
           autofocus
           ref="eanInputRef"
-          @input="scheduleBarcodeLookup"
+          :readonly="manualFormLoading"
+          @input="handleBarcodeInput"
         />
-<button type="submit" :disabled="manualFormLoading || !manualForm.barcode" class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
-  Cerca prodotto
-</button>
+        <button type="submit" :disabled="manualFormLoading || !manualForm.barcode" class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
+          {{ manualFormLoading ? 'Cerco…' : 'Cerca prodotto' }}
+        </button>
+        <div v-if="productNotFound" role="status" data-test="product-not-found" class="flex flex-col gap-3">
+          <p class="text-sm text-soft">Nessun prodotto con questo codice. Controlla di averlo scritto bene, oppure aggiungilo tu.</p>
+          <button type="button" class="app-button-secondary w-full" @click="addMissingProduct">Aggiungi prodotto</button>
+        </div>
         <p v-if="manualFormError" class="app-error-text">{{ manualFormError }}</p>
       </form>
       <div v-else-if="manualStep === 'readonly'" class="flex flex-col gap-4" data-test="readonly-product-view">
