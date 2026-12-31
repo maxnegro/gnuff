@@ -1,5 +1,6 @@
 <template>
   <div class="app-page-stack">
+      <Head title="Scanner" />
       <!-- Modale prodotto/valutazione riutilizzabile -->
       <ProductRatingModal
         v-model="showProductModal"
@@ -56,6 +57,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
+import { Head } from '@inertiajs/vue3';
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import { StreamBarcodeReader } from '@teckel/vue-barcode-reader';
 import axios from 'axios';

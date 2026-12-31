@@ -1,5 +1,6 @@
 <template>
   <div class="app-page-stack space-y-6">
+    <Head title="Le mie liste" />
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="app-page-title">Le mie liste</h1>
@@ -111,7 +112,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 defineOptions({ layout: AuthenticatedLayout });
 import { ref, computed } from 'vue';
-import { usePage, router } from '@inertiajs/vue3';
+import { Head, usePage, router } from '@inertiajs/vue3';
 import AppConfirmModal from '@/Components/AppConfirmModal.vue';
 import AppInputModal from '@/Components/AppInputModal.vue';
 import { useToast } from '@/composables/useToast';

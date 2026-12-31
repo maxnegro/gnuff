@@ -6,7 +6,7 @@
 
 
 
-import { router, usePage } from '@inertiajs/vue3'
+import { Head, router, usePage } from '@inertiajs/vue3'
 
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -73,9 +73,10 @@ watch(
 
 <template>
   <section class="app-page-stack space-y-6">
+        <Head title="Dashboard" />
         <div class="app-panel app-panel-pad flex min-h-[10rem] items-center justify-between gap-5 sm:min-h-[12rem] sm:gap-6">
           <div class="flex min-w-0 items-center">
-            <img src="/img/icon-1024.png" alt="Dashboard header" class="h-28 w-28 sm:h-36 sm:w-36 object-contain" />
+            <img src="/img/mascot.webp" alt="" width="512" height="512" class="h-28 w-28 sm:h-36 sm:w-36 object-contain" />
           </div>
           <div class="flex flex-col gap-3 sm:flex-row">
             <button @click="$inertia.visit('/scanner')" class="app-button-primary flex items-center justify-center gap-2">📷 Scan</button>

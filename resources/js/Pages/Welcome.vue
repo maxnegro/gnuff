@@ -28,7 +28,7 @@ function handleImageError() {
 
 <template>
 
-    <Head title="Welcome" />
+    <Head title="Benvenuto" />
     <div class="app-shell flex min-h-screen flex-col justify-between">
         <main class="app-frame flex flex-1 items-center py-7 sm:py-12">
             <section class="mx-auto flex w-full max-w-md flex-col items-center gap-5 sm:gap-6">

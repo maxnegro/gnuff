@@ -1,5 +1,6 @@
 <template>
   <div class="app-page-stack space-y-6">
+    <Head title="Prodotti" />
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 class="app-page-title">Prodotti</h1></div>
       <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
@@ -134,7 +135,7 @@ defineOptions({ layout: AuthenticatedLayout });
 
 import { ref, computed, watch } from 'vue';
 import axios from 'axios';
-import { usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 
 
 const page = usePage();
