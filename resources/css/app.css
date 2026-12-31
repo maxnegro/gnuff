@@ -611,6 +611,13 @@
 		@apply h-5 w-5 shrink-0;
 	}
 
+	/* Iniziale di una persona */
+	.app-avatar {
+		@apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold;
+		color: var(--app-text);
+		background: var(--app-bg-accent);
+	}
+
 	.app-icon-btn {
 		@apply inline-flex h-11 w-11 items-center justify-center rounded-full transition;
 		color: var(--app-text-soft);
@@ -667,6 +674,10 @@
 
 	.text-accent {
 		color: var(--app-accent);
+	}
+
+	.text-danger {
+		color: var(--app-danger);
 	}
 
 	.text-app {

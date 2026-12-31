@@ -368,13 +368,13 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 
 ---
 
-## Step 26 — Liste
+## Step 26 — Liste ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Lista in uso in evidenza, con membri e inviti; le altre compatte
-- [ ] "Rinomina", "Elimina" ed "Esci dalla lista" nel menu "⋯"
-- [ ] Creazione e inviti in una finestra
+- [x] Lista in uso in evidenza, con membri e inviti; le altre compatte
+- [x] "Rinomina", "Elimina" ed "Esci dalla lista" nel menu "⋯"
+- [x] Creazione e inviti in una finestra
 
 ---
 
@@ -427,5 +427,5 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 | 23 — Testi al singolare | ✅ Completato |
 | 24 — Prodotti | ✅ Completato |
 | 25 — Home | ✅ Completato |
-| 26 — Liste | Da fare |
+| 26 — Liste | ✅ Completato |
 | 27 — Barra di navigazione | Da fare |

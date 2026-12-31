@@ -5,6 +5,8 @@ import { useToast } from '@/composables/useToast';
 import { inertiaRouter, resetTestState, setPageProps } from '@/__tests__/setup.js';
 import indexSource from '@/Pages/ProductList/Index.vue?raw';
 
+const inputModal = (wrapper, title) => wrapper.findAllComponents({ name: 'AppInputModal' }).find((modal) => modal.props('title').startsWith(title));
+
 describe('ProductList/Index', () => {
     beforeEach(() => {
         resetTestState();
@@ -30,6 +32,7 @@ describe('ProductList/Index', () => {
                     products_count: 3,
                 },
             ],
+            active_list: { id: 1, name: 'Dispensa' },
             invitations: [
                 { list_id: 5, list_name: 'Casa', owner_name: 'Giulia' },
             ],
@@ -39,10 +42,8 @@ describe('ProductList/Index', () => {
     it('deduplica le liste e mostra gli inviti ricevuti', () => {
         const wrapper = mount(ProductListIndex);
 
-        expect(wrapper.text()).toContain('Le mie liste');
         expect(wrapper.text()).toContain('Dispensa');
-        expect(wrapper.text()).toContain('Inviti ricevuti');
-        expect(wrapper.text()).toContain('Casa da Giulia');
+        expect(wrapper.text()).toContain('Giulia ti invita nella lista Casa');
         expect(wrapper.findAll('[data-test="product-count"]').map((count) => count.text())).toEqual(['3 prodotti valutati']);
         expect(wrapper.findAll('button').filter((button) => button.text() === 'Rinomina')).toHaveLength(1);
     });
@@ -103,8 +104,9 @@ describe('ProductList/Index', () => {
 
         const wrapper = mount(ProductListIndex);
 
-        await wrapper.get('input[placeholder="Nuova lista..."]').setValue('Spesa settimanale');
-        await wrapper.get('button.app-button-primary').trigger('click');
+        await wrapper.get('[data-test="new-list"]').trigger('click');
+        await wrapper.get('input[placeholder="Nome della lista"]').setValue('Spesa settimanale');
+        await wrapper.get('form').trigger('submit');
 
         expect(inertiaRouter.post).toHaveBeenCalledWith(
             '/lists',
@@ -112,7 +114,42 @@ describe('ProductList/Index', () => {
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
         expect(useToast().message.value).toBe('Lista creata!');
-        expect(wrapper.get('input[placeholder="Nuova lista..."]').element.value).toBe('');
+        expect(inputModal(wrapper, 'Nuova lista').props('show')).toBe(false);
+    });
+
+    it('mette in evidenza la lista in uso e permette di passare a un altra', async () => {
+        setPageProps({
+            owned: [
+                { id: 1, name: 'Dispensa', owner_id: 10, users: [] },
+                { id: 2, name: 'Ufficio', owner_id: 10, users: [] },
+            ],
+            active_list: { id: 1, name: 'Dispensa' },
+        });
+        const wrapper = mount(ProductListIndex);
+
+        expect(wrapper.get('[data-test="active-list"]').text()).toContain('Dispensa');
+        const others = wrapper.findAll('[data-test="other-list"]');
+        expect(others).toHaveLength(1);
+        expect(others[0].text()).toContain('Ufficio');
+
+        await others[0].findAll('button').find((b) => b.text() === 'Usa').trigger('click');
+        expect(inertiaRouter.post).toHaveBeenLastCalledWith('/lists/2/active', {}, expect.any(Object));
+    });
+
+    it('invita per email e tiene aperta la finestra se l invito non riesce', async () => {
+        const wrapper = mount(ProductListIndex);
+        await wrapper.get('[data-test="invite"]').trigger('click');
+        await wrapper.get('input[type="email"]').setValue('luca@example.com');
+
+        inertiaRouter.post.mockImplementation((url, payload, options) => options.onError({ email: 'Utente non trovato' }));
+        await wrapper.get('form').trigger('submit');
+        expect(inertiaRouter.post).toHaveBeenLastCalledWith('/lists/1/invite', { email: 'luca@example.com' }, expect.any(Object));
+        expect(useToast().message.value).toBe('Utente non trovato');
+        expect(inputModal(wrapper, 'Invita in Dispensa').props('show')).toBe(true);
+
+        inertiaRouter.post.mockImplementation((url, payload, options) => options.onSuccess());
+        await wrapper.get('form').trigger('submit');
+        expect(inputModal(wrapper, 'Invita in').props('show')).toBe(false);
     });
 
     it('apre la modale inline pre-compilata per rinominare la lista', async () => {

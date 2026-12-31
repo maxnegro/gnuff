@@ -8,6 +8,7 @@ const props = withDefaults(
         title?: string;
         initialValue?: string;
         placeholder?: string;
+        type?: string;
         confirmLabel?: string;
         cancelLabel?: string;
     }>(),
@@ -15,6 +16,7 @@ const props = withDefaults(
         title: 'Inserisci valore',
         initialValue: '',
         placeholder: '',
+        type: 'text',
         confirmLabel: 'Salva',
         cancelLabel: 'Annulla',
     },
@@ -55,8 +57,9 @@ function submit() {
                 <input
                     ref="inputRef"
                     v-model="inputValue"
-                    type="text"
+                    :type="type"
                     :placeholder="placeholder"
+                    :aria-label="placeholder || title"
                     class="app-input w-full"
                     required
                 />
