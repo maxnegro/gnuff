@@ -145,9 +145,11 @@ class ProductController extends Controller
                 }
             }
 
-            // Chiamata centralizzata tramite service
-            $apiResult = $openFoodFactsService->getProductByBarcode($barcode);
-            $apiStatus = $apiResult['status'];
+            // OpenFoodFacts serve solo se mancano dati locali
+            $isComplete = $product && $product->name && $product->image_url;
+            $apiResult = $isComplete
+                ? ['status' => 1, 'product' => null, 'error' => null]
+                : $openFoodFactsService->getProductByBarcode($barcode);
             $apiProduct = $apiResult['product'];
             $apiError = $apiResult['error'];
             $apiErrorCode = $apiResult['error_code'] ?? null;
@@ -183,7 +185,7 @@ class ProductController extends Controller
                 );
                 $fields['name'] = $product->name ?? ($apiProduct['product_name'] ?? null);
                 $fields['image_url'] = $product
-                    ? ($imageCacheService->toStoragePath($product->image_url) ?? null)
+                    ? ($imageCacheService->toStoragePath($product->image_url) ?? $cachedApiImage)
                     : $cachedApiImage;
                 if ($product) {
                     $toUpdate = [];
@@ -196,8 +198,14 @@ class ProductController extends Controller
                     if (! empty($toUpdate)) {
                         $product->update($toUpdate);
                     }
-                } else {
+                } elseif ($fields['name']) {
                     $product = Product::create($fields);
+                } else {
+                    // Senza nome il prodotto non è salvabile: lo inserirà l'utente
+                    return response()->json([
+                        'product' => $fields,
+                        'rating' => null,
+                    ]);
                 }
             } elseif (! $product) {
                 // Prodotto non trovato né su DB né su OpenFoodFacts
