@@ -516,14 +516,29 @@ onBeforeUnmount(() => {
 
                 <template v-else-if="status === 'ready'">
                     <div class="app-result-card app-result-card--product">
-                        <img v-if="verdict" src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="app-result-sitting-mascot" />
+                        <img
+                            v-if="verdict"
+                            :src="`/img/mascot-${verdict.value}.webp`"
+                            alt=""
+                            width="379"
+                            height="480"
+                            class="app-result-sitting-mascot"
+                            data-test="result-mascot"
+                        />
                         <ProductImage
                             :src="imageUrl"
                             :alt="name ? `Immagine di ${name}` : 'Immagine prodotto'"
                             img-class="app-result-photo"
                         />
                         <div class="min-w-0 flex-1">
-                            <p v-if="name" class="line-clamp-2 break-words text-xl font-bold leading-tight" data-test="product-name">{{ name }}</p>
+                            <p
+                                v-if="name"
+                                class="break-words font-bold leading-tight"
+                                :class="name.length > 60 ? 'text-base' : 'text-xl'"
+                                data-test="product-name"
+                            >
+                                {{ name }}
+                            </p>
                             <input
                                 v-else
                                 v-model="nameDraft"

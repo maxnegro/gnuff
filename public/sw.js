@@ -3,7 +3,14 @@
  * I voti li conserva la pagina: vedi resources/js/utils/offline.js.
  */
 const PAGES = ["/dashboard", "/scanner", "/products"];
-const IMAGES = ["/img/mascot-cutout.webp", "/img/gnuff-placeholder-192.png"];
+const IMAGES = [
+    "/img/mascot-cutout.webp",
+    "/img/mascot-gnuf.webp",
+    "/img/mascot-ok.webp",
+    "/img/mascot-meh.webp",
+    "/img/mascot-bleah.webp",
+    "/img/gnuff-placeholder-192.png",
+];
 
 const PAGES_CACHE = "gnuff-pages";
 const BUILD_CACHE = "gnuff-build";

@@ -41,7 +41,7 @@ La funzionalità centrale è la gestione di **liste di prodotti** con **valutazi
 | Database | MySQL/PostgreSQL/SQLite | — |
 | Cache | Redis (produzione) / Array (test) | — |
 | Testing | PHPUnit | v12 |
-| Frontend testing | Vitest | — |
+| Frontend testing | Vitest | v4 |
 | Analisi statica | Larastan (PHPStan) | v3 |
 | Formatter | Laravel Pint | v1 |
 
@@ -465,7 +465,7 @@ public function test_user_can_create_product(): void
 
 - PHP 8.4+
 - MySQL/PostgreSQL o SQLite
-- Node.js 18+
+- Node.js 24.15+ (in produzione: 24.24.0)
 - Composer
 
 ### Comandi build

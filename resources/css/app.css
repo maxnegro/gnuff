@@ -413,6 +413,13 @@
 		@apply absolute -top-[4.6rem] right-4 h-20 w-auto;
 	}
 
+	/* Più grande solo sui telefoni alti: altrove le orecchie coprirebbero il testo */
+	@media (max-width: 639px) and (min-height: 830px) {
+		.app-result-sitting-mascot {
+			@apply -top-[6.6rem] h-28;
+		}
+	}
+
 	.app-result-card {
 		@apply flex items-center gap-4 rounded-3xl bg-white p-4;
 		box-shadow: 0 8px 24px rgba(90, 45, 26, 0.12);

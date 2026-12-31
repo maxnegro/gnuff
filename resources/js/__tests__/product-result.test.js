@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import ProductResult from '@/Components/ProductResult.vue';
@@ -96,6 +97,14 @@ describe('ProductResult', () => {
 
         await wrapper.setProps({ modelValue: false });
         expect(wrapper.emitted('saved')).toHaveLength(1);
+    });
+
+    it.each(['gnuf', 'ok', 'meh', 'bleah'])('mostra sulla scheda il coniglio del voto "%s"', (rating) => {
+        mountResult({ ...ratedProduct, rating });
+
+        const source = wrapper.get('[data-test="result-mascot"]').attributes('src');
+        expect(source).toBe(`/img/mascot-${rating}.webp`);
+        expect(existsSync(`public${source}`)).toBe(true);
     });
 
     it('non segnala modifiche se si chiude senza cambiare nulla', async () => {
