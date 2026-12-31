@@ -335,6 +335,58 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 
 ---
 
+## Step 23 — Testi al singolare
+
+**Stato:** Da fare
+
+Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del "tu", anche nelle liste condivise.
+
+- [ ] Una sola versione dei testi dei voti, valida chiunque abbia votato
+- [ ] "Mai provato!" per i codici mai visti
+
+---
+
+## Step 24 — Prodotti
+
+**Stato:** Da fare
+
+- [ ] Un campo unico per nome e codice a barre: un EAN-13 completo apre subito il risultato
+- [ ] Righe compatte con il voto in evidenza
+- [ ] Filtro per voto e per prodotti senza voto
+- [ ] "Mai provato!" con la grafica del risultato quando la ricerca non trova nulla
+- [ ] Il catalogo si scarica solo quando si chiedono i prodotti senza voto
+
+---
+
+## Step 25 — Home
+
+**Stato:** Da fare
+
+- [ ] Campo rosa con la mascotte, "Scansiona" e la ricerca
+- [ ] Ultime valutazioni nelle stesse righe di Prodotti
+- [ ] Barra in alto rosa su mobile, due colonne su desktop
+
+---
+
+## Step 26 — Liste
+
+**Stato:** Da fare
+
+- [ ] Lista in uso in evidenza, con membri e inviti; le altre compatte
+- [ ] "Rinomina", "Elimina" ed "Esci dalla lista" nel menu "⋯"
+- [ ] Creazione e inviti in una finestra
+
+---
+
+## Step 27 — Barra di navigazione
+
+**Stato:** Da fare
+
+- [ ] "Home" al posto di "Dashboard", nome dell'app al posto del riquadro con il logo
+- [ ] Iniziale dell'utente su schermi stretti, per lasciare spazio al nome della lista
+
+---
+
 ## Checklist trasversale (da tenere verde ad ogni step)
 
 - [x] `vendor/bin/sail artisan test --compact` verde (80/80)
@@ -372,3 +424,8 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 | 20 — Colori | ✅ Completato |
 | 21 — Pulsanti | ✅ Completato |
 | 22 — Schede a un solo livello | ✅ Completato |
+| 23 — Testi al singolare | Da fare |
+| 24 — Prodotti | Da fare |
+| 25 — Home | Da fare |
+| 26 — Liste | Da fare |
+| 27 — Barra di navigazione | Da fare |
