@@ -15,6 +15,7 @@ const allLists = computed(() => {
         return true;
     });
 });
+const pendingInvitations = computed(() => page.props.pending_invitations_count || 0);
 const activeList = computed(() => page.props.active_list || null);
 const activeListId = ref(activeList.value ? activeList.value.id : null);
 
@@ -117,6 +118,7 @@ function selectMobileList(listId) {
                                 :active="route().current(item.routeName)"
                             >
                                 {{ item.label }}
+                                <span v-if="item.routeName === 'lists.index' && pendingInvitations" class="app-badge ms-2" :aria-label="`${pendingInvitations} inviti in attesa`">{{ pendingInvitations }}</span>
                             </NavLink>
                         </div>
                     </div>
@@ -252,7 +254,10 @@ function selectMobileList(listId) {
                 :class="{ 'app-bottom-nav-item--active': route().current(item.routeName) }"
             >
                 <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
-                <span>{{ item.label }}</span>
+                <span>
+                    {{ item.label }}
+                    <span v-if="item.routeName === 'lists.index' && pendingInvitations" class="app-badge" data-test="invitations-badge" :aria-label="`${pendingInvitations} inviti in attesa`">{{ pendingInvitations }}</span>
+                </span>
             </Link>
         </nav>
     </div>

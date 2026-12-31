@@ -35,6 +35,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Liste a cui l'utente è stato invitato e non ha ancora risposto.
+     *
+     * @return BelongsToMany<ProductList, $this>
+     */
+    public function invitedProductLists(): BelongsToMany
+    {
+        return $this->belongsToMany(ProductList::class, 'product_list_invitations')->withTimestamps();
+    }
+
+    /**
      * Liste possedute e condivise, senza duplicati.
      *
      * @return Collection<int, ProductList>

@@ -94,6 +94,15 @@ describe('layout principali', () => {
         );
     });
 
+    it('segnala gli inviti in attesa nella navigazione', () => {
+        setPageProps({ pending_invitations_count: 2 });
+
+        const wrapper = mount(AuthenticatedLayout);
+
+        expect(wrapper.findAll('[data-test="invitations-badge"]')).toHaveLength(1);
+        expect(wrapper.get('[data-test="invitations-badge"]').text()).toBe('2');
+    });
+
     it('renderizza il contenitore guest con lo slot centrale', () => {
         const wrapper = mount(GuestLayout, {
             slots: {

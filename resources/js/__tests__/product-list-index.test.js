@@ -29,7 +29,7 @@ describe('ProductList/Index', () => {
                 },
             ],
             invitations: [
-                { id: 5, list_name: 'Casa', owner_name: 'Giulia' },
+                { list_id: 5, list_name: 'Casa', owner_name: 'Giulia' },
             ],
         });
     });
@@ -42,6 +42,17 @@ describe('ProductList/Index', () => {
         expect(wrapper.text()).toContain('Inviti ricevuti');
         expect(wrapper.text()).toContain('Casa da Giulia');
         expect(wrapper.findAll('button').filter((button) => button.text() === 'Rinomina')).toHaveLength(1);
+    });
+
+    it('accetta e rifiuta un invito usando la lista dell invito', async () => {
+        const wrapper = mount(ProductListIndex);
+        const button = (label) => wrapper.findAll('button').find((b) => b.text() === label);
+
+        await button('Accetta').trigger('click');
+        expect(inertiaRouter.post).toHaveBeenLastCalledWith('/lists/5/accept', {}, expect.any(Object));
+
+        await button('Rifiuta').trigger('click');
+        expect(inertiaRouter.post).toHaveBeenLastCalledWith('/lists/5/decline', {}, expect.any(Object));
     });
 
     it('crea una lista e mostra la notifica di successo', async () => {

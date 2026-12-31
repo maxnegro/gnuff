@@ -89,7 +89,13 @@ Campo `image_base64`: data URI JPEG, PNG o WebP, max 5 MB e 25 megapixel. L'imma
 
 `GET /lists/active-and-all` restituisce `{ "active": {...}, "all": [...] }`.
 
-Le altre rotte `/lists` (creazione, modifica, eliminazione, `invite`, `accept`, `decline`, `active`) rispondono con un redirect Inertia, non con JSON. `invite` aggiunge subito l'utente alla lista: gli inviti da confermare non sono ancora implementati.
+Le altre rotte `/lists` (creazione, modifica, eliminazione, `invite`, `accept`, `decline`, `active`) rispondono con un redirect Inertia, non con JSON.
+
+### Inviti
+
+1. Il proprietario chiama `POST /lists/{id}/invite` con `email` di un utente registrato. Errore se l'utente non esiste, fa già parte della lista o è già stato invitato.
+2. L'invitato vede l'invito nella pagina Liste, segnalato nella navigazione. Finché non accetta **non ha accesso** alla lista. Non viene inviata alcuna email.
+3. `POST /lists/{id}/accept` lo aggiunge ai membri, `POST /lists/{id}/decline` elimina l'invito. Senza un invito valido la risposta è `403`. Dopo un rifiuto il proprietario può invitarlo di nuovo.
 
 ## Rate Limiting
 

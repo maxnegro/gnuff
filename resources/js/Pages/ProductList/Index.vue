@@ -10,6 +10,16 @@
         <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
       </div>
     </section>
+    <div v-if="invitations.length" class="app-panel app-panel-pad">
+      <h2 class="mb-3 text-lg font-semibold">Inviti ricevuti</h2>
+      <div v-for="inv in invitations" :key="inv.list_id" class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span>{{ inv.list_name }} da {{ inv.owner_name }}</span>
+        <div class="flex gap-2">
+          <button @click="acceptInvite(inv)" class="app-button-primary px-3 py-1.5 text-xs">Accetta</button>
+          <button @click="declineInvite(inv)" class="app-button-danger px-3 py-1.5 text-xs">Rifiuta</button>
+        </div>
+      </div>
+    </div>
     <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">
       <div class="mb-3 text-4xl" aria-hidden="true">📝</div>
       <p class="text-base font-medium text-app">Nessuna lista presente.</p>
@@ -32,19 +42,12 @@
       <div class="flex flex-wrap gap-2 mb-2">
         <span v-for="product in list.products" :key="product.id" class="app-chip">{{ product.name }}</span>
       </div>
-      <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+      <div v-if="list.invited_users?.length" class="mb-2 text-xs text-soft" data-test="pending-invitations">
+        In attesa di risposta: {{ list.invited_users.map(u => u.email).join(' · ') }}
+      </div>
+      <div v-if="list.owner_id === user.id" class="mt-3 flex flex-col gap-2 sm:flex-row">
         <input v-model="inviteEmail[list.id]" placeholder="Invita utente (email)" class="app-input" />
         <button @click="inviteUser(list)" class="app-button-primary px-3 py-1.5 text-xs">Invita</button>
-      </div>
-    </div>
-    <div v-if="invitations.length" class="app-panel app-panel-pad mt-6">
-      <h2 class="mb-3 text-lg font-semibold">Inviti ricevuti</h2>
-      <div v-for="inv in invitations" :key="inv.id" class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span>{{ inv.list_name }} da {{ inv.owner_name }}</span>
-        <div class="flex gap-2">
-          <button @click="acceptInvite(inv)" class="app-button-primary px-3 py-1.5 text-xs">Accetta</button>
-          <button @click="declineInvite(inv)" class="app-button-danger px-3 py-1.5 text-xs">Rifiuta</button>
-        </div>
       </div>
     </div>
 
@@ -143,21 +146,21 @@ function inviteUser(list) {
   router.post(`/lists/${list.id}/invite`, { email }, {
     onSuccess: () => {
       inviteEmail.value[list.id] = '';
-      showNotification('Utente aggiunto alla lista!');
+      showNotification('Invito inviato!');
     },
     onError: (errors) => showNotification(errors.email || 'Errore invio invito', 'error')
   });
 }
 
 function acceptInvite(inv) {
-  router.post(`/lists/${inv.id}/accept`, {}, {
+  router.post(`/lists/${inv.list_id}/accept`, {}, {
     onSuccess: () => showNotification('Invito accettato!'),
     onError: () => showNotification('Errore accettazione', 'error')
   });
 }
 
 function declineInvite(inv) {
-  router.post(`/lists/${inv.id}/decline`, {}, {
+  router.post(`/lists/${inv.list_id}/decline`, {}, {
     onSuccess: () => showNotification('Invito rifiutato!'),
     onError: () => showNotification('Errore rifiuto', 'error')
   });

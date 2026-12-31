@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'shared' => fn () => $request->user()
                 ? $request->user()->sharedProductLists
                 : [],
+            'pending_invitations_count' => fn () => $request->user()?->invitedProductLists()->count() ?? 0,
             'active_list' => function () use ($request) {
                 if (! $request->user()) {
                     return null;

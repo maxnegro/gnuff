@@ -35,6 +35,16 @@ class ProductList extends Model
     }
 
     /**
+     * Utenti invitati che non hanno ancora risposto: non hanno accesso alla lista.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function invitedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'product_list_invitations')->withTimestamps();
+    }
+
+    /**
      * Prodotti valutati nella lista.
      *
      * @return BelongsToMany<Product, $this>

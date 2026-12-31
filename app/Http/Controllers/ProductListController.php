@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -63,10 +64,15 @@ class ProductListController extends Controller
     public function index(): InertiaResponse
     {
         $user = Auth::user();
-        $owned = $user->ownedProductLists()->with(['users:id,name', 'products'])->get();
+        $owned = $user->ownedProductLists()->with(['users:id,name', 'products', 'invitedUsers:id,email'])->get();
         $shared = $user->sharedProductLists()->with(['users:id,name', 'products'])->get();
         $active = $user->resolveActiveProductList();
-        $invitations = []; // Da implementare: inviti ricevuti
+        $invitations = $user->invitedProductLists()->with('owner:id,name')->get()
+            ->map(fn (ProductList $list): array => [
+                'list_id' => $list->id,
+                'list_name' => $list->name,
+                'owner_name' => $list->owner?->name,
+            ]);
 
         return Inertia::render('ProductList/Index', [
             'owned' => $owned,
@@ -106,36 +112,51 @@ class ProductListController extends Controller
         return redirect()->back();
     }
 
-    // Invito utente (mock, da implementare logica inviti reali)
     public function invite(Request $request, ProductList $productList): RedirectResponse
     {
         $this->authorize('update', $productList);
-        $request->validate(['email' => 'required|email']);
-        $user = User::where('email', $request->email)->first();
-        if (! $user) {
-            return redirect()->back()->withErrors(['email' => 'Utente non trovato']);
+        $request->validate(['email' => 'required|string|email']);
+
+        $user = User::where('email', $request->string('email')->lower())->first();
+
+        $error = match (true) {
+            ! $user => 'Utente non trovato',
+            $user->canAccessProductList($productList->id) => 'L\'utente fa già parte della lista',
+            $productList->invitedUsers()->whereKey($user->id)->exists() => 'L\'utente è già stato invitato',
+            default => null,
+        };
+
+        if ($error !== null) {
+            return redirect()->back()->withErrors(['email' => $error]);
         }
-        // Qui andrebbe creata una entry invito, per ora aggiunge direttamente
-        $productList->users()->syncWithoutDetaching($user->id);
+
+        $productList->invitedUsers()->syncWithoutDetaching([$user->id]);
 
         return redirect()->back();
     }
 
-    // Accetta invito (mock)
-    public function acceptInvite(Request $request, ProductList $productList): RedirectResponse
+    public function acceptInvite(ProductList $productList): RedirectResponse
     {
-        // invite() aggiunge già l'utente alla lista: chi non è stato invitato non può entrare da solo.
-        $this->authorize('view', $productList);
+        DB::transaction(function () use ($productList): void {
+            $this->consumeInvitation($productList);
+            $productList->users()->syncWithoutDetaching([Auth::id()]);
+        });
 
         return redirect()->back();
     }
 
-    // Rifiuta invito (mock)
-    public function declineInvite(Request $request, ProductList $productList): RedirectResponse
+    public function declineInvite(ProductList $productList): RedirectResponse
     {
-        $this->authorize('view', $productList);
+        $this->consumeInvitation($productList);
 
-        // Qui si eliminerebbe l'invito
         return redirect()->back();
+    }
+
+    /**
+     * Elimina l'invito dell'utente corrente, o risponde 403 se non è stato invitato.
+     */
+    private function consumeInvitation(ProductList $productList): void
+    {
+        abort_unless($productList->invitedUsers()->detach([Auth::id()]) > 0, 403, 'Nessun invito per questa lista');
     }
 }
