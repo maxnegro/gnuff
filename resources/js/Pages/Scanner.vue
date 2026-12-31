@@ -10,7 +10,7 @@
     </div>
 
     <header class="scanner-bar relative flex items-center gap-3 bg-gradient-to-b from-black/70 to-transparent pb-8 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-      <Link :href="route('dashboard')" class="scanner-round-button" aria-label="Esci dallo scanner" data-test="exit">✕</Link>
+      <Link :href="route('dashboard')" class="scanner-round-button" aria-label="Esci dallo scanner" data-test="exit"><AppIcon name="close" /></Link>
       <p v-if="page.props.active_list" class="min-w-0 truncate text-sm font-semibold">{{ page.props.active_list.name }}</p>
     </header>
 
@@ -35,10 +35,10 @@
         data-test="torch"
         @click="torchEnabled = !torchEnabled"
       >
-        🔦
+        <AppIcon name="torch" />
       </button>
-      <button type="button" class="scanner-button" data-test="manual-entry" @click="openBarcodeEntry('')">⌨️ Scrivi il codice</button>
-      <button type="button" class="scanner-round-button" aria-label="Opzioni" data-test="options" @click="showOptions = true">⚙️</button>
+      <button type="button" class="scanner-button" data-test="manual-entry" @click="openBarcodeEntry('')"><AppIcon name="keyboard" /> Scrivi il codice</button>
+      <button type="button" class="scanner-round-button" aria-label="Opzioni" data-test="options" @click="showOptions = true"><AppIcon name="settings" /></button>
     </footer>
 
     <Modal :show="showOptions" max-width="sm" @close="showOptions = false">
@@ -74,6 +74,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import { StreamBarcodeReader } from '@teckel/vue-barcode-reader';
+import AppIcon from '@/Components/AppIcon.vue';
 import BarcodeEntryModal from '@/Components/BarcodeEntryModal.vue';
 import Modal from '@/Components/Modal.vue';
 import ProductResult from '@/Components/ProductResult.vue';
@@ -197,7 +198,7 @@ function onResult({ format, text }) {
 }
 
 .scanner-button {
-  @apply inline-flex min-h-[3.25rem] items-center justify-center rounded-full bg-white px-6 font-semibold text-slate-900 transition active:scale-95;
+  @apply inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-slate-900 transition active:scale-95;
 }
 
 .scanner-round-button {
@@ -205,6 +206,6 @@ function onResult({ format, text }) {
 }
 
 .scanner-round-button--active {
-  @apply bg-white;
+  @apply bg-white text-slate-900;
 }
 </style>

@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { usePage } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppConfirmModal from '@/Components/AppConfirmModal.vue';
 import ProductEditForm from '@/Components/ProductEditForm.vue';
 import ProductImage from '@/Components/ProductImage.vue';
@@ -398,17 +399,17 @@ onBeforeUnmount(() => {
                 :data-rating="verdict?.value"
             >
                 <header class="flex items-center justify-between">
-                    <button type="button" class="app-icon-btn -ms-2 text-xl" aria-label="Chiudi" @click="close">✕</button>
+                    <button type="button" class="app-icon-btn -ms-2" aria-label="Chiudi" @click="close"><AppIcon name="close" /></button>
                     <div v-if="status === 'ready' && name && !editing" class="relative">
                         <button
                             type="button"
-                            class="app-icon-btn -me-2 text-2xl font-bold"
+                            class="app-icon-btn -me-2"
                             aria-label="Altre azioni"
                             :aria-expanded="menuOpen"
                             data-test="result-menu"
                             @click="menuOpen = !menuOpen"
                         >
-                            ⋯
+                            <AppIcon name="more" class="h-6 w-6" />
                         </button>
                         <template v-if="menuOpen">
                             <div class="fixed inset-0 z-10" data-test="menu-backdrop" @click="menuOpen = false" />

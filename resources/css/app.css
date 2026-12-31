@@ -129,7 +129,7 @@
 	}
 
 	.app-button-primary {
-		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
 		background: linear-gradient(135deg, #15803d, #166534);
 		box-shadow: 0 12px 28px rgba(21, 128, 61, 0.28);
 	}
@@ -140,7 +140,7 @@
 	}
 
 	.app-button-secondary {
-		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition duration-200 sm:px-5 sm:py-3;
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition duration-200 sm:px-5 sm:py-3;
 		color: var(--app-text);
 		background: color-mix(in srgb, var(--app-surface-strong) 90%, transparent);
 		border: 1px solid var(--app-border);
@@ -152,7 +152,7 @@
 	}
 
 	.app-button-danger {
-		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
+		@apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition duration-200 sm:px-5 sm:py-3;
 		background: linear-gradient(135deg, #dc2626, #b91c1c);
 		box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28);
 	}
@@ -564,6 +564,11 @@
 	.app-link {
 		@apply font-semibold hover:underline;
 		color: var(--app-accent);
+	}
+
+	/* Le classi h-* e w-* sul componente cambiano la misura */
+	.app-icon {
+		@apply h-5 w-5 shrink-0;
 	}
 
 	.app-icon-btn {

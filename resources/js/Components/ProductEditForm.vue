@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
+import AppIcon from '@/Components/AppIcon.vue';
 import ImageCropModal from '@/Components/ImageCropModal.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import { apiErrorMessage } from '@/utils/apiErrors';
@@ -101,8 +102,8 @@ defineExpose({ closeCrop });
         <div class="app-result-card flex-wrap">
             <ProductImage :src="imageUrl" :alt="`Immagine di ${name}`" />
             <div class="flex flex-1 flex-col gap-2">
-                <button type="button" class="app-button-secondary" :disabled="saving" @click="cameraInputRef.click()">📷 Scatta foto</button>
-                <button type="button" class="app-button-secondary" :disabled="saving" @click="fileInputRef.click()">🖼️ Scegli immagine</button>
+                <button type="button" class="app-button-secondary" :disabled="saving" @click="cameraInputRef.click()"><AppIcon name="camera" /> Scatta foto</button>
+                <button type="button" class="app-button-secondary" :disabled="saving" @click="fileInputRef.click()"><AppIcon name="image" /> Scegli immagine</button>
             </div>
             <input ref="cameraInputRef" type="file" accept="image/*" capture="environment" class="hidden" data-test="camera-input" @change="chooseImage" />
             <input ref="fileInputRef" type="file" accept="image/*" class="hidden" data-test="file-input" @change="chooseImage" />

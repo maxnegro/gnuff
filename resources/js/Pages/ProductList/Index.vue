@@ -21,7 +21,7 @@
       </div>
     </div>
     <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">
-      <div class="mb-3 text-4xl" aria-hidden="true">📝</div>
+      <AppIcon name="list" class="mx-auto mb-3 h-10 w-10" />
       <p class="text-base font-medium text-app">Nessuna lista presente.</p>
       <p class="mt-1 text-sm">Creane una nuova qui sopra per iniziare a organizzare i tuoi prodotti.</p>
     </div>
@@ -48,7 +48,7 @@
             data-test="remove-member"
             :aria-label="`Rimuovi ${member.name} dalla lista`"
             @click="removingMember = { list, member }"
-          >✕</button>
+          ><AppIcon name="close" class="h-4 w-4" /></button>
         </span>
       </div>
       <p class="mb-2 text-sm text-soft" data-test="product-count">{{ productCountLabel(list.products_count) }}</p>
@@ -63,7 +63,7 @@
               data-test="withdraw-invitation"
               :aria-label="`Ritira l'invito a ${invited.email}`"
               @click="withdrawInvitation(list, invited)"
-            >✕</button>
+            ><AppIcon name="close" class="h-4 w-4" /></button>
           </span>
         </div>
       </div>
@@ -111,6 +111,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 defineOptions({ layout: AuthenticatedLayout });
 import { ref, computed } from 'vue';
 import { Head, usePage, router } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppConfirmModal from '@/Components/AppConfirmModal.vue';
 import AppInputModal from '@/Components/AppInputModal.vue';
 import { useToast } from '@/composables/useToast';

@@ -5,7 +5,7 @@
     <div class="app-modal-content flex flex-col gap-4 p-5 sm:max-w-md sm:p-6">
       <div class="flex items-center justify-between">
         <h2 class="font-display text-2xl font-extrabold">Ritaglia la foto</h2>
-        <button type="button" class="app-icon-btn -me-2 text-xl" aria-label="Chiudi il ritaglio" @click="onCancel">✕</button>
+        <button type="button" class="app-icon-btn -me-2" aria-label="Chiudi il ritaglio" @click="onCancel"><AppIcon name="close" /></button>
       </div>
 
       <div v-if="isLoading" class="flex flex-col items-center justify-center gap-4 py-16">
@@ -68,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import AppIcon from '@/Components/AppIcon.vue'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useImageCropper } from '@/composables/useImageCropper'
 

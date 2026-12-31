@@ -36,7 +36,7 @@
               class="app-button-secondary px-3 py-2.5 text-xs font-semibold"
               data-test="sort-direction"
             >
-              {{ sort.direction === 'asc' ? '▲' : '▼' }}
+              <AppIcon :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" />
             </button>
           </div>
         </div>
@@ -79,7 +79,7 @@
       </div>
       <p v-else-if="loading" role="status" class="app-empty-state text-center text-soft">Caricamento prodotti…</p>
       <div v-else class="app-empty-state text-center text-soft">
-        <div class="mb-3 text-4xl" aria-hidden="true">📦</div>
+        <AppIcon name="box" class="mx-auto mb-3 h-10 w-10" />
         <p class="text-base font-medium text-app">Nessun prodotto trovato.</p>
         <p class="mt-1 text-sm">Prova a modificare la ricerca o a mostrare tutti i prodotti.</p>
       </div>
@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+import AppIcon from '@/Components/AppIcon.vue';
 import ProductResult from '@/Components/ProductResult.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import RatingBadge from '@/Components/RatingBadge.vue';

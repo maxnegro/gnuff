@@ -295,14 +295,14 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 
 ---
 
-## Step 19 — Icone SVG
+## Step 19 — Icone SVG ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
 Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 
-- [ ] Componente `AppIcon`, senza nuove dipendenze
-- [ ] Icone al posto delle emoji in navigazione, scanner, pulsanti e stati vuoti
+- [x] Componente `AppIcon`, senza nuove dipendenze
+- [x] Icone al posto delle emoji in navigazione, scanner, pulsanti e stati vuoti
 
 ---
 
@@ -368,7 +368,7 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 | 16 — Menu "⋯" | ✅ Completato |
 | 17 — Scanner a tutto schermo | ✅ Completato |
 | 18 — Stessa schermata ovunque | ✅ Completato |
-| 19 — Icone SVG | Da fare |
+| 19 — Icone SVG | ✅ Completato |
 | 20 — Colori | Da fare |
 | 21 — Pulsanti | Da fare |
 | 22 — Schede a un solo livello | Da fare |

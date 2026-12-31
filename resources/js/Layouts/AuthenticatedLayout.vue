@@ -39,6 +39,7 @@ async function changeActiveList(listId) {
     });
 }
 import { onBeforeUnmount } from 'vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppToast from '@/Components/AppToast.vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
@@ -75,10 +76,10 @@ onBeforeUnmount(() => {
 });
 
 const navItems = [
-    { routeName: 'dashboard', label: 'Dashboard', icon: '🏠' },
-    { routeName: 'scanner', label: 'Scanner', icon: '📷' },
-    { routeName: 'product.list', label: 'Prodotti', icon: '📦' },
-    { routeName: 'lists.index', label: 'Liste', icon: '📋' },
+    { routeName: 'dashboard', label: 'Dashboard', icon: 'home' },
+    { routeName: 'scanner', label: 'Scanner', icon: 'scan' },
+    { routeName: 'product.list', label: 'Prodotti', icon: 'box' },
+    { routeName: 'lists.index', label: 'Liste', icon: 'list' },
 ];
 
 function selectMobileList(listId) {
@@ -135,12 +136,7 @@ function selectMobileList(listId) {
                                             class="app-button-secondary rounded-full px-3 py-2 text-sm font-medium leading-4">
                                             {{ $page.props.auth.user.name }}
 
-                                            <svg class="-me-0.5 ms-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd"
-                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                    clip-rule="evenodd" />
-                                            </svg>
+                                            <AppIcon name="chevron-down" class="-me-0.5 ms-2 h-4 w-4" />
                                         </button>
                                     </span>
                                 </template>
@@ -167,7 +163,7 @@ function selectMobileList(listId) {
                             @click="showListSheet = true"
                         >
                             <span class="truncate">{{ activeList?.name || 'Lista' }}</span>
-                            <span aria-hidden="true">▾</span>
+                            <AppIcon name="chevron-down" class="h-4 w-4" />
                         </button>
 
                         <Dropdown align="right" width="48">
@@ -226,7 +222,7 @@ function selectMobileList(listId) {
                         @click="selectMobileList(list.id)"
                     >
                         <span class="truncate">{{ list.name }}</span>
-                        <span v-if="list.id === activeListId" aria-hidden="true">✓</span>
+                        <AppIcon v-if="list.id === activeListId" name="check" />
                     </button>
                 </div>
             </div>
@@ -255,7 +251,7 @@ function selectMobileList(listId) {
                 class="app-bottom-nav-item"
                 :class="{ 'app-bottom-nav-item--active': route().current(item.routeName) }"
             >
-                <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
+                <AppIcon :name="item.icon" class="h-6 w-6" />
                 <span>
                     {{ item.label }}
                     <span v-if="item.routeName === 'lists.index' && pendingInvitations" class="app-badge" data-test="invitations-badge" :aria-label="`${pendingInvitations} inviti in attesa`">{{ pendingInvitations }}</span>

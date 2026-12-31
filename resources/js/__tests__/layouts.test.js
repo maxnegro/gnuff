@@ -48,11 +48,12 @@ describe('layout principali', () => {
         const links = bottomNav.findAll('a');
         expect(links).toHaveLength(4);
         expect(links.map((l) => l.text())).toEqual([
-            '🏠Dashboard',
-            '📷Scanner',
-            '📦Prodotti',
-            '📋Liste',
+            'Dashboard',
+            'Scanner',
+            'Prodotti',
+            'Liste',
         ]);
+        expect(links.map((l) => l.get('[data-icon]').attributes('data-icon'))).toEqual(['home', 'scan', 'box', 'list']);
         expect(links.map((l) => l.attributes('href'))).toEqual([
             '/dashboard',
             '/scanner',

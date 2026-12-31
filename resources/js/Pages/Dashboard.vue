@@ -11,6 +11,7 @@ import { Head, router, usePage } from '@inertiajs/vue3'
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { ref, watch } from 'vue'
+import AppIcon from '@/Components/AppIcon.vue'
 import BarcodeEntryModal from '@/Components/BarcodeEntryModal.vue'
 import ProductResult from '@/Components/ProductResult.vue'
 import ProductImage from '@/Components/ProductImage.vue'
@@ -71,8 +72,8 @@ watch(
             <img src="/img/mascot.webp" alt="" width="512" height="512" class="h-28 w-28 sm:h-36 sm:w-36 object-contain" />
           </div>
           <div class="flex flex-col gap-3 sm:flex-row">
-            <button @click="$inertia.visit('/scanner')" class="app-button-primary flex items-center justify-center gap-2">📷 Scan</button>
-            <button data-test="open-barcode-entry" @click="selectedProduct = null; showBarcodeEntry = true" class="app-button-secondary flex items-center justify-center gap-2">➕ EAN</button>
+            <button @click="$inertia.visit('/scanner')" class="app-button-primary"><AppIcon name="scan" /> Scan</button>
+            <button data-test="open-barcode-entry" @click="selectedProduct = null; showBarcodeEntry = true" class="app-button-secondary"><AppIcon name="keyboard" /> EAN</button>
           </div>
         </div>
 
@@ -124,7 +125,7 @@ watch(
           </div>
         </div>
         <div v-else class="app-panel app-empty-state text-center text-soft">
-          <div class="mb-3 text-4xl" aria-hidden="true">🍽️</div>
+          <AppIcon name="scan" class="mx-auto mb-3 h-10 w-10" />
           <p class="text-lg font-medium text-app">Non hai ancora fatto nessuna valutazione.</p>
           <p class="mt-2 text-sm">Inizia scansionando un codice o aggiungendo un nuovo prodotto.</p>
         </div>
