@@ -75,8 +75,7 @@
 	}
 
 	/* Un solo livello di superficie: mai una scheda dentro un'altra. L'ombra è solo per ciò che sta sopra la pagina */
-	.app-panel,
-	.app-product-card {
+	.app-panel {
 		@apply rounded-3xl;
 		background: var(--app-surface);
 		border: 1px solid var(--app-border);
@@ -306,20 +305,18 @@
 	}
 
 	.app-rating-badge {
-		@apply flex w-fit items-center gap-2.5 p-[3px] text-sm font-semibold;
+		@apply flex w-12 shrink-0 flex-col items-center gap-1.5 pt-[3px] text-xs font-semibold;
 		color: var(--app-text);
 	}
 
 	/* Tondo bianco anche con il tema scuro: le faccine gialle si perdono sui fondi colorati */
 	.app-rating-badge-face {
-		@apply inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-lg leading-none;
+		@apply inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-xl leading-none;
 		box-shadow: 0 0 0 3px var(--rating-color);
 	}
 
-	/* Schermata risultato: rosa anche con il tema scuro, quindi ridefinisce i colori dell'app */
-	.app-result {
-		/* !m-0: le pagine con space-y-* danno un margine anche al <dialog> */
-		@apply !m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-black/50;
+	/* Colori della mascotte: uguali con il tema chiaro e scuro */
+	.app-pink {
 		color-scheme: light;
 		--app-bg: #fff6f3;
 		--result-pink: #ffd4cd;
@@ -333,6 +330,13 @@
 		--app-text-soft: #7c4a35;
 		--app-accent: #15803d;
 		--app-danger: #b91c1c;
+	}
+
+	/* Schermata risultato: rosa anche con il tema scuro */
+	.app-result {
+		/* !m-0: le pagine con space-y-* danno un margine anche al <dialog> */
+		@apply !m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 p-0 backdrop:bg-black/50;
+		@apply app-pink;
 		color: var(--app-text);
 		background: var(--app-bg);
 	}
@@ -479,16 +483,57 @@
 
 	/* Product list sticky filter bar & interactive cards */
 	.app-list-header {
-		@apply sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-1 flex flex-col gap-3 px-4 py-3 sm:static sm:mx-0 sm:mb-4 sm:p-0;
+		@apply sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 -my-2 flex flex-col gap-3 px-4 py-2 sm:static sm:m-0 sm:p-0;
 		background: var(--app-bg);
 	}
 
-	.app-product-card {
-		@apply p-4 cursor-pointer transition duration-150 active:scale-[0.98];
+	/* Elenco di prodotti: una sola scheda, righe divise da un filo */
+	.app-product-rows {
+		@apply flex flex-col px-4 py-1;
 	}
 
-	.app-product-card:hover {
-		border-color: var(--app-highlight);
+	.app-product-row {
+		@apply flex w-full items-center gap-3 rounded-xl py-3 text-left focus-visible:outline focus-visible:outline-2;
+		outline-color: var(--app-text);
+	}
+
+	.app-product-row + .app-product-row {
+		@apply rounded-none;
+		border-top: 1px solid var(--app-border);
+	}
+
+	/* Filtri: su mobile scorrono di lato, senza barra visibile */
+	.app-filter-row {
+		@apply -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0;
+		scrollbar-width: none;
+	}
+
+	.app-filter {
+		@apply inline-flex min-h-[2.75rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2;
+		background: var(--app-surface);
+		border: 1px solid var(--app-border);
+		outline-color: var(--app-text);
+	}
+
+	.app-filter--active {
+		color: var(--app-bg);
+		background: var(--app-text);
+		border-color: var(--app-text);
+	}
+
+	.app-search-input {
+		@apply min-h-[3.25rem] rounded-full px-12;
+	}
+
+	/* Campo rosa con la mascotte, la stessa grafica della schermata risultato */
+	.app-hero {
+		@apply app-pink rounded-3xl p-6;
+		color: var(--app-text);
+		background: var(--result-pink);
+	}
+
+	.app-hero--message {
+		@apply mx-auto flex min-h-[24rem] w-full max-w-md flex-col gap-6;
 	}
 
 	/* Compact status/role badge */

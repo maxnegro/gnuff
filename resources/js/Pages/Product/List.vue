@@ -1,228 +1,220 @@
-<template>
-  <div class="app-page-stack space-y-6">
-    <Head title="Prodotti" />
-    <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div><h1 class="app-page-title">Prodotti</h1></div>
-      <button @click="toggleShowAll" class="app-button-secondary w-full sm:w-auto">
-        {{ showAll ? 'Solo con valutazione' : 'Mostra tutti' }}
-      </button>
-    </section>
-
-    <section>
-      <div class="app-list-header">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Cerca per nome o barcode..."
-            class="app-input w-full sm:flex-1"
-          />
-          <div class="flex items-center gap-2">
-            <select
-              v-model="sort.field"
-              aria-label="Ordina per"
-              class="app-select flex-1 sm:w-40"
-            >
-              <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
-                Ordina: {{ opt.label }}
-              </option>
-            </select>
-            <button
-              type="button"
-              @click="toggleSortDirection"
-              :aria-label="sort.direction === 'asc' ? 'Ordine crescente' : 'Ordine decrescente'"
-              class="app-button-secondary px-3"
-              data-test="sort-direction"
-            >
-              <AppIcon :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="filteredProducts.length" class="space-y-3" data-test="product-card-list">
-        <div
-          v-for="product in filteredProducts"
-          :key="product.id"
-          class="app-product-card touch-feedback"
-          :class="{ 'touch-active': touchedProductId === product.id }"
-          data-test="product-card"
-          role="button"
-          tabindex="0"
-          @touchstart.passive="touchedProductId = product.id"
-          @touchend="touchedProductId = null"
-          @touchcancel="touchedProductId = null"
-          @click="openProduct(product)"
-          @keydown.enter="openProduct(product)"
-          @keydown.space.prevent="openProduct(product)"
-        >
-          <div class="flex items-center gap-4">
-            <ProductImage
-              :src="product.image_url"
-              :placeholder="placeholder"
-              :alt="product.name || 'Immagine prodotto'"
-            />
-            <div class="flex-1 min-w-0">
-              <h3 class="font-semibold leading-snug truncate">{{ product.name }}</h3>
-              <p class="mt-0.5 font-mono text-xs text-soft">
-                {{ product.barcode }}
-              </p>
-              <RatingBadge v-if="ratings[product.id]?.value" :rating="ratings[product.id].value" class="mt-1.5" />
-              <p v-else class="mt-1 text-xs text-soft">
-                Non ancora valutato
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p v-else-if="loading" role="status" class="app-empty-state text-center text-soft">Caricamento prodotti…</p>
-      <div v-else class="app-panel app-empty-state text-center text-soft">
-        <AppIcon name="box" class="mx-auto mb-3 h-10 w-10" />
-        <p class="text-base font-medium text-app">Nessun prodotto trovato.</p>
-        <p class="mt-1 text-sm">Prova a modificare la ricerca o a mostrare tutti i prodotti.</p>
-      </div>
-    </section>
-
-    <ProductResult v-model="showResult" :product="selectedProduct" @saved="fetchProducts" />
-  </div>
-</template>
-
 <script setup>
+import { computed, ref, watch } from 'vue';
+import axios from 'axios';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppIcon from '@/Components/AppIcon.vue';
+import Dropdown from '@/Components/Dropdown.vue';
 import ProductResult from '@/Components/ProductResult.vue';
-import ProductImage from '@/Components/ProductImage.vue';
-import RatingBadge from '@/Components/RatingBadge.vue';
-import { useToast } from '@/composables/useToast';
-
-const { show: showNotification } = useToast();
-
-const touchedProductId = ref(null);
-
-const showResult = ref(false);
-const selectedProduct = ref(null);
-
-function openProduct(product) {
-  const rating = ratings.value[product.id];
-  selectedProduct.value = {
-    barcode: product.barcode,
-    name: product.name,
-    image_url: product.image_url,
-    rating: rating?.value,
-    rating_id: rating?.id,
-    author_name: rating?.author_name,
-    rated_at: rating?.updated_at,
-  };
-  showResult.value = true;
-}
-
-const placeholder = '/img/gnuff-placeholder-192.png';
+import ProductRow from '@/Components/ProductRow.vue';
+import ProductSearchField from '@/Components/ProductSearchField.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { useToast } from '@/composables/useToast';
+import { isBarcodeLike } from '@/utils/ean';
+import { RATINGS, UNRATED } from '@/utils/ratings';
+
 defineOptions({ layout: AuthenticatedLayout });
 
-import { ref, computed, watch } from 'vue';
-import axios from 'axios';
-import { Head, usePage } from '@inertiajs/vue3';
-
-
-const page = usePage();
-const activeListId = computed(() => page.props.active_list ? page.props.active_list.id : null);
-
-const products = ref([]);
-const search = ref('');
-const sort = ref({ field: 'name', direction: 'asc' });
-const ratings = ref({});
-const loading = ref(false);
-const showAll = ref(false); // default: solo con valutazione
-
-const sortOptions = [
-  { value: 'name', label: 'Nome' },
-  { value: 'barcode', label: 'Barcode' },
-  { value: 'rating', label: 'Valore' },
+const FILTERS = [
+    { value: 'all', label: 'Tutti' },
+    ...RATINGS,
+    { value: 'unrated', label: 'Senza voto' },
 ];
+
+const byName = (a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'it');
+const ratingPosition = (product) => RATINGS.findIndex((rating) => rating.value === product.rating);
+const SORTS = [
+    { value: 'name', label: 'Nome', compare: byName },
+    { value: 'recent', label: 'Voti più recenti', compare: (a, b) => (b.rated_at ?? '').localeCompare(a.rated_at ?? '') || byName(a, b) },
+    { value: 'rating', label: 'Voto', compare: (a, b) => ratingPosition(a) - ratingPosition(b) || byName(a, b) },
+];
+
+const { show: showNotification } = useToast();
+const page = usePage();
+const activeListId = computed(() => page.props.active_list?.id ?? null);
+
+const search = ref(new URLSearchParams(page.url?.split('?')[1]).get('search') ?? '');
+const filter = ref('all');
+const sort = ref('name');
+const ratedProducts = ref([]);
+const catalogue = ref(null); // Tutti i prodotti: serve solo per quelli senza voto
+const loading = ref(false);
+const showResult = ref(false);
+const selectedProduct = ref(null);
+let request = 0;
+
 // L'API restituisce al massimo 100 elementi per pagina
 async function fetchAllPages(url) {
-  const items = [];
-  let page = 1;
-  let lastPage = 1;
-  do {
-    const { data } = await axios.get(page === 1 ? url : `${url}&page=${page}`);
-    items.push(...data.data);
-    lastPage = data.last_page ?? 1;
-    page++;
-  } while (page <= lastPage);
-  return items;
+    const items = [];
+    let currentPage = 1;
+    let lastPage = 1;
+    do {
+        const { data } = await axios.get(currentPage === 1 ? url : `${url}&page=${currentPage}`);
+        items.push(...data.data);
+        lastPage = data.last_page ?? 1;
+        currentPage++;
+    } while (currentPage <= lastPage);
+    return items;
 }
 
-const fetchProducts = async () => {
-  if (!activeListId.value) {
-    products.value = [];
-    ratings.value = {};
-    return;
-  }
-  loading.value = true;
-  try {
-    // Carica tutti i prodotti (senza filtro lista)
-    products.value = await fetchAllPages('/api/products?per_page=100');
-    // Carica tutti i rating dell'utente per la lista attiva
-    const allRatings = await fetchAllPages(`/api/ratings?per_page=100&list_id=${activeListId.value}`);
-    ratings.value = {};
-    allRatings.forEach(r => {
-      if (r.product && r.rating) {
-        ratings.value[r.product.id] = { id: r.id, value: r.rating, author_name: r.author_name, updated_at: r.updated_at };
-      }
-    });
-  } catch (e) {
-    console.error('Errore in fetchProducts:', e);
-    showNotification('Impossibile caricare i prodotti. Riprova.', 'error');
-  } finally {
-    loading.value = false;
-  }
-};
+async function fetchProducts() {
+    const current = ++request;
+    const listId = activeListId.value;
+    if (!listId) {
+        ratedProducts.value = [];
+        return;
+    }
 
-const filteredProducts = computed(() => {
-  let list = products.value.filter(p =>
-    (!search.value ||
-      p.name?.toLowerCase().includes(search.value.toLowerCase()) ||
-      p.barcode?.includes(search.value))
-  );
-  // Se showAll è false, mostra solo prodotti con rating
-  if (!showAll.value) {
-    list = list.filter(p => ratings.value[p.id]?.value);
-  }
-  if (sort.value.field) {
-    list = [...list].sort((a, b) => {
-      if (sort.value.field === 'rating') {
-        const order = { gnuf: 4, ok: 3, meh: 2, bleah: 1, '': 0, null: 0, undefined: 0 };
-        const ra = order[ratings.value[a.id]?.value] ?? 0;
-        const rb = order[ratings.value[b.id]?.value] ?? 0;
-        if (ra < rb) return sort.value.direction === 'asc' ? -1 : 1;
-        if (ra > rb) return sort.value.direction === 'asc' ? 1 : -1;
-        return 0;
-      } else {
-        const fa = a[sort.value.field]?.toString().toLowerCase() ?? '';
-        const fb = b[sort.value.field]?.toString().toLowerCase() ?? '';
-        if (fa < fb) return sort.value.direction === 'asc' ? -1 : 1;
-        if (fa > fb) return sort.value.direction === 'asc' ? 1 : -1;
-        return 0;
-      }
-    });
-  }
-  return list;
-});
-function toggleShowAll() {
-  showAll.value = !showAll.value;
+    loading.value = true;
+    try {
+        const [ratings, products] = await Promise.all([
+            fetchAllPages(`/api/ratings?per_page=100&list_id=${listId}`),
+            filter.value === 'unrated' ? fetchAllPages('/api/products?per_page=100') : null,
+        ]);
+        // Nel frattempo può essere cambiata la lista o il filtro
+        if (current !== request) {
+            return;
+        }
+        ratedProducts.value = ratings
+            .filter((rating) => rating.product && rating.rating)
+            .map((rating) => ({
+                ...rating.product,
+                rating: rating.rating,
+                rating_id: rating.id,
+                author_name: rating.author_name,
+                rated_at: rating.updated_at,
+            }));
+        catalogue.value = products;
+    } catch (error) {
+        if (current === request) {
+            console.error('Errore in fetchProducts:', error);
+            showNotification('Impossibile caricare i prodotti. Riprova.', 'error');
+        }
+    } finally {
+        if (current === request) {
+            loading.value = false;
+        }
+    }
 }
 
-function toggleSortDirection() {
-  sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
-}
+const visibleProducts = computed(() => {
+    let products = ratedProducts.value;
+    if (filter.value === 'unrated') {
+        const ratedIds = new Set(products.map((product) => product.id));
+        products = (catalogue.value ?? []).filter((product) => !ratedIds.has(product.id));
+    } else if (filter.value !== 'all') {
+        products = products.filter((product) => product.rating === filter.value);
+    }
 
+    const query = search.value.trim().toLowerCase();
+    if (query) {
+        products = products.filter((product) => product.name?.toLowerCase().includes(query) || product.barcode?.includes(query));
+    }
 
-// Aggiorna prodotti e rating quando cambia la lista attiva
-watch(activeListId, () => {
-  fetchProducts();
+    return [...products].sort(SORTS.find((option) => option.value === sort.value).compare);
 });
 
-// Primo caricamento
+// Che cosa dire quando non c'è niente da elencare
+const emptyMessage = computed(() => {
+    const query = search.value.trim();
+    if (/^\d+$/.test(query)) {
+        return { title: 'È un codice?', text: 'Scrivi tutte le cifre sotto le barre e te lo cerco.' };
+    }
+    if (filter.value !== 'all') {
+        return { title: 'Qui non c\'è niente', text: 'Prova con un altro filtro.' };
+    }
+    if (query) {
+        return { title: UNRATED.title, text: `Non trovo “${query}” tra i tuoi voti.` };
+    }
+
+    return { title: 'Si comincia!', text: 'Inquadra un prodotto e dagli un voto: la prossima volta te lo ricordo io.' };
+});
+
+function openProduct(product) {
+    selectedProduct.value = product;
+    showResult.value = true;
+}
+
+function openBarcode(barcode) {
+    openProduct({ barcode });
+}
+
+watch(activeListId, fetchProducts);
+watch(filter, (value) => {
+    if (value === 'unrated' && !catalogue.value) {
+        fetchProducts();
+    }
+});
+
 fetchProducts();
 </script>
+
+<template>
+    <div class="app-page-stack flex flex-col gap-4">
+        <Head title="Prodotti" />
+        <div class="flex items-center justify-between gap-3">
+            <h1 class="app-page-title">Prodotti</h1>
+            <Dropdown align="right" width="48">
+                <template #trigger>
+                    <button type="button" class="app-icon-btn" aria-label="Cambia ordine" data-test="sort">
+                        <AppIcon name="sort" />
+                    </button>
+                </template>
+                <template #content>
+                    <button
+                        v-for="option in SORTS"
+                        :key="option.value"
+                        type="button"
+                        class="app-dropdown-link justify-between gap-3"
+                        :class="{ 'font-semibold': option.value === sort }"
+                        :aria-current="option.value === sort ? 'true' : undefined"
+                        :data-sort="option.value"
+                        @click="sort = option.value"
+                    >
+                        {{ option.label }}
+                        <AppIcon v-if="option.value === sort" name="check" />
+                    </button>
+                </template>
+            </Dropdown>
+        </div>
+
+        <div class="app-list-header">
+            <ProductSearchField v-model="search" @barcode="openBarcode" />
+            <div class="app-filter-row" role="group" aria-label="Filtra per voto">
+                <button
+                    v-for="option in FILTERS"
+                    :key="option.value"
+                    type="button"
+                    class="app-filter"
+                    :class="{ 'app-filter--active': filter === option.value }"
+                    :aria-pressed="filter === option.value"
+                    :data-filter="option.value"
+                    @click="filter = option.value"
+                >
+                    <span v-if="option.emoji" class="text-lg leading-none" aria-hidden="true">{{ option.emoji }}</span>
+                    {{ option.label }}
+                </button>
+            </div>
+        </div>
+
+        <div v-if="visibleProducts.length" class="app-panel app-product-rows" data-test="product-card-list">
+            <ProductRow v-for="product in visibleProducts" :key="product.id" :product="product" @click="openProduct(product)" />
+        </div>
+        <p v-else-if="loading" role="status" class="app-empty-state text-center text-soft">Caricamento prodotti…</p>
+        <section v-else class="app-hero app-hero--message" data-test="empty">
+            <div class="app-result-message" role="status">
+                <img src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="h-32 w-auto" />
+                <h2 class="font-display text-4xl font-extrabold leading-tight">{{ emptyMessage.title }}</h2>
+                <p class="max-w-[18rem] text-balance break-words text-lg font-medium leading-snug">{{ emptyMessage.text }}</p>
+            </div>
+            <button v-if="isBarcodeLike(search.trim())" type="button" class="app-result-main-button" data-test="open-barcode" @click="openBarcode(search.trim())">
+                Cerca questo codice
+            </button>
+            <Link v-else :href="route('scanner')" class="app-result-main-button gap-2"><AppIcon name="scan" /> Scansiona</Link>
+            <button v-if="search && filter === 'all'" type="button" class="app-result-link -mt-3 self-center" data-test="search-unrated" @click="filter = 'unrated'">
+                Cerca tra i prodotti senza voto
+            </button>
+        </section>
+
+        <ProductResult v-model="showResult" :product="selectedProduct" can-edit-barcode @saved="fetchProducts" />
+    </div>
+</template>

@@ -107,6 +107,8 @@ resources/js/
   Components/                   # Componenti riutilizzabili
     ProductResult.vue           # Schermata risultato: mostra e cambia il voto
     RatingBadge.vue             # Voto negli elenchi: faccina con anello colorato
+    ProductRow.vue              # Riga degli elenchi, in Home e Prodotti
+    ProductSearchField.vue      # Ricerca per nome o codice a barre
     ProductEditForm.vue         # Modifica di nome e foto, dentro ProductResult
     BarcodeEntryModal.vue       # Codice a barre scritto a mano
     SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
@@ -355,7 +357,7 @@ I colori sono variabili CSS in `resources/css/app.css`, con i valori per tema ch
 - **Icone**: `<AppIcon name="…" />`; per aggiungerne una basta un tracciato 24×24 nel componente. Le emoji sono riservate ai voti.
 - **Colori**: verde per le azioni, rosa (`--app-bg-accent`, `--app-highlight`) per evidenziare, rosso per ciò che elimina.
 - **Pulsanti**: `app-button-primary`, `app-button-secondary`, `app-button-danger`. Forma e altezza sono comuni: non vanno ridefinite nelle pagine.
-- **Schede**: `app-panel` o `app-product-card`, mai una dentro l'altra. L'ombra è solo per ciò che sta sopra la pagina, come finestre e toast.
+- **Schede**: `app-panel`, mai una dentro l'altra. `app-hero` è il campo rosa con la mascotte, uguale nei due temi. L'ombra è solo per ciò che sta sopra la pagina, come finestre e toast.
 
 ### Composable
 

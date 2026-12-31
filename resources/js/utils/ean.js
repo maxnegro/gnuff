@@ -12,3 +12,10 @@ export function isValidEan13(code) {
 
     return (10 - (sum % 10)) % 10 === checkDigit;
 }
+
+/**
+ * Dice se il testo può essere un codice a barre intero, anche di altri formati: da 8 a 14 cifre.
+ */
+export function isBarcodeLike(text) {
+    return /^\d{8,14}$/.test(text);
+}

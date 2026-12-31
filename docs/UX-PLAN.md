@@ -346,15 +346,15 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 
 ---
 
-## Step 24 — Prodotti
+## Step 24 — Prodotti ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Un campo unico per nome e codice a barre: un EAN-13 completo apre subito il risultato
-- [ ] Righe compatte con il voto in evidenza
-- [ ] Filtro per voto e per prodotti senza voto
-- [ ] "Mai provato!" con la grafica del risultato quando la ricerca non trova nulla
-- [ ] Il catalogo si scarica solo quando si chiedono i prodotti senza voto
+- [x] Un campo unico per nome e codice a barre: un EAN-13 completo apre subito il risultato
+- [x] Righe compatte con il voto in evidenza
+- [x] Filtro per voto e per prodotti senza voto
+- [x] "Mai provato!" con la grafica del risultato quando la ricerca non trova nulla
+- [x] Il catalogo si scarica solo quando si chiedono i prodotti senza voto
 
 ---
 
@@ -425,7 +425,7 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 | 21 — Pulsanti | ✅ Completato |
 | 22 — Schede a un solo livello | ✅ Completato |
 | 23 — Testi al singolare | ✅ Completato |
-| 24 — Prodotti | Da fare |
+| 24 — Prodotti | ✅ Completato |
 | 25 — Home | Da fare |
 | 26 — Liste | Da fare |
 | 27 — Barra di navigazione | Da fare |

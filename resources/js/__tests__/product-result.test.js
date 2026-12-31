@@ -123,6 +123,19 @@ describe('ProductResult', () => {
         expect(wrapper.find('[data-test="undo"]').exists()).toBe(false);
     });
 
+    it.each([
+        ['già in archivio o trovato su Open Food Facts', { name: 'Focaccia', image_url: null }, 'Dai un voto', false],
+        ['senza un nome conosciuto', { name: null, image_url: null }, 'scrivilo tu', true],
+    ])('un prodotto mai votato %s', async (_, product, expectedText, asksName) => {
+        axiosMock.get.mockResolvedValue({ data: { product, rating: null } });
+        mountResult({ barcode: '8001234567890' });
+        await flushPromises();
+
+        expect(text('result-title')).toBe('Mai provato!');
+        expect(text('result-text')).toContain(expectedText);
+        expect(wrapper.find('[data-test="product-name-input"]').exists()).toBe(asksName);
+    });
+
     it('annulla il primo voto eliminandolo', async () => {
         mockRateResponse('ok', { id: 99 });
         axiosMock.delete.mockResolvedValue({});
