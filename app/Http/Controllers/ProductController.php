@@ -364,15 +364,6 @@ class ProductController extends Controller
         }
     }
 
-    public function destroy(Product $product): JsonResponse
-    {
-        $product->delete();
-
-        return response()->json([
-            'success' => true,
-        ]);
-    }
-
     public function updateImage(
         string $barcode,
         UpdateProductImageRequest $request,

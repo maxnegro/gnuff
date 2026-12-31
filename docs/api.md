@@ -10,7 +10,7 @@ Tutti gli endpoint richiedono un utente autenticato con **cookie di sessione**. 
 
 - Valutazioni e liste sono accessibili solo al proprietario e ai membri della lista: negli altri casi la risposta è `403`.
 - Rinomina, eliminazione e invito sono riservati al proprietario della lista.
-- Il catalogo prodotti è **condiviso**: ogni utente autenticato può modificare ed eliminare qualsiasi prodotto.
+- Il catalogo prodotti è **condiviso**: ogni utente autenticato può modificare qualsiasi prodotto. L'eliminazione, che cancella anche le valutazioni di tutti, è possibile solo da console con `artisan product:delete {id o barcode}`.
 
 ## Prodotti
 
@@ -21,7 +21,6 @@ Tutti gli endpoint richiedono un utente autenticato con **cookie di sessione**. 
 | `POST` | `/product` | Crea o aggiorna un prodotto |
 | `PUT` | `/product/{barcode}` | Aggiorna un prodotto, o lo crea se manca |
 | `POST` | `/product/{barcode}/image` | Carica l'immagine |
-| `DELETE` | `/product/{id}` | Elimina il prodotto e tutte le sue valutazioni |
 
 `{barcode}` ammette lettere, cifre, `-` e `_`, fino a 64 caratteri.
 

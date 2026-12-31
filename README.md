@@ -10,7 +10,7 @@ Gnuff è un'applicazione Laravel 13 che permette di mantenere un database di pro
 - **Container**: Docker (Sail) per l'ambiente di sviluppo.
 - **Funzionalità operative**:
   - Gestione di liste di prodotti.
-  - Visualizzazione, creazione, aggiornamento e cancellazione di prodotti.
+  - Visualizzazione, creazione e aggiornamento di prodotti (cancellazione solo da console: `artisan product:delete`).
   - Valutazione dei prodotti con rating (`gnuf`, `ok`, `meh`, `bleah`).
   - Integrazione con l'API di **OpenFoodFacts** per recuperare informazioni sui prodotti tramite barcode.
   - Upload e crop immagini prodotto (JPEG/PNG/WebP, max 5MB).

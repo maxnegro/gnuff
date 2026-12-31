@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use App\Services\RemoteHostResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -68,7 +69,18 @@ class InputHardeningTest extends TestCase
 
         $this->postJson('/product', ['barcode' => '../../evil', 'name' => 'x'])->assertJsonValidationErrors('barcode');
         $this->postJson('/rate', ['barcode' => '../../evil', 'value' => 'ok'])->assertJsonValidationErrors('barcode');
-        $this->getJson('/product/a.b')->assertMethodNotAllowed();
+        $this->getJson('/product/a.b')->assertNotFound();
+    }
+
+    public function test_products_cannot_be_deleted_over_http(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->deleteJson("/product/{$product->id}")
+            ->assertMethodNotAllowed();
+
+        $this->assertModelExists($product);
     }
 
     public function test_per_page_is_capped(): void
