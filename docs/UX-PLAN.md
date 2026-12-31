@@ -240,13 +240,13 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 14 — Dati dal server per la schermata risultato
+## Step 14 — Dati dal server per la schermata risultato ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] `/product/{barcode}` restituisce anche autore e data della valutazione
-- [ ] La pagina sa se la lista è condivisa (testi al singolare o al plurale)
-- [ ] Aggiornare `docs/api.md`
+- [x] `/product/{barcode}` restituisce anche autore e data della valutazione
+- [x] La pagina sa se la lista è condivisa (testi al singolare o al plurale)
+- [x] Aggiornare `docs/api.md`
 
 ---
 
@@ -322,7 +322,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 11 — Codice inserito a mano | ✅ Completato |
 | 12 — Conferme visibili | ✅ Completato |
 | 13 — Base mobile | ✅ Completato |
-| 14 — Dati dal server | Da fare |
+| 14 — Dati dal server | ✅ Completato |
 | 15 — Schermata risultato | Da fare |
 | 16 — Menu "⋯" | Da fare |
 | 17 — Scanner a tutto schermo | Da fare |

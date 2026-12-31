@@ -42,6 +42,12 @@ class HandleInertiaRequests extends Middleware
                 ? $request->user()->sharedProductLists
                 : [],
             'pending_invitations_count' => fn () => $request->user()?->invitedProductLists()->count() ?? 0,
+            // Per rivolgersi all'utente al singolare o al plurale
+            'active_list_is_shared' => function () use ($request): bool {
+                $user = $request->user();
+
+                return (bool) $user?->resolveActiveProductList($request->session()->get('active_list_id'))?->isSharedWithOthers($user);
+            },
             'active_list' => function () use ($request) {
                 if (! $request->user()) {
                     return null;

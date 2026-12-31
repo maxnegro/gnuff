@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -48,6 +49,37 @@ class ProductLookupTest extends TestCase
         $this->actingAs(User::factory()->create())->getJson("/product/{$product->barcode}")->assertOk();
 
         $this->assertStringContainsString('/storage/products/', (string) $product->fresh()?->image_url);
+    }
+
+    public function test_rated_product_includes_author_and_date_of_the_rating(): void
+    {
+        $this->travelTo('2026-12-12 10:00:00');
+        $user = User::factory()->create();
+        $product = Product::factory()->create(['image_url' => '/storage/products/a.jpg']);
+        $rating = Rating::create([
+            'product_list_id' => $user->ownedProductLists()->firstOrFail()->id,
+            'product_id' => $product->id,
+            'rating' => 'gnuf',
+            'author_name' => 'Marco',
+        ]);
+
+        $this->actingAs($user)->getJson("/product/{$product->barcode}")
+            ->assertOk()
+            ->assertJsonPath('rating', 'gnuf')
+            ->assertJsonPath('rating_id', $rating->id)
+            ->assertJsonPath('author_name', 'Marco')
+            ->assertJsonPath('rated_at', '2026-12-12T10:00:00.000000Z');
+    }
+
+    public function test_unrated_product_has_no_author_or_date(): void
+    {
+        $product = Product::factory()->create(['image_url' => '/storage/products/a.jpg']);
+
+        $this->actingAs(User::factory()->create())->getJson("/product/{$product->barcode}")
+            ->assertOk()
+            ->assertJsonPath('rating', null)
+            ->assertJsonPath('author_name', null)
+            ->assertJsonPath('rated_at', null);
     }
 
     /**

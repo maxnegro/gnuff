@@ -35,6 +35,14 @@ class ProductList extends Model
     }
 
     /**
+     * Dice se, oltre all'utente indicato, altri hanno accesso alla lista.
+     */
+    public function isSharedWithOthers(User $user): bool
+    {
+        return $this->owner_id !== $user->id || $this->users()->whereKeyNot($user->id)->exists();
+    }
+
+    /**
      * Utenti invitati che non hanno ancora risposto: non hanno accesso alla lista.
      *
      * @return BelongsToMany<User, $this>
