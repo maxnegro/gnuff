@@ -1,435 +1,96 @@
 # API Documentation
 
-Questo documento descrive le API RESTful disponibili nel progetto GNuff, con esempi di utilizzo.
-
-## Base URL
-
-```
-/api
-```
+Endpoint JSON di Gnuff, come definiti in `routes/web.php` e `routes/api.php`.
 
 ## Autenticazione
 
-Le API richiedono autenticazione tramite **Laravel Sanctum**. Includere il token nell'header:
+Tutti gli endpoint richiedono un utente autenticato con **cookie di sessione**. Le rotte `/api/*` usano `auth:sanctum` in modalità SPA: l'app non emette token personali, quindi `Authorization: Bearer` non è utilizzabile. Le richieste di scrittura richiedono il token CSRF (axios lo invia da solo).
 
-```
-Authorization: Bearer {sanctum_token}
-```
+## Autorizzazioni
 
-## Formato risposte
+- Valutazioni e liste sono accessibili solo al proprietario e ai membri della lista: negli altri casi la risposta è `403`.
+- Rinomina, eliminazione e invito sono riservati al proprietario della lista.
+- Il catalogo prodotti è **condiviso**: ogni utente autenticato può modificare ed eliminare qualsiasi prodotto.
 
-Tutte le risposte JSON seguono uno schema standardizzato:
+## Prodotti
 
-```json
-{
-  "data": { ... },
-  "message": "string"
-}
-```
+| Metodo | URL | Descrizione |
+|--------|-----|-------------|
+| `GET` | `/api/products` | Elenco paginato, ordinato per nome |
+| `GET` | `/product/{barcode}` | Cerca un prodotto, anche su OpenFoodFacts |
+| `POST` | `/product` | Crea o aggiorna un prodotto |
+| `PUT` | `/product/{barcode}` | Aggiorna un prodotto, o lo crea se manca |
+| `POST` | `/product/{barcode}/image` | Carica l'immagine |
+| `DELETE` | `/product/{id}` | Elimina il prodotto e tutte le sue valutazioni |
 
-In caso di errore:
+`{barcode}` ammette lettere, cifre, `-` e `_`, fino a 64 caratteri.
 
-```json
-{
-  "error": {
-    "code": "ERROR_CODE",
-    "message": "Messaggio descrittivo",
-    "details": {}
-  }
-}
-```
-
----
-
-## Endpoints API
-
-### 1. Prodotti
-
-#### GET `/api/products`
-
-Restituisce una lista paginata di prodotti.
-
-**Query Parameters:**
+### GET `/api/products`
 
 | Parametro | Tipo | Descrizione |
 |-----------|------|-------------|
-| `list_id` | integer | (Opzionale) Filtra prodotti per lista |
+| `per_page` | integer | Da 1 a 100, default 100 |
+| `page` | integer | Pagina |
+| `list_id` | integer | Filtra per lista accessibile all'utente |
 
-**Esempio richiesta:**
+Risposta: paginazione standard Laravel (`data`, `current_page`, `last_page`, `total`, ...).
 
-```bash
-curl -X GET "https://gnuff.test/api/products?list_id=1" \
-  -H "Authorization: Bearer {token}"
-```
+### GET `/product/{barcode}`
 
-**Esempio risposta:**
-
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "barcode": "8004702812345",
-      "name": "Pasta Barilla",
-      "image_url": "/storage/products/ab/cd/8004702812345-abc123.jpg",
-      "ratings": [
-        {
-          "id": 5,
-          "rating": "gnuf",
-          "author_name": "Mario"
-        }
-      ]
-    }
-  ],
-  "current_page": 1,
-  "total": 42
-}
-```
-
----
-
-#### GET `/api/product/{barcode}`
-
-Recupera un singolo prodotto per codice a barre. Se non esiste nel database locale, lo cerca su OpenFoodFacts e lo salva.
-
-**Path Parameters:**
-
-| Parametro | Tipo | Descrizione |
-|-----------|------|-------------|
-| `barcode` | string | Codice a barre EAN-13/UPC |
-
-**Esempio richiesta:**
-
-```bash
-curl -X GET "https://gnuff.test/api/product/8004702812345" \
-  -H "Authorization: Bearer {token}"
-```
-
-**Esempio risposta (prodotto nuovo da OpenFoodFacts):**
+OpenFoodFacts viene interrogato solo se al prodotto locale mancano nome o immagine. I prodotti trovati con un nome vengono salvati.
 
 ```json
 {
   "product": {
-    "id": 42,
     "barcode": "8004702812345",
-    "name": "Pasta Barilla",
-    "image_url": "https://world.openfoodfacts.org/images/products/800/470/281/2345/front_it.400.jpg",
-    "created_at": "2026-06-13T08:00:00.000000Z"
+    "name": "Pasta",
+    "image_url": "/storage/products/ab/cd/8004702812345-abc123.jpg"
   },
-  "active_list": {
-    "id": 1,
-    "name": "Default"
-  },
-  "user_rating": "ok"
+  "rating": "ok",
+  "rating_id": 5
 }
 ```
 
----
+- `rating` e `rating_id` si riferiscono alla lista attiva.
+- Prodotto inesistente: `200` con `"not_found": true` e `name` nullo.
+- Prodotto presente su OpenFoodFacts ma senza nome: `200` con `name` nullo; non viene salvato.
+- OpenFoodFacts non raggiungibile e nessun dato locale: `502` con codice `OFF_LOOKUP_FAILED`.
 
-#### POST `/api/product`
+### POST `/product` e PUT `/product/{barcode}`
 
-Crea o aggiorna un prodotto. Se il barcode esiste, aggiorna name e image_url.
+| Campo | Regole |
+|-------|--------|
+| `barcode` | Obbligatorio, solo per `POST` |
+| `name` | Obbligatorio, max 255 caratteri |
+| `image_url` | Opzionale: percorso `/storage/` o URL `http(s)` |
 
-**Request Body:**
+Le immagini remote vengono scaricate e salvate in locale. Sono accettati solo host con indirizzo IP pubblico e file fino a 10 MB; altrimenti la risposta è `422` con codice `IMAGE_CACHE_FAILED`.
+
+### POST `/product/{barcode}/image`
+
+Campo `image_base64`: data URI JPEG, PNG o WebP, max 5 MB e 25 megapixel. L'immagine viene ricodificata in JPEG senza metadati. Se il prodotto non esiste viene creato.
+
+## Valutazioni
+
+| Metodo | URL | Descrizione |
+|--------|-----|-------------|
+| `POST` | `/rate`, `/api/rate` | Crea o aggiorna la valutazione nella lista attiva |
+| `PUT` | `/api/rate/{id}` | Modifica una valutazione |
+| `DELETE` | `/api/rate/{id}` | Elimina una valutazione |
+| `GET` | `/user/ratings`, `/api/user/ratings` | Ultime 10 valutazioni della lista attiva |
+| `GET` | `/api/ratings` | Elenco paginato (`list_id`, `per_page` da 1 a 100 con default 10) |
+
+`POST` richiede `barcode` e `value`; `PUT` solo `value`. Valori ammessi: `gnuf`, `ok`, `meh`, `bleah`. Senza `list_id`, `/api/ratings` usa la lista attiva.
 
 ```json
-{
-  "barcode": "8004702812345",
-  "name": "Pasta Barilla",
-  "image_url": "https://example.com/image.jpg"
-}
+{ "barcode": "8004702812345", "value": "gnuf" }
 ```
 
-**Validazione:**
+## Liste
 
-- `barcode`: obbligatorio, stringa
-- `name`: opzionale, stringa, max 255
-- `image_url`: opzionale, URL valido oppure percorso `/storage/`
+`GET /lists/active-and-all` restituisce `{ "active": {...}, "all": [...] }`.
 
-**Esempio richiesta:**
-
-```bash
-curl -X POST "https://gnuff.test/api/product" \
-  -H "Authorization: Bearer {token}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "barcode": "8004702812345",
-    "name": "Pasta Barilla",
-    "image_url": "https://world.openfoodfacts.org/images/products/800/470/281/2345/front_it.400.jpg"
-  }'
-```
-
-**Esempio risposta (creato):**
-
-```json
-{
-  "product": {
-    "id": 42,
-    "barcode": "8004702812345",
-    "name": "Pasta Barilla",
-    "image_url": "/storage/products/ab/cd/8004702812345-abc123.jpg",
-    "created_at": "2026-06-13T08:00:00.000000Z"
-  }
-}
-```
-
----
-
-#### PUT `/api/product/{barcode}`
-
-Aggiorna name e/o image_url di un prodotto esistente.
-
-**Path Parameters:**
-
-| Parametro | Tipo | Descrizione |
-|-----------|------|-------------|
-| `barcode` | string | Codice a barre EAN-13/UPC |
-
-**Request Body:**
-
-```json
-{
-  "name": "Pasta Barilla Integrale",
-  "image_url": "/storage/products/ef/gh/8004702812345-xyz789.jpg"
-}
-```
-
-**Esempio richiesta:**
-
-```bash
-curl -X PUT "https://gnuff.test/api/product/8004702812345" \
-  -H "Authorization: Bearer {token}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Pasta Barilla Integrale",
-    "image_url": "/storage/products/ef/gh/8004702812345-xyz789.jpg"
-  }'
-```
-
----
-
-#### DELETE `/api/product/{product}`
-
-Elimina un prodotto.
-
-**Path Parameters:**
-
-| Parametro | Tipo | Descrizione |
-|-----------|------|-------------|
-| `product` | integer | ID del prodotto |
-
-**Esempio richiesta:**
-
-```bash
-curl -X DELETE "https://gnuff.test/api/product/42" \
-  -H "Authorization: Bearer {token}"
-```
-
-**Esempio risposta:**
-
-```json
-{
-  "message": "Product deleted successfully"
-}
-```
-
----
-
-### 2. Rating
-
-#### POST `/api/rate`
-
-Crea o aggiorna una valutazione per un prodotto in una lista.
-
-**Request Body:**
-
-```json
-{
-  "product_id": 42,
-  "product_list_id": 1,
-  "rating": "gnuf",
-  "author_name": "Mario"
-}
-```
-
-**Validazione:**
-
-- `product_id`: obbligatorio, integer, esiste in `products`
-- `product_list_id`: obbligatorio, integer, esiste in `product_lists`
-- `rating`: obbligatorio, enum `gnuf|ok|meh|bleah`
-- `author_name`: opzionale, stringa, max 255
-
-**Rating disponibili:**
-
-| Valore | Emoji | Descrizione |
-|--------|-------|-------------|
-| `gnuf` | 👃 | Ottimo |
-| `ok` | 👍 | Accettabile |
-| `meh` | 🤷 | Cosi così |
-| `bleah` | 🤢 | Pessimo |
-
-**Esempio richiesta:**
-
-```bash
-curl -X POST "https://gnuff.test/api/rate" \
-  -H "Authorization: Bearer {token}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "product_id": 42,
-    "product_list_id": 1,
-    "rating": "gnuf",
-    "author_name": "Mario"
-  }'
-```
-
-**Esempio risposta:**
-
-```json
-{
-  "rating": {
-    "id": 5,
-    "product_id": 42,
-    "product_list_id": 1,
-    "rating": "gnuf",
-    "author_name": "Mario",
-    "created_at": "2026-06-13T08:00:00.000000Z"
-  }
-}
-```
-
----
-
-#### PUT `/api/rate/{rating}`
-
-Aggiorna una valutazione esistente.
-
-**Esempio richiesta:**
-
-```bash
-curl -X PUT "https://gnuff.test/api/rate/5" \
-  -H "Authorization: Bearer {token}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "rating": "ok"
-  }'
-```
-
----
-
-#### DELETE `/api/rate/{rating}`
-
-Elimina una valutazione.
-
-**Esempio richiesta:**
-
-```bash
-curl -X DELETE "https://gnuff.test/api/rate/5" \
-  -H "Authorization: Bearer {token}"
-```
-
----
-
-#### GET `/api/user/ratings`
-
-Restituisce le ultime 10 valutazioni dell'utente per la lista attiva.
-
-**Query Parameters:**
-
-| Parametro | Tipo | Descrizione |
-|-----------|------|-------------|
-| `list_id` | integer | (Opzionale) ID della lista |
-
-**Esempio richiesta:**
-
-```bash
-curl -X GET "https://gnuff.test/api/user/ratings" \
-  -H "Authorization: Bearer {token}"
-```
-
-**Esempio risposta:**
-
-```json
-{
-  "ratings": [
-    {
-      "id": 5,
-      "rating": "gnuf",
-      "product": {
-        "id": 42,
-        "barcode": "8004702812345",
-        "name": "Pasta Barilla",
-        "image_url": "/storage/products/ab/cd/8004702812345-abc123.jpg"
-      },
-      "product_list": {
-        "id": 1,
-        "name": "Default"
-      }
-    }
-  ]
-}
-```
-
----
-
-#### GET `/api/ratings`
-
-Restituisce tutte le valutazioni, paginate.
-
-**Query Parameters:**
-
-| Parametro | Tipo | Descrizione |
-|-----------|------|-------------|
-| `list_id` | integer | (Opzionale) Filtra per lista |
-
-**Esempio richiesta:**
-
-```bash
-curl -X GET "https://gnuff.test/api/ratings?list_id=1&page=1" \
-  -H "Authorization: Bearer {token}"
-```
-
----
-
-### 3. Liste Prodotti
-
-#### GET `/api/lists/active-and-all`
-
-Restituisce la lista attiva e tutte le liste dell'utente.
-
-**Esempio richiesta:**
-
-```bash
-curl -X GET "https://gnuff.test/api/lists/active-and-all" \
-  -H "Authorization: Bearer {token}"
-```
-
-**Esempio risposta:**
-
-```json
-{
-  "active": {
-    "id": 1,
-    "name": "Default",
-    "owner_id": 1
-  },
-  "all": [
-    {
-      "id": 1,
-      "name": "Default",
-      "owner_id": 1,
-      "users": []
-    },
-    {
-      "id": 2,
-      "name": "Lista Vacanze",
-      "owner_id": 1,
-      "users": []
-    }
-  ]
-}
-```
-
----
+Le altre rotte `/lists` (creazione, modifica, eliminazione, `invite`, `accept`, `decline`, `active`) rispondono con un redirect Inertia, non con JSON. `invite` aggiunge subito l'utente alla lista: gli inviti da confermare non sono ancora implementati.
 
 ## Rate Limiting
 
@@ -439,6 +100,7 @@ Le API sono protette da rate limiting:
 |------------|--------|-------|
 | `throttle:api` | 60 richieste/minuto per utente | Generale |
 | `throttle:product_lookup` | 30 richieste/minuto per utente | Lookup prodotto lato Gnuff |
+| `throttle:6,1` | 6 richieste/minuto per IP | Registrazione, richiesta e conferma reset password |
 
 Il lookup prodotto può chiamare OpenFoodFacts. Per rispettare i limiti upstream di OpenFoodFacts, Gnuff applica anche una quota server-wide prima di effettuare chiamate reali all'API esterna. Questa quota è conteggiata solo sui cache miss e usa l'identità del server Gnuff, non l'IP del client.
 
@@ -447,7 +109,6 @@ Il lookup prodotto può chiamare OpenFoodFacts. Per rispettare i limiti upstream
 | Gnuff API generale | 60 richieste/minuto | utente o IP client |
 | Gnuff product lookup | 30 richieste/minuto | utente o IP client |
 | OpenFoodFacts product read | 15 richieste/minuto | server Gnuff |
-| OpenFoodFacts search | 10 richieste/minuto | server Gnuff |
 
 Le intestazioni di risposta includono i limiti correnti:
 
@@ -460,19 +121,26 @@ Quando OpenFoodFacts restituisce `429`, `503` o un timeout, Gnuff evita nuove ch
 
 ---
 
-## Codici di errore
+## Errori
+
+```json
+{
+  "success": false,
+  "code": "IMAGE_CACHE_FAILED",
+  "message": "Messaggio descrittivo",
+  "error": "Messaggio descrittivo",
+  "request_id": "uuid",
+  "details": {}
+}
+```
 
 | Codice | HTTP | Descrizione |
 |--------|------|-------------|
-| `INVALID_IMAGE_BASE64` | 422 | Base64 non valido o formato non supportato |
-| `IMAGE_TOO_LARGE` | 422 | Immagine supera i 5MB |
-| `INVALID_URL` | 422 | URL immagine non valido |
-| `UNAUTHORIZED` | 401 | Token non valido o mancante |
-| `FORBIDDEN` | 403 | Utente non autorizzato sulla risorsa |
-| `NOT_FOUND` | 404 | Risorsa non trovata |
-| `VALIDATION_ERROR` | 422 | Dati di input non validi |
-| `RATE_LIMIT_EXCEEDED` | 429 | Limite di richieste superato |
-
-## Versionamento
-
-Attualmente l'API non prevede versionamento URL. Eventuali modifiche breaking saranno gestite tramite header `API-Version`.
+| `VALIDATION_ERROR` | 422 | Dati non validi, dettagli in `errors` |
+| `UNAUTHENTICATED` | 401 | Utente non autenticato |
+| `HTTP_ERROR` | 403, 404, 429, ... | Altri errori HTTP |
+| `INTERNAL_SERVER_ERROR` | 500 | Errore non gestito |
+| `OFF_LOOKUP_FAILED` | 502 | OpenFoodFacts non disponibile, causa in `details.error_code` |
+| `IMAGE_CACHE_FAILED` | 422 | Immagine remota rifiutata o non scaricabile |
+| `IMAGE_DECODE_FAILED`, `IMAGE_NORMALIZATION_FAILED` | 422 | Immagine caricata non leggibile |
+| `ACTIVE_LIST_MISSING` | 422 | L'utente non ha liste |

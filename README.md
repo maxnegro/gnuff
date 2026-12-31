@@ -19,11 +19,11 @@ Gnuff è un'applicazione Laravel 13 che permette di mantenere un database di pro
   - Mobile-first responsive design con supporto touch gestures.
 
 ## Tecnologie Utilizzate
-- **Backend**: Laravel 13 (PHP 8.3+), Laravel Sanctum, Inertia.js
+- **Backend**: Laravel 13 (PHP 8.4+), Laravel Sanctum, Inertia.js
 - **Frontend**: Inertia.js + Vue 3, Ziggy, Tailwind CSS
 - **Sviluppo**: Docker (Sail), Vite, npm
 - **Database**: SQLite (di default), supporto per MySQL/PostgreSQL
-- **Testing**: PHPUnit, Pest, Collision
+- **Testing**: PHPUnit, Vitest, Larastan
 
 ## Script Utili
 - `./vendor/bin/sail up -d` – Avvia l'ambiente di sviluppo completo (server, queue, log, Vite).
@@ -84,35 +84,12 @@ chown -R www-data:www-data storage bootstrap/cache public/storage
 
 ## API Utilizzate
 ### OpenFoodFacts
-- **Endpoint**: `https://world.openfoodfacts.org/api/v0/product/{barcode}.json`
+- **Endpoint**: `https://world.openfoodfacts.org/api/v3.6/product/{barcode}` (configurabile con `OPENFOODFACTS_BASE_URL`)
 - **Scopo**: Recuperare nome, immagine e altre informazioni nutrizionali di un prodotto a partire dal barcode.
-- **Utilizzo**: Il servizio `App\Services\OpenFoodFactsService` effettua la chiamata e restituisce i dati al `ProductController`.
+- **Utilizzo**: Interrogato solo se al prodotto locale mancano nome o immagine. Il servizio `App\Services\OpenFoodFactsService` effettua la chiamata e restituisce i dati al `ProductController`.
 
-### API interne (protette da Sanctum)
-| Metodo | URL | Controller | Descrizione |
-|--------|-----|------------|-------------|
-| `GET` | `/api/products` | `ProductController@apiIndex` | Lista paginata di tutti i prodotti (opzionale filtro per `list_id`). |
-| `GET` | `/api/product/{barcode}` | `ProductController@show` | Dettagli di un prodotto, con integrazione OpenFoodFacts. |
-| `POST` | `/api/product/{barcode}/image` | `ProductController@updateImage` | Upload immagine prodotto (Base64 JPEG/PNG/WebP, max 5MB). |
-| `PUT` | `/api/product/{barcode}` | `ProductController@update` | Aggiorna nome e immagine di un prodotto. |
-| `DELETE` | `/api/product/{product}` | `ProductController@destroy` | Rimuove un prodotto. |
-| `POST` | `/api/product` | `ProductController@store` | Crea o aggiorna un prodotto. |
-| `POST` | `/api/rate` | `RatingController@store` | Salva un rating per il prodotto nella lista attiva. |
-| `GET` | `/api/user/ratings` | `RatingController@userRatings` | Recupera gli ultimi rating dell'utente. |
-| `GET` | `/api/ratings` | `RatingController@index` | Lista paginata di rating (filtrabile per `list_id`). |
-| `PUT` | `/api/rating/{rating}` | `RatingController@update` | Aggiorna un rating esistente. |
-| `DELETE` | `/api/rating/{rating}` | `RatingController@destroy` | Elimina un rating. |
-| `GET` | `/api/lists/active-and-all` | `ProductListController@activeAndAll` | Restituisce la lista attiva e tutte le liste dell'utente. |
-| `GET` | `/api/lists` | `ProductListController@index` | Lista tutte le liste dell'utente. |
-| `POST` | `/api/lists` | `ProductListController@store` | Crea una nuova lista. |
-| `PUT` | `/api/lists/{productList}` | `ProductListController@update` | Aggiorna una lista esistente. |
-| `DELETE` | `/api/lists/{productList}` | `ProductListController@destroy` | Elimina una lista. |
-| `POST` | `/api/lists/{productList}/invite` | `ProductListController@invite` | Invia un invito a un altro utente. |
-| `POST` | `/api/lists/{productList}/accept` | `ProductListController@acceptInvite` | Accetta un invito a una lista. |
-| `POST` | `/api/lists/{productList}/decline` | `ProductListController@declineInvite` | Rifiuta un invito a una lista. |
-| `POST` | `/api/lists/{productList}/active` | `ProductListController@setActive` | Imposta la lista attiva per la sessione. |
-
-> **Nota**: Tutte le rotte API sono prefissate con `/api` e richiedono un token Sanctum valido.
+### API interne
+Le rotte usate dall'interfaccia stanno in `routes/web.php` (sessione), quelle in `routes/api.php` usano Sanctum con cookie di sessione (l'app non emette token). L'elenco completo, con payload ed errori, è in [docs/api.md](docs/api.md).
 
 ## Database
 - File SQLite preconfigurato (`database/database.sqlite`).
