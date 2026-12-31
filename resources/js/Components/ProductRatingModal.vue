@@ -5,6 +5,10 @@ import ImageCropModal from './ImageCropModal.vue'
 import ProductPreviewCard from './ProductPreviewCard.vue'
 import RatingSelectForm from './RatingSelectForm.vue'
 import { validateImageFile } from '@/utils/imageFileValidation'
+import { isValidEan13 } from '@/utils/ean'
+import { useToast } from '@/composables/useToast'
+
+const { show: showNotification } = useToast()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -24,9 +28,11 @@ const show = computed({
 const manualStep = ref(props.initialStep)
 const manualForm = ref({ ...props.initialForm })
 const currentRatingId = ref(props.ratingId)
+// Il voto salvato: manualForm.rating cambia appena l'utente ne sceglie un altro
+const savedRating = ref(props.initialForm?.rating || '')
 const manualFormError = ref('')
 const manualFormLoading = ref(false)
-const manualProductFound = ref(false)
+const productNotFound = ref(false)
 const showImageInput = ref(false)
 const newImageUrl = ref('')
 const showImageCropModal = ref(false)
@@ -51,7 +57,6 @@ const currentRatingOption = computed(() =>
 
 const placeholder = '/img/gnuff-placeholder-192.png';
 
-let barcodeLookupTimer = null
 let activeBarcodeLookup = null
 
 function setManualLookupError(error) {
@@ -97,7 +102,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleEscClose)
-  clearTimeout(barcodeLookupTimer)
 })
 
 
@@ -111,9 +115,10 @@ watch(() => props.modelValue, async (v) => {
         : props.initialStep
     // Usa sempre i dati dal DB come base
     manualForm.value = { ...props.initialForm }
-    clearTimeout(barcodeLookupTimer)
-    barcodeLookupTimer = null
+    savedRating.value = props.initialForm?.rating || ''
     activeBarcodeLookup = null
+    manualFormLoading.value = false
+    productNotFound.value = false
     manualFormError.value = ''
     showImageInput.value = false
     newImageUrl.value = ''
@@ -127,14 +132,16 @@ watch(() => props.modelValue, async (v) => {
       manualForm.value.barcode &&
       (!props.initialForm.image_url || !props.initialForm.name)
     ) {
+      const barcode = manualForm.value.barcode
       try {
-        const res = await axios.get(`/product/${manualForm.value.barcode}`)
-        if (res.data && res.data.product) {
-          // Aggiorna solo i campi che erano vuoti nel DB
-          if (!props.initialForm.image_url && res.data.product.image_url) {
+        const res = await axios.get(`/product/${barcode}`)
+        // Nel frattempo la modale può mostrare un altro prodotto
+        if (manualForm.value.barcode === barcode && res.data && res.data.product) {
+          // Aggiorna solo i campi ancora vuoti
+          if (!manualForm.value.image_url && res.data.product.image_url) {
             manualForm.value.image_url = res.data.product.image_url
           }
-          if (!props.initialForm.name && res.data.product.name) {
+          if (!manualForm.value.name && res.data.product.name) {
             manualForm.value.name = res.data.product.name
           }
         }
@@ -145,65 +152,70 @@ watch(() => props.modelValue, async (v) => {
   }
 })
 
-function scheduleBarcodeLookup() {
-  if (!manualForm.value.barcode) {
-    manualFormLoading.value = false
-    return
-  }
-
-  if (activeBarcodeLookup) {
-    return
-  }
-
+function handleBarcodeInput() {
   manualFormError.value = ''
-  manualFormLoading.value = true
-  clearTimeout(barcodeLookupTimer)
-  barcodeLookupTimer = setTimeout(() => cercaEAN(), 350)
+  productNotFound.value = false
+
+  // Gli altri codici potrebbero essere incompleti: li cerca l'utente con il pulsante
+  if (isValidEan13(manualForm.value.barcode.trim())) {
+    cercaEAN()
+  }
 }
 
 async function cercaEAN() {
-  if (barcodeLookupTimer) {
-    clearTimeout(barcodeLookupTimer)
-    barcodeLookupTimer = null
-  }
-
   const barcode = manualForm.value.barcode.trim()
   if (!barcode) {
     manualFormError.value = 'Inserisci un codice a barre.'
-    manualFormLoading.value = false
     return
   }
 
-  if (activeBarcodeLookup === barcode && manualFormLoading.value) {
+  if (activeBarcodeLookup === barcode) {
     return
   }
 
+  manualForm.value.barcode = barcode
   manualFormError.value = ''
+  productNotFound.value = false
   manualFormLoading.value = true
-  manualProductFound.value = false
   activeBarcodeLookup = barcode
 
   try {
     const res = await axios.get(`/product/${encodeURIComponent(barcode)}`)
-    if (res.data && res.data.product) {
+    // Nel frattempo la modale può essere stata chiusa e riaperta
+    if (activeBarcodeLookup !== barcode) {
+      return
+    }
+
+    if (res.data?.not_found) {
+      productNotFound.value = true
+    } else if (res.data?.product) {
       manualForm.value.name = res.data.product.name || ''
       manualForm.value.image_url = res.data.product.image_url || ''
       manualForm.value.rating = res.data.rating || ''
+      savedRating.value = res.data.rating || ''
       currentRatingId.value = res.data.rating_id ?? null
-      manualProductFound.value = true
       manualStep.value = res.data.rating ? 'readonly' : 'dati'
     } else {
       manualStep.value = 'errore'
     }
   } catch (e) {
+    if (activeBarcodeLookup !== barcode) {
+      return
+    }
     setManualLookupError(e)
     manualStep.value = 'errore'
   } finally {
     if (activeBarcodeLookup === barcode) {
       activeBarcodeLookup = null
+      manualFormLoading.value = false
     }
-    manualFormLoading.value = false
   }
+}
+
+function addMissingProduct() {
+  manualForm.value = { barcode: manualForm.value.barcode, name: '', image_url: '', rating: '' }
+  currentRatingId.value = null
+  manualStep.value = 'dati'
 }
 
 async function updateImageUrl() {
@@ -326,10 +338,14 @@ async function removeRating() {
   if (!currentRatingId.value) return
   manualFormError.value = ''
   manualFormLoading.value = true
+  const removed = { barcode: manualForm.value.barcode, value: savedRating.value }
   try {
     await axios.delete(`/api/rate/${currentRatingId.value}`)
     emit('saved')
     show.value = false
+    showNotification('Valutazione rimossa', 'success', {
+      action: { label: 'Annulla', handler: () => restoreRating(removed) },
+    })
   } catch (e) {
     if (e.response && e.response.data && (e.response.data.message || e.response.data.error)) {
       manualFormError.value = e.response.data.message || e.response.data.error
@@ -338,6 +354,16 @@ async function removeRating() {
     }
   } finally {
     manualFormLoading.value = false
+  }
+}
+
+async function restoreRating(removed) {
+  try {
+    await axios.post('/rate', removed)
+    emit('saved')
+    showNotification('Valutazione ripristinata')
+  } catch (e) {
+    showNotification('Non è stato possibile ripristinare la valutazione', 'error')
   }
 }
 
@@ -366,6 +392,7 @@ async function submitManualForm() {
     })
     emit('saved')
     show.value = false
+    showNotification('Valutazione salvata!')
   } catch (e) {
     // Mostra messaggio dettagliato se disponibile
     if (e.response && e.response.data && (e.response.data.message || e.response.data.error)) {
@@ -400,25 +427,34 @@ async function submitManualForm() {
         leave-from-class="opacity-100 translate-y-0 sm:scale-100"
         leave-to-class="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
       >
-        <div class="app-modal-content sm:max-w-lg p-6 sm:p-7">
-      <button @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
+        <div role="dialog" aria-modal="true" aria-label="Valutazione prodotto" class="app-modal-content sm:max-w-lg p-6 sm:p-7">
+      <button type="button" aria-label="Chiudi" @click="show = false" class="app-icon-btn absolute right-4 top-4">✖</button>
       <div class="mb-5 pr-10">
-        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary-600">Valutazione prodotto</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-accent">Valutazione prodotto</p>
       </div>
       <form v-if="manualStep === 'ean'" @submit.prevent="cercaEAN" class="flex flex-col gap-3">
         <input
           v-model="manualForm.barcode"
           type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-label="Codice a barre"
           placeholder="EAN (barcode)"
           class="app-input"
           required
           autofocus
           ref="eanInputRef"
-          @input="scheduleBarcodeLookup"
+          :readonly="manualFormLoading"
+          @input="handleBarcodeInput"
         />
-<button type="submit" :disabled="manualFormLoading || !manualForm.barcode" class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
-  Cerca prodotto
-</button>
+        <button type="submit" :disabled="manualFormLoading || !manualForm.barcode" class="app-button-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
+          {{ manualFormLoading ? 'Cerco…' : 'Cerca prodotto' }}
+        </button>
+        <div v-if="productNotFound" role="status" data-test="product-not-found" class="flex flex-col gap-3">
+          <p class="text-sm text-soft">Nessun prodotto con questo codice. Controlla di averlo scritto bene, oppure aggiungilo tu.</p>
+          <button type="button" class="app-button-secondary w-full" @click="addMissingProduct">Aggiungi prodotto</button>
+        </div>
         <p v-if="manualFormError" class="app-error-text">{{ manualFormError }}</p>
       </form>
       <div v-else-if="manualStep === 'readonly'" class="flex flex-col gap-4" data-test="readonly-product-view">
@@ -511,6 +547,7 @@ async function submitManualForm() {
             @change="handleCameraCapture"
           />
         </div>
+        <p v-if="!manualForm.name && !manualFormLoading" class="text-sm text-soft">Nome non disponibile su OpenFoodFacts: inseriscilo per salvare.</p>
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"
@@ -523,7 +560,7 @@ async function submitManualForm() {
         />
       </div>
       <div v-else-if="manualStep === 'errore'" class="flex flex-col gap-3">
-        <p class="app-error-text">Prodotto non trovato su OpenFoodFacts. Inserisci i dati manualmente.</p>
+        <p class="app-error-text">Non è stato possibile recuperare il prodotto. Inserisci i dati manualmente.</p>
         <RatingSelectForm
           v-model:name="manualForm.name"
           v-model:rating="manualForm.rating"

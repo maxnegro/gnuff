@@ -15,6 +15,7 @@ const allLists = computed(() => {
         return true;
     });
 });
+const pendingInvitations = computed(() => page.props.pending_invitations_count || 0);
 const activeList = computed(() => page.props.active_list || null);
 const activeListId = ref(activeList.value ? activeList.value.id : null);
 
@@ -29,6 +30,8 @@ watch(
 
 // Aggiorna la lista attiva lato server e aggiorna la pagina
 async function changeActiveList(listId) {
+    // Un eventuale "Annulla" ancora visibile agirebbe sulla nuova lista
+    clearToast();
     router.post(`/lists/${listId}/active`, {}, {
         preserveScroll: true,
         onSuccess: () => {
@@ -38,12 +41,16 @@ async function changeActiveList(listId) {
     });
 }
 import { onBeforeUnmount } from 'vue';
+import AppToast from '@/Components/AppToast.vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import Modal from '@/Components/Modal.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
+import { useToast } from '@/composables/useToast';
+
+const { clear: clearToast } = useToast();
 
 const showListSheet = ref(false);
 const navProgress = ref(0);
@@ -87,6 +94,7 @@ function selectMobileList(listId) {
 
 <template>
     <div class="app-shell">
+        <AppToast />
         <div
             v-if="isNavigating"
             class="app-progress-bar"
@@ -117,6 +125,7 @@ function selectMobileList(listId) {
                                 :active="route().current(item.routeName)"
                             >
                                 {{ item.label }}
+                                <span v-if="item.routeName === 'lists.index' && pendingInvitations" class="app-badge ms-2" :aria-label="`${pendingInvitations} inviti in attesa`">{{ pendingInvitations }}</span>
                             </NavLink>
                         </div>
                     </div>
@@ -143,10 +152,10 @@ function selectMobileList(listId) {
 
                                 <template #content>
                                     <DropdownLink :href="route('profile.edit')">
-                                        Profile
+                                        Profilo
                                     </DropdownLink>
                                     <DropdownLink :href="route('logout')" method="post" as="button">
-                                        Log Out
+                                        Esci
                                     </DropdownLink>
                                 </template>
                             </Dropdown>
@@ -179,10 +188,10 @@ function selectMobileList(listId) {
 
                             <template #content>
                                 <DropdownLink :href="route('profile.edit')">
-                                    Profile
+                                    Profilo
                                 </DropdownLink>
                                 <DropdownLink :href="route('logout')" method="post" as="button">
-                                    Log Out
+                                    Esci
                                 </DropdownLink>
                             </template>
                         </Dropdown>
@@ -252,7 +261,10 @@ function selectMobileList(listId) {
                 :class="{ 'app-bottom-nav-item--active': route().current(item.routeName) }"
             >
                 <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
-                <span>{{ item.label }}</span>
+                <span>
+                    {{ item.label }}
+                    <span v-if="item.routeName === 'lists.index' && pendingInvitations" class="app-badge" data-test="invitations-badge" :aria-label="`${pendingInvitations} inviti in attesa`">{{ pendingInvitations }}</span>
+                </span>
             </Link>
         </nav>
     </div>

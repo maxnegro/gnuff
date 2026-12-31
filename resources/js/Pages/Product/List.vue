@@ -1,7 +1,6 @@
 <template>
   <div class="app-page-stack space-y-6">
-    <AppToast />
-
+    <Head title="Prodotti" />
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 class="app-page-title">Prodotti</h1></div>
       <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
@@ -81,6 +80,7 @@
           </div>
         </div>
       </div>
+      <p v-else-if="loading" role="status" class="app-empty-state text-center text-soft">Caricamento prodotti…</p>
       <div v-else class="app-empty-state text-center text-soft">
         <div class="mb-3 text-4xl" aria-hidden="true">📦</div>
         <p class="text-base font-medium text-app">Nessun prodotto trovato.</p>
@@ -101,7 +101,6 @@
 <script setup>
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
 import ProductImage from '@/Components/ProductImage.vue';
-import AppToast from '@/Components/AppToast.vue';
 import { useToast } from '@/composables/useToast';
 
 const { show: showNotification } = useToast();
@@ -112,10 +111,6 @@ const showProductModal = ref(false);
 const modalStep = ref('ean');
 const modalForm = ref({ barcode: '', name: '', image_url: '', rating: '' });
 const modalRatingId = ref(null);
-
-function handleImageError(e) {
-  e.target.src = placeholder;
-}
 
 function openEditModal(product) {
   modalForm.value = {
@@ -140,7 +135,7 @@ defineOptions({ layout: AuthenticatedLayout });
 
 import { ref, computed, watch } from 'vue';
 import axios from 'axios';
-import { usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 
 
 const page = usePage();
@@ -150,6 +145,7 @@ const products = ref([]);
 const search = ref('');
 const sort = ref({ field: 'name', direction: 'asc' });
 const ratings = ref({});
+const loading = ref(false);
 const showAll = ref(false); // default: solo con valutazione
 
 const sortOptions = [
@@ -157,38 +153,41 @@ const sortOptions = [
   { value: 'barcode', label: 'Barcode' },
   { value: 'rating', label: 'Valore' },
 ];
+// L'API restituisce al massimo 100 elementi per pagina
+async function fetchAllPages(url) {
+  const items = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const { data } = await axios.get(page === 1 ? url : `${url}&page=${page}`);
+    items.push(...data.data);
+    lastPage = data.last_page ?? 1;
+    page++;
+  } while (page <= lastPage);
+  return items;
+}
+
 const fetchProducts = async () => {
-  // console.log('fetchProducts chiamata, activeListId:', activeListId.value);
   if (!activeListId.value) {
-    console.log('Nessuna lista attiva, esco');
     products.value = [];
     ratings.value = {};
     return;
   }
+  loading.value = true;
   try {
     // Carica tutti i prodotti (senza filtro lista)
-    const pres = await axios.get(`/api/products?per_page=100`);
-    // console.log('Risposta /api/products:', pres.data);
-    // Adatta qui se la struttura non è pres.data.data
-    if (Array.isArray(pres.data)) {
-      products.value = pres.data;
-    } else if (Array.isArray(pres.data.data)) {
-      products.value = pres.data.data;
-    } else if (pres.data && pres.data.products) {
-      products.value = pres.data.products;
-    } else {
-      products.value = [];
-    }
-    // console.log('Prodotti caricati:', products.value);
+    products.value = await fetchAllPages('/api/products?per_page=100');
     // Carica tutti i rating dell'utente per la lista attiva
-    const res = await axios.get(`/api/ratings?per_page=100&list_id=${activeListId.value}`);
+    const allRatings = await fetchAllPages(`/api/ratings?per_page=100&list_id=${activeListId.value}`);
     ratings.value = {};
-    res.data.data.forEach(r => {
+    allRatings.forEach(r => {
       if (r.product && r.rating) ratings.value[r.product.id] = { id: r.id, value: r.rating };
     });
-    // console.log('Ratings caricati:', ratings.value);
   } catch (e) {
     console.error('Errore in fetchProducts:', e);
+    showNotification('Impossibile caricare i prodotti. Riprova.', 'error');
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -228,21 +227,6 @@ function toggleShowAll() {
 
 function toggleSortDirection() {
   sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
-}
-
-function sortBy(field) {
-  if (sort.value.field === field) {
-    sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
-  } else {
-    sort.value.field = field;
-    sort.value.direction = 'asc';
-  }
-}
-
-async function rateProduct(product) {
-  const value = ratings.value[product.id];
-  if (!value) return;
-  await axios.post('/api/rate', { barcode: product.barcode, value });
 }
 
 

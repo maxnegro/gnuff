@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\RatingEnum;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Validation\ValidationException;
 
 class Rating extends Model
@@ -22,7 +23,10 @@ class Rating extends Model
         'rating' => RatingEnum::class,
     ];
 
-    public function rules()
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
     {
         return [
             'product_list_id' => 'required|integer',
@@ -32,12 +36,18 @@ class Rating extends Model
         ];
     }
 
-    public function product()
+    /**
+     * @return BelongsTo<Product, $this>
+     */
+    public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
-    public function productList()
+    /**
+     * @return BelongsTo<ProductList, $this>
+     */
+    public function productList(): BelongsTo
     {
         return $this->belongsTo(ProductList::class);
     }
@@ -55,7 +65,7 @@ class Rating extends Model
         return parent::save($options);
     }
 
-    private function validate()
+    private function validate(): bool
     {
         $validator = \Illuminate\Support\Facades\Validator::make($this->attributes, $this->rules());
         if ($validator->fails()) {

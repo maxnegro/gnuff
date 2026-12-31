@@ -58,9 +58,53 @@ const ProductRatingModalStub = defineComponent({
     `,
 });
 
+vi.mock('@/Components/SythosBarcodeReader.vue', () => ({
+    __esModule: true,
+    default: defineComponent({
+        name: 'SythosBarcodeReader',
+        emits: ['result', 'error'],
+        template: '<div data-test="sythos-reader" />',
+    }),
+}));
+
+const getUserMedia = vi.fn();
+
 describe('Scanner page', () => {
     beforeEach(() => {
         resetTestState();
+        localStorage.clear();
+        getUserMedia.mockReset();
+        getUserMedia.mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] });
+        Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
+    });
+
+    it('mostra un messaggio e permette l inserimento manuale se la fotocamera è negata', async () => {
+        getUserMedia.mockRejectedValue(Object.assign(new Error('denied'), { name: 'NotAllowedError' }));
+        const wrapper = mount(ScannerPage, {
+            global: { stubs: { ProductRatingModal: ProductRatingModalStub } },
+        });
+        await flushPromises();
+
+        expect(wrapper.get('[data-test="camera-error"]').text()).toContain('Consenti l\'accesso');
+        expect(wrapper.find('[data-test="torch-state"]').exists()).toBe(false);
+
+        await wrapper.get('[data-test="manual-entry"]').trigger('click');
+        expect(wrapper.get('[data-test="modal-step"]').text()).toBe('ean');
+    });
+
+    it('passa al lettore Sythos e ricorda la scelta', async () => {
+        const options = { global: { stubs: { ProductRatingModal: ProductRatingModalStub } } };
+        const wrapper = mount(ScannerPage, options);
+        await flushPromises();
+        expect(wrapper.find('[data-test="torch-state"]').exists()).toBe(true);
+
+        await wrapper.get('[data-test="engine"]').setValue('sythos');
+        await vi.waitFor(() => expect(wrapper.find('[data-test="sythos-reader"]').exists()).toBe(true));
+        expect(wrapper.find('[data-test="torch-state"]').exists()).toBe(false);
+
+        const reopened = mount(ScannerPage, options);
+        await flushPromises();
+        expect(reopened.get('[data-test="engine"]').element.value).toBe('sythos');
     });
 
     it('attiva torcia e pausa scanner dai controlli UI', async () => {
@@ -71,6 +115,8 @@ describe('Scanner page', () => {
                 },
             },
         });
+
+        await flushPromises();
 
         expect(wrapper.get('[data-test="torch-state"]').text()).toBe('off');
         expect(wrapper.text()).toContain('⏸️ Pausa');
@@ -102,6 +148,7 @@ describe('Scanner page', () => {
             },
         });
 
+        await flushPromises();
         await wrapper.get('[data-test="emit-valid"]').trigger('click');
         await flushPromises();
 

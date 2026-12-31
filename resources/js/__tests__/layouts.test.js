@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
+import { useToast } from '@/composables/useToast';
 import { inertiaRouter, resetTestState, setPageProps } from '@/__tests__/setup.js';
 
 describe('layout principali', () => {
@@ -92,6 +93,26 @@ describe('layout principali', () => {
             {},
             expect.objectContaining({ preserveScroll: true }),
         );
+    });
+
+    it('chiude il messaggio con Annulla quando cambia la lista attiva', async () => {
+        const wrapper = mount(AuthenticatedLayout);
+        useToast().show('Valutazione rimossa', 'success', { action: { label: 'Annulla', handler: () => {} } });
+        await wrapper.vm.$nextTick();
+        expect(wrapper.get('[role="status"]').text()).toContain('Valutazione rimossa');
+
+        await wrapper.get('select').trigger('change');
+
+        expect(useToast().message.value).toBeNull();
+    });
+
+    it('segnala gli inviti in attesa nella navigazione', () => {
+        setPageProps({ pending_invitations_count: 2 });
+
+        const wrapper = mount(AuthenticatedLayout);
+
+        expect(wrapper.findAll('[data-test="invitations-badge"]')).toHaveLength(1);
+        expect(wrapper.get('[data-test="invitations-badge"]').text()).toBe('2');
     });
 
     it('renderizza il contenitore guest con lo slot centrale', () => {

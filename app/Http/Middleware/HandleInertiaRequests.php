@@ -36,29 +36,23 @@ class HandleInertiaRequests extends Middleware
             ],
             // Props globali per tutte le pagine
             'owned' => fn () => $request->user()
-                ? $request->user()->ownedProductLists()->with(['users', 'products'])->get()
+                ? $request->user()->ownedProductLists
                 : [],
             'shared' => fn () => $request->user()
-                ? $request->user()->sharedProductLists()->with(['users', 'products', 'owner'])->get()
+                ? $request->user()->sharedProductLists
                 : [],
+            'pending_invitations_count' => fn () => $request->user()?->invitedProductLists()->count() ?? 0,
             'active_list' => function () use ($request) {
                 if (! $request->user()) {
                     return null;
                 }
 
-                $all = $request->user()->ownedProductLists->concat($request->user()->sharedProductLists);
                 $sessionListId = $request->session()->get('active_list_id');
-                $active = $sessionListId ? $all->firstWhere('id', $sessionListId) : null;
+                $active = $request->user()->resolveActiveProductList($sessionListId);
 
-                // Auto-inizializza la sessione se active_list_id non è impostata o non è più valida
-                if (! $active) {
-                    $active = $all->firstWhere('id', $request->user()->selected_list_id)
-                        ?? $all->firstWhere(fn ($l) => strtolower($l->name) === 'default')
-                        ?? $all->first();
-
-                    if ($active) {
-                        $request->session()->put('active_list_id', $active->id);
-                    }
+                // Riallinea la sessione se active_list_id manca o non è più accessibile
+                if ($active && $active->id !== $sessionListId) {
+                    $request->session()->put('active_list_id', $active->id);
                 }
 
                 return $active;

@@ -6,6 +6,9 @@ use App\Models\ProductList;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * @extends Factory<ProductList>
+ */
 class ProductListFactory extends Factory
 {
     protected $model = ProductList::class;

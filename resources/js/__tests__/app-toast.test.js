@@ -68,4 +68,28 @@ describe('AppToast', () => {
 
         expect(wrapper.find('[aria-live="polite"]').exists()).toBe(true);
     });
+
+    it('esegue l azione una sola volta e chiude il messaggio', async () => {
+        const wrapper = mount(AppToast);
+        const handler = vi.fn();
+
+        useToast().show('Valutazione rimossa', 'success', { action: { label: 'Annulla', handler } });
+        await wrapper.vm.$nextTick();
+        vi.advanceTimersByTime(5000);
+        await wrapper.get('[data-test="toast-action"]').trigger('click');
+
+        expect(handler).toHaveBeenCalledOnce();
+        expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    });
+
+    it('non mostra l azione di un messaggio precedente', async () => {
+        const wrapper = mount(AppToast);
+        const { show } = useToast();
+
+        show('Valutazione rimossa', 'success', { action: { label: 'Annulla', handler: vi.fn() } });
+        show('Lista creata!');
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.find('[data-test="toast-action"]').exists()).toBe(false);
+    });
 });

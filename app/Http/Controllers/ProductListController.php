@@ -7,68 +7,21 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
 class ProductListController extends Controller
 {
-    private ?string $requestId = null;
-
-    private function getRequestId(): string
-    {
-        if ($this->requestId) {
-            return $this->requestId;
-        }
-
-        $incoming = request()->headers->get('X-Request-Id');
-        $this->requestId = is_string($incoming) && $incoming !== ''
-            ? $incoming
-            : (string) str()->uuid();
-
-        return $this->requestId;
-    }
-
-    private function errorResponse(string $code, string $message, int $status, array $details = []): JsonResponse
-    {
-        return response()->json([
-            'success' => false,
-            'code' => $code,
-            'message' => $message,
-            'error' => $message,
-            'request_id' => $this->getRequestId(),
-            'details' => $details,
-        ], $status);
-    }
-
-    private function resolveActiveList(Collection $all, ?int $selectedListId): ?ProductList
-    {
-        if ($selectedListId) {
-            $active = $all->firstWhere('id', $selectedListId);
-            if ($active) {
-                return $active;
-            }
-        }
-
-        $active = $all->firstWhere(fn ($list) => strtolower($list->name) === 'default');
-        if ($active) {
-            return $active;
-        }
-
-        return $all->first();
-    }
-
     // API: restituisce lista attiva e tutte le liste dell'utente
     public function activeAndAll(Request $request): JsonResponse
     {
         try {
             $user = Auth::user();
-            $owned = $user->ownedProductLists()->get();
-            $shared = $user->sharedProductLists()->get();
-            $all = $owned->concat($shared)->unique('id')->values();
-            $active = $this->resolveActiveList($all, $user->selected_list_id);
+            $all = $user->accessibleProductLists();
+            $active = $user->resolveActiveProductList();
 
             // Aggiorna la sessione se necessario
             if ($active) {
@@ -97,15 +50,9 @@ class ProductListController extends Controller
     // Imposta la lista attiva nella sessione
     public function setActive(Request $request, ProductList $productList): RedirectResponse
     {
-        // Carica la relazione users per evitare problemi di lazy loading
-        $productList->load('users');
+        $this->authorize('view', $productList);
+
         $user = Auth::user();
-        $userId = $user->id;
-        $isOwner = $productList->owner_id == $userId;
-        $isMember = $productList->users->contains($userId);
-        if (! $isOwner && ! $isMember) {
-            abort(403, 'Non autorizzato');
-        }
         $request->session()->put('active_list_id', $productList->id);
         // Persisti la selezione anche dopo il logout
         $user->selected_list_id = $productList->id;
@@ -117,11 +64,15 @@ class ProductListController extends Controller
     public function index(): InertiaResponse
     {
         $user = Auth::user();
-        $owned = $user->ownedProductLists()->with(['users', 'products'])->get();
-        $shared = $user->sharedProductLists()->with(['users', 'products', 'owner'])->get();
-        $all = $owned->concat($shared)->unique('id')->values();
-        $active = $this->resolveActiveList($all, $user->selected_list_id);
-        $invitations = []; // Da implementare: inviti ricevuti
+        $owned = $user->ownedProductLists()->with(['users:id,name', 'products', 'invitedUsers:id,email'])->get();
+        $shared = $user->sharedProductLists()->with(['users:id,name', 'products'])->get();
+        $active = $user->resolveActiveProductList();
+        $invitations = $user->invitedProductLists()->with('owner:id,name')->get()
+            ->map(fn (ProductList $list): array => [
+                'list_id' => $list->id,
+                'list_name' => $list->name,
+                'owner_name' => $list->owner?->name,
+            ]);
 
         return Inertia::render('ProductList/Index', [
             'owned' => $owned,
@@ -161,33 +112,72 @@ class ProductListController extends Controller
         return redirect()->back();
     }
 
-    // Invito utente (mock, da implementare logica inviti reali)
     public function invite(Request $request, ProductList $productList): RedirectResponse
     {
         $this->authorize('update', $productList);
-        $request->validate(['email' => 'required|email']);
-        $user = User::where('email', $request->email)->first();
-        if (! $user) {
-            return redirect()->back()->withErrors(['email' => 'Utente non trovato']);
+        $request->validate(['email' => 'required|string|email']);
+
+        $user = User::where('email', $request->string('email')->lower())->first();
+
+        $error = match (true) {
+            ! $user => 'Utente non trovato',
+            $user->canAccessProductList($productList->id) => 'L\'utente fa già parte della lista',
+            $productList->invitedUsers()->whereKey($user->id)->exists() => 'L\'utente è già stato invitato',
+            default => null,
+        };
+
+        if ($error !== null) {
+            return redirect()->back()->withErrors(['email' => $error]);
         }
-        // Qui andrebbe creata una entry invito, per ora aggiunge direttamente
-        $productList->users()->syncWithoutDetaching($user->id);
+
+        $productList->invitedUsers()->syncWithoutDetaching([$user->id]);
 
         return redirect()->back();
     }
 
-    // Accetta invito (mock)
-    public function acceptInvite(Request $request, ProductList $productList): RedirectResponse
+    public function withdrawInvite(ProductList $productList, User $user): RedirectResponse
     {
-        $productList->users()->syncWithoutDetaching(Auth::id());
+        $this->authorize('update', $productList);
+
+        // Se nel frattempo l'invitato ha risposto non c'è nulla da ritirare: la pagina ricaricata lo mostra
+        $productList->invitedUsers()->detach([$user->id]);
 
         return redirect()->back();
     }
 
-    // Rifiuta invito (mock)
-    public function declineInvite(Request $request, ProductList $productList): RedirectResponse
+    /**
+     * Rimuove un membro, oppure fa uscire dalla lista l'utente corrente.
+     */
+    public function removeMember(ProductList $productList, User $user): RedirectResponse
     {
-        // Qui si eliminerebbe l'invito
+        $this->authorize('removeMember', [$productList, $user]);
+        $productList->users()->detach([$user->id]);
+
         return redirect()->back();
+    }
+
+    public function acceptInvite(ProductList $productList): RedirectResponse
+    {
+        DB::transaction(function () use ($productList): void {
+            $this->consumeInvitation($productList);
+            $productList->users()->syncWithoutDetaching([Auth::id()]);
+        });
+
+        return redirect()->back();
+    }
+
+    public function declineInvite(ProductList $productList): RedirectResponse
+    {
+        $this->consumeInvitation($productList);
+
+        return redirect()->back();
+    }
+
+    /**
+     * Elimina l'invito dell'utente corrente, o risponde 403 se non è stato invitato.
+     */
+    private function consumeInvitation(ProductList $productList): void
+    {
+        abort_unless($productList->invitedUsers()->detach([Auth::id()]) > 0, 403, 'Nessun invito per questa lista');
     }
 }

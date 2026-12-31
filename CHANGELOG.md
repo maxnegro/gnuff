@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.1.0] - 2026-12-31
+
+- fix(dev): asset di sviluppo raggiungibili dalla rete locale (4671e2e)
+- fix(scanner): pagina bianca aprendo lo scanner con la build (5f41db4)
+- fix(test): i test non cancellano più public/hot (091e778)
+- docs(ux): segna completata la base mobile (dad1649)
+- fix(ui): menu utente leggibile nel tema scuro e messaggi su sfondo pieno (82f2cbd)
+- fix(ui): angoli arrotondati dell'intestazione nel pannello Prodotti (d90fbef)
+- fix(ui): titolo in ogni pagina e mascotte leggera nella dashboard (8a748a1)
+- fix(ui): margini di sicurezza dell'iPhone e movimento ridotto (a1e33f5)
+- fix(ui): aree di tocco, campi e contrasto adatti al telefono (4013be7)
+- feat(ux): conferma le valutazioni e permette di annullarne la rimozione (ce4a5ca)
+- fix(ux): cerca il codice inserito a mano solo quando è completo (0bf1fb7)
+- feat(ux): apre la dashboard a chi ha già fatto l'accesso (3036593)
+- docs(ux): pianifica le correzioni rapide e il nuovo scanner (6dababe)
+- fix(scanner): lettura con Js_Barcode_Universal su sfondi reali (0447c3b)
+- feat(scanner): aggiunge il lettore Sythos in prova accanto a ZXing (030db23)
+- feat(liste): ritiro degli inviti, rimozione dei membri e uscita dalla lista (18a6b24)
+- feat(liste): inviti da accettare o rifiutare (3689d4b)
+- refactor: ricava i prodotti delle liste dalle valutazioni (c82a2c8)
+- feat(scanner): configura ZXing per i soli codici prodotto con TRY_HARDER (e03b429)
+- fix(security): rimuove l'eliminazione dei prodotti via HTTP (4561b09)
+- chore(deps): aggiorna le dipendenze PHP con vulnerabilità note (cfe65d6)
+- docs: riallinea README e documentazione API al codice (60db6d2)
+- fix(ux): scanner con fotocamera negata, elenco prodotti completo, messaggi (25c1f9f)
+- refactor: rimuove codice morto e duplicato, alleggerisce le props condivise (a7e3537)
+- fix: gestisce prodotti OpenFoodFacts senza nome e completa le immagini mancanti (c02847b)
+- fix(security): blocca SSRF e valida gli input che consumano risorse (b849c4e)
+- fix(security): autorizza l'accesso a liste e valutazioni (ca4b9fb)
+- chore: aggiunge Larastan (livello 7) e azzera le segnalazioni (9815f5a)
+- feat: update CHANGELOG.md for version 1.0.2 with new deployment scripts and entries (b9d94f4)
+
 ## [1.0.2] - 2026-11-30
 
 - feat: update deployment scripts to include development dependencies and prune after build (368a532)

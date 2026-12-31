@@ -17,50 +17,9 @@ use Inertia\Response as InertiaResponse;
 
 class ProductController extends Controller
 {
-    private ?string $requestId = null;
-
-    private function getRequestId(): string
-    {
-        if ($this->requestId) {
-            return $this->requestId;
-        }
-
-        $incoming = request()->headers->get('X-Request-Id');
-        $this->requestId = is_string($incoming) && $incoming !== ''
-            ? $incoming
-            : (string) str()->uuid();
-
-        return $this->requestId;
-    }
-
-    private function errorResponse(string $code, string $message, int $status, array $details = []): JsonResponse
-    {
-        return response()->json([
-            'success' => false,
-            'code' => $code,
-            'message' => $message,
-            // Compatibilità con frontend esistente che legge e.response.data.error
-            'error' => $message,
-            'request_id' => $this->getRequestId(),
-            'details' => $details,
-        ], $status);
-    }
-
-    private function productLookupErrorDetails(string $barcode, ?string $errorCode, ?int $retryAfter): array
-    {
-        $details = ['barcode' => $barcode];
-
-        if ($errorCode !== null) {
-            $details['error_code'] = $errorCode;
-        }
-
-        if ($retryAfter !== null && $retryAfter > 0) {
-            $details['retry_after'] = $retryAfter;
-        }
-
-        return $details;
-    }
-
+    /**
+     * @return array<int, mixed>
+     */
     private function imageUrlRules(): array
     {
         return [
@@ -107,17 +66,12 @@ class ProductController extends Controller
      */
     public function listPage(Request $request): InertiaResponse
     {
-        $user = auth()->user();
-        $activeListId = $request->session()->get('active_list_id');
-        $owned = $user->ownedProductLists()->get();
-        $shared = $user->sharedProductLists()->get();
-        $all = $owned->concat($shared)->unique('id')->values();
-        $activeList = $all->firstWhere('id', $activeListId) ?? $all->first();
+        $user = $request->user();
 
         return Inertia::render('Product/List', [
-            'active_list' => $activeList,
-            'owned' => $owned,
-            'shared' => $shared,
+            'active_list' => $user->resolveActiveProductList($request->session()->get('active_list_id')),
+            'owned' => $user->ownedProductLists,
+            'shared' => $user->sharedProductLists,
         ]);
     }
 
@@ -126,17 +80,19 @@ class ProductController extends Controller
      */
     public function apiIndex(Request $request): JsonResponse
     {
-        $perPage = $request->input('per_page', 100);
-        $listId = $request->input('list_id');
+        $perPage = $this->perPage($request, 100);
+        $listId = $request->integer('list_id');
 
         if ($listId) {
+            abort_unless($request->user()->canAccessProductList($listId), 403, 'Non autorizzato');
+
             // Prendi solo i prodotti associati alla lista
-            $products = ProductList::find($listId)?->products()->orderBy('name')->paginate($perPage);
+            $products = ProductList::whereKey($listId)->first()?->products()->orderBy('name')->orderBy('products.id')->paginate($perPage);
             if (! $products) {
                 return response()->json(['data' => []]);
             }
         } else {
-            $products = Product::orderBy('name')->paginate($perPage);
+            $products = Product::orderBy('name')->orderBy('id')->paginate($perPage);
         }
 
         return response()->json($products);
@@ -157,9 +113,11 @@ class ProductController extends Controller
                 }
             }
 
-            // Chiamata centralizzata tramite service
-            $apiResult = $openFoodFactsService->getProductByBarcode($barcode);
-            $apiStatus = $apiResult['status'];
+            // OpenFoodFacts serve solo se mancano dati locali
+            $isComplete = $product && $product->name && $product->image_url;
+            $apiResult = $isComplete
+                ? ['status' => 1, 'product' => null, 'error' => null]
+                : $openFoodFactsService->getProductByBarcode($barcode);
             $apiProduct = $apiResult['product'];
             $apiError = $apiResult['error'];
             $apiErrorCode = $apiResult['error_code'] ?? null;
@@ -193,9 +151,9 @@ class ProductController extends Controller
                     $apiProduct['image_url'] ?? $apiProduct['image_front_url'] ?? null,
                     $barcode
                 );
-                $fields['name'] = $product?->name ?? ($apiProduct['product_name'] ?? null);
+                $fields['name'] = $product->name ?? ($apiProduct['product_name'] ?? null);
                 $fields['image_url'] = $product
-                    ? ($imageCacheService->toStoragePath($product->image_url) ?? null)
+                    ? ($imageCacheService->toStoragePath($product->image_url) ?? $cachedApiImage)
                     : $cachedApiImage;
                 if ($product) {
                     $toUpdate = [];
@@ -208,8 +166,14 @@ class ProductController extends Controller
                     if (! empty($toUpdate)) {
                         $product->update($toUpdate);
                     }
-                } else {
+                } elseif ($fields['name']) {
                     $product = Product::create($fields);
+                } else {
+                    // Senza nome il prodotto non è salvabile: lo inserirà l'utente
+                    return response()->json([
+                        'product' => $fields,
+                        'rating' => null,
+                    ]);
                 }
             } elseif (! $product) {
                 // Prodotto non trovato né su DB né su OpenFoodFacts
@@ -225,7 +189,7 @@ class ProductController extends Controller
             }
 
             // Verifica se esiste già un rating per la lista attiva
-            $activeListId = session('active_list_id');
+            $activeListId = auth()->user()?->resolveActiveProductList(session('active_list_id'))?->id;
             $existingRating = $product->ratings()
                 ->where('product_list_id', $activeListId)
                 ->first();
@@ -259,7 +223,7 @@ class ProductController extends Controller
             }
 
             $validated = $request->validate([
-                'barcode' => 'required',
+                'barcode' => ['required', 'string', 'regex:/\A'.Product::BARCODE_PATTERN.'\z/'],
                 'name' => 'required|string|max:255',
                 'image_url' => $this->imageUrlRules(),
             ]);
@@ -312,13 +276,6 @@ class ProductController extends Controller
                 500
             );
         }
-    }
-
-    public function edit(Product $product): InertiaResponse
-    {
-        return Inertia::render('Product/Edit', [
-            'product' => $product,
-        ]);
     }
 
     public function update(Request $request, string $barcode, ProductImageCacheService $imageCacheService): JsonResponse
@@ -405,15 +362,6 @@ class ProductController extends Controller
                 ['barcode' => $barcode]
             );
         }
-    }
-
-    public function destroy(Product $product): JsonResponse
-    {
-        $product->delete();
-
-        return response()->json([
-            'success' => true,
-        ]);
     }
 
     public function updateImage(
@@ -523,12 +471,6 @@ class ProductController extends Controller
             // Ottenere le dimensioni
             $width = imagesx($image);
             $height = imagesy($image);
-
-            if ($width === false || $height === false || $width <= 0 || $height <= 0) {
-                imagedestroy($image);
-
-                return null;
-            }
 
             // Creare una nuova immagine True Color (senza metadati)
             $normalized = imagecreatetruecolor($width, $height);

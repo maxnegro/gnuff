@@ -26,7 +26,7 @@ Browser → Inertia.js (Vue 3) → Laravel Controller → Eloquent Model → Dat
 Browser → REST API (Sanctum)   → Laravel Controller → Eloquent Model → Database
 ```
 
-La funzionalità centrale è la gestione di **liste di prodotti** con **valutazioni**. Un utente possiede liste di prodotti, ogni prodotto in una lista riceve una valutazione (`gnuf|ok|meh|bleah`).
+La funzionalità centrale è la gestione di **liste di prodotti** con **valutazioni**. Un utente possiede liste di prodotti, ogni prodotto in una lista riceve una valutazione (`gnuf|ok|meh|bleah`). Un prodotto appartiene a una lista **solo se vi è stato valutato**: `ProductList::products()` passa dalla tabella `ratings`.
 
 ---
 
@@ -42,6 +42,7 @@ La funzionalità centrale è la gestione di **liste di prodotti** con **valutazi
 | Cache | Redis (produzione) / Array (test) | — |
 | Testing | PHPUnit | v12 |
 | Frontend testing | Vitest | — |
+| Analisi statica | Larastan (PHPStan) | v3 |
 | Formatter | Laravel Pint | v1 |
 
 ---
@@ -54,7 +55,7 @@ app/
     RatingEnum.php              # Enumerazione valutazioni
   Http/
     Controllers/
-      Controller.php            # Base controller
+      Controller.php            # Base controller (errorResponse, perPage)
       DashboardController.php   # Dashboard homepage
       ProductController.php     # CRUD prodotti + upload immagine
       ProductListController.php # CRUD liste + condivisione
@@ -74,13 +75,13 @@ app/
     Rating.php                  # Valutazione
   Policies/
     ProductListPolicy.php       # Autorizzazioni liste
+    RatingPolicy.php            # Autorizzazioni valutazioni
   Providers/
     AppServiceProvider.php      # Rate limiter, Vite config
-    RouteServiceProvider.php    # Mapping route API+web
-    AuthServiceProvider.php     # Policy mapping
   Services/
     OpenFoodFactsService.php    # Integrazione API esterna
     ProductImageCacheService.php # Cache immagini remote
+    RemoteHostResolver.php      # Verifica host pubblici (anti-SSRF)
 
 database/
   factories/                    # (vuoto - non usati)
@@ -89,7 +90,6 @@ database/
     2025_04_19_100000_create_products_table.php
     2025_04_19_100001_create_product_lists_table.php
     2025_04_19_100002_create_product_list_user_table.php
-    2025_04_19_100003_create_product_list_product_table.php
     2025_04_19_100004_safe_ratings_to_lists.php
     (migrazioni Breeze...)
 
@@ -106,16 +106,15 @@ resources/js/
     Auth/                       # Pagine autenticazione Breeze
   Components/                   # Componenti riutilizzabili
     ProductRatingModal.vue      # Modale valutazione prodotto
-    RatingSelector.vue          # Selettore valutazione
     ProductPreviewCard.vue
-    ProductScanner.vue
-    BarcodeScanner.vue
+    SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
     ImageCropModal.vue
   composables/
     useImageCropper.ts          # Logica crop immagini
   utils/
     imageFileValidation.ts
     imageConverter.ts
+    barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
 
 routes/
   web.php                       # Route Inertia + web
@@ -160,9 +159,16 @@ Il concetto di "lista attiva" è centrale. Viene risolta in questo ordine:
 3. Lista con nome `"Default"`
 4. Prima lista disponibile
 
-La risoluzione avviene in `HandleInertiaRequests.php` (props condivisi) e in `ProductListController::resolveActiveList()`.
+La risoluzione è centralizzata in `User::resolveActiveProductList()` e considera solo le liste accessibili all'utente (possedute o condivise): un `active_list_id` di sessione non più valido viene ignorato. Non leggere mai `session('active_list_id')` direttamente per filtrare i dati.
 
-### 3. Storage immagini
+### 3. Autorizzazioni
+
+- `ProductListPolicy`: `view` per proprietario e membri, `update`/`delete` solo per il proprietario, `removeMember` per il proprietario o per il membro che esce.
+- Gli inviti in attesa stanno in `product_list_invitations` e non danno accesso: l'utente entra in `product_list_user` solo quando accetta.
+- `RatingPolicy`: `update`/`delete` per chi ha accesso alla lista della valutazione.
+- Un `list_id` ricevuto dal client va sempre verificato con `User::canAccessProductList()`.
+
+### 4. Storage immagini
 
 Le immagini prodotto sono salvate su disco `public` con path bilanciato:
 
@@ -172,7 +178,11 @@ storage/app/public/products/{sha1(barcode)[0-2]}/{sha1(barcode)[2-4]}/{barcode}-
 
 Il prefisso `/storage/` rende le immagini accessibili via URL pubblico.
 
-### 4. Enumerazioni
+Gli URL remoti passano sempre da `ProductImageCacheService::cacheRemoteImage()`, che accetta solo host con IP pubblico (`RemoteHostResolver`), verifica ogni redirect e limita il download a 10 MB. Non usare `Http::get()` diretto su URL forniti dagli utenti. Nei test `RemoteHostResolver` è sostituito da un mock in `tests/TestCase.php`.
+
+I barcode in ingresso devono rispettare `Product::BARCODE_PATTERN`, perché finiscono nel percorso dei file.
+
+### 5. Enumerazioni
 
 Usa PHP 8.1+ `enum` per valori vincolati. Esempio: `RatingEnum` con valori `gnuf|ok|meh|bleah`.
 
@@ -338,6 +348,17 @@ La logica condivisa frontend va in `resources/js/composables/`. Esempio: `useIma
 
 ---
 
+### Lettori di codici a barre
+
+La pagina Scanner offre due lettori, selezionabili dall'utente e ricordati nel browser:
+
+- **ZXing** (predefinito): `@teckel/vue-barcode-reader`, configurato da `utils/barcodeReader.js`.
+- **Js_Barcode_Universal**: `SythosBarcodeReader.vue`, basato su `@sythos/js_barcode_universal`. La libreria decodifica solo i pixel, quindi fotocamera, torcia e ciclo dei fotogrammi sono nel componente. Analizza un ritaglio diverso a ogni fotogramma (uno ruotato, per i codici verticali) e accetta un codice solo dopo due letture uguali. Non usa `profile: 'camera'`, consigliato dalla guida della libreria: nella 1.6.15 scarta i codici EAN quando lo sfondo ai bordi dell'immagine è scuro. La versione è bloccata: a ogni aggiornamento va riprovata la lettura.
+
+Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing.
+
+---
+
 ## Testing
 
 ### Eseguire i test
@@ -352,6 +373,14 @@ vendor/bin/sail artisan test --filter=ProductImageUpdateTest
 # Con copertura
 vendor/bin/sail artisan test --coverage
 ```
+
+### Analisi statica
+
+```bash
+vendor/bin/sail bin phpstan analyse --memory-limit=1G
+```
+
+La configurazione è in `phpstan.neon` (livello 7) e l'obiettivo è **0 segnalazioni**: correggi la causa, senza baseline né `@phpstan-ignore`.
 
 ### Struttura test
 

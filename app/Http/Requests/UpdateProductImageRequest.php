@@ -7,6 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProductImageRequest extends FormRequest
 {
+    private const int MAX_PIXELS = 25_000_000;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -62,6 +64,14 @@ class UpdateProductImageRequest extends FormRequest
                     $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
                     if (! in_array($mimeType, $allowedMimes, true)) {
                         $fail('The '.$attribute.' must be a JPEG, PNG, or WebP image. Detected: '.$mimeType);
+
+                        return;
+                    }
+
+                    // Un file piccolo può dichiarare dimensioni enormi ed esaurire la memoria in decodifica
+                    $size = @getimagesizefromstring($decodedImage);
+                    if ($size === false || $size[0] * $size[1] > self::MAX_PIXELS) {
+                        $fail('The '.$attribute.' must be a valid image of at most 25 megapixels.');
                     }
                 },
             ],
