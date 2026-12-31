@@ -19,7 +19,10 @@ describe('SythosBarcodeReader', () => {
         vi.spyOn(HTMLVideoElement.prototype, 'videoHeight', 'get').mockReturnValue(720);
     });
 
-    afterEach(() => vi.restoreAllMocks());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
 
     it('legge un EAN-13 dal fotogramma e spegne la fotocamera allo smontaggio', async () => {
         const frame = toImageData(encode('8002885005110', { format: 'ean13' }), { scale: 4, margin: 12 });
@@ -38,6 +41,7 @@ describe('SythosBarcodeReader', () => {
     });
 
     it('ignora un codice letto in un solo fotogramma', async () => {
+        vi.useFakeTimers();
         const frameOf = (code) => toImageData(encode(code, { format: 'ean13' }), { scale: 4, margin: 12 });
         const confirmed = frameOf('8002885005110');
         const getImageData = vi.fn(() => confirmed).mockReturnValueOnce(frameOf('4006381333931'));
@@ -48,8 +52,12 @@ describe('SythosBarcodeReader', () => {
         });
 
         const wrapper = mount(SythosBarcodeReader);
-        await vi.waitFor(() => expect(wrapper.emitted('result')).toBeTruthy());
+        await vi.advanceTimersByTimeAsync(0);
+        await vi.advanceTimersToNextTimerAsync();
+        expect(getImageData).toHaveBeenCalledTimes(2);
+        expect(wrapper.emitted('result')).toBeUndefined();
 
+        await vi.advanceTimersToNextTimerAsync();
         expect(getImageData).toHaveBeenCalledTimes(3);
         expect(wrapper.emitted('result')).toEqual([[{ format: 7, text: '8002885005110' }]]);
         wrapper.unmount();
