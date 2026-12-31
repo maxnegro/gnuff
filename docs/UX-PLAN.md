@@ -358,13 +358,13 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 
 ---
 
-## Step 25 — Home
+## Step 25 — Home ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Campo rosa con la mascotte, "Scansiona" e la ricerca
-- [ ] Ultime valutazioni nelle stesse righe di Prodotti
-- [ ] Barra in alto rosa su mobile, due colonne su desktop
+- [x] Campo rosa con la mascotte, "Scansiona" e la ricerca
+- [x] Ultime valutazioni nelle stesse righe di Prodotti
+- [x] Barra in alto rosa su mobile, due colonne su desktop
 
 ---
 
@@ -426,6 +426,6 @@ Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del 
 | 22 — Schede a un solo livello | ✅ Completato |
 | 23 — Testi al singolare | ✅ Completato |
 | 24 — Prodotti | ✅ Completato |
-| 25 — Home | Da fare |
+| 25 — Home | ✅ Completato |
 | 26 — Liste | Da fare |
 | 27 — Barra di navigazione | Da fare |

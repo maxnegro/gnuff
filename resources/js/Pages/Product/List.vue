@@ -134,7 +134,9 @@ function openProduct(product) {
     showResult.value = true;
 }
 
+// Il campo si svuota: il codice torna solo se va corretto
 function openBarcode(barcode) {
+    search.value = '';
     openProduct({ barcode });
 }
 
@@ -215,6 +217,6 @@ fetchProducts();
             </button>
         </section>
 
-        <ProductResult v-model="showResult" :product="selectedProduct" can-edit-barcode @saved="fetchProducts" />
+        <ProductResult v-model="showResult" :product="selectedProduct" can-edit-barcode @edit-barcode="search = $event" @saved="fetchProducts" />
     </div>
 </template>

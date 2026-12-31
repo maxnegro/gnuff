@@ -1,133 +1,73 @@
 <script setup>
-
-
-
-
-
-
-
-import { Head, router, usePage } from '@inertiajs/vue3'
-
-
+import { computed, ref } from 'vue';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
+import ProductResult from '@/Components/ProductResult.vue';
+import ProductRow from '@/Components/ProductRow.vue';
+import ProductSearchField from '@/Components/ProductSearchField.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { ref, watch } from 'vue'
-import AppIcon from '@/Components/AppIcon.vue'
-import BarcodeEntryModal from '@/Components/BarcodeEntryModal.vue'
-import ProductResult from '@/Components/ProductResult.vue'
-import ProductImage from '@/Components/ProductImage.vue'
-import RatingBadge from '@/Components/RatingBadge.vue'
 
-const page = usePage()
-const showResult = ref(false)
-const showBarcodeEntry = ref(false)
-const selectedProduct = ref(null)
+defineOptions({ layout: AuthenticatedLayout });
 
-function openRating(rating) {
-  selectedProduct.value = {
-    barcode: rating.product.barcode,
-    name: rating.product.name,
-    image_url: rating.product.image_url,
-    rating: rating.rating,
-    rating_id: rating.id,
-    author_name: rating.author_name,
-    rated_at: rating.updated_at,
-  }
-  showResult.value = true
+const page = usePage();
+const search = ref('');
+const showResult = ref(false);
+const selectedProduct = ref(null);
+
+const ratedProducts = computed(() =>
+    (page.props.ratings ?? []).map((rating) => ({
+        barcode: rating.product.barcode,
+        name: rating.product.name,
+        image_url: rating.product.image_url,
+        rating: rating.rating,
+        rating_id: rating.id,
+        author_name: rating.author_name,
+        rated_at: rating.updated_at,
+    })),
+);
+
+function openProduct(product) {
+    selectedProduct.value = product;
+    showResult.value = true;
 }
 
+// Il campo si svuota: il codice torna solo se va corretto
 function openBarcode(barcode) {
-  showBarcodeEntry.value = false
-  selectedProduct.value = { barcode }
-  showResult.value = true
+    search.value = '';
+    openProduct({ barcode });
 }
 
-defineOptions({
-  layout: AuthenticatedLayout,
-})
-
-
-const ratings = ref(page.props.ratings || [])
-const touchedRatingId = ref(null)
-
-const placeholder = '/img/gnuff-placeholder-192.png';
-
-
-// Aggiorna ratings quando cambiano le props di Inertia
-watch(
-  () => page.props.ratings,
-  (newRatings) => {
-    ratings.value = newRatings || []
-  }
-)
-
-// Nessun fetch manuale: tutto da Inertia
-
+function searchByName(name) {
+    router.visit(route('product.list', { search: name }));
+}
 </script>
 
 <template>
-  <section class="app-page-stack space-y-6">
-        <Head title="Dashboard" />
-        <div class="app-panel app-panel-pad flex min-h-[10rem] items-center justify-between gap-5 sm:min-h-[12rem] sm:gap-6">
-          <div class="flex min-w-0 items-center">
-            <img src="/img/mascot.webp" alt="" width="512" height="512" class="h-28 w-28 sm:h-36 sm:w-36 object-contain" />
-          </div>
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <button @click="$inertia.visit('/scanner')" class="app-button-primary"><AppIcon name="scan" /> Scan</button>
-            <button data-test="open-barcode-entry" @click="selectedProduct = null; showBarcodeEntry = true" class="app-button-secondary"><AppIcon name="keyboard" /> EAN</button>
-          </div>
-        </div>
-
-        <BarcodeEntryModal
-          :show="showBarcodeEntry"
-          :initial-value="selectedProduct?.barcode"
-          @confirm="openBarcode"
-          @cancel="showBarcodeEntry = false"
-        />
-        <ProductResult
-          v-model="showResult"
-          :product="selectedProduct"
-          can-edit-barcode
-          @edit-barcode="showBarcodeEntry = true"
-          @saved="() => router.reload({ only: ['ratings'] })"
-        />
-
-        <div v-if="ratings.length">
-          <h2 class="text-lg font-semibold mb-4">Valutazioni recenti</h2>
-          <div class="space-y-3">
-            <div v-for="rating in ratings" :key="rating.id"
-              class="app-product-card touch-feedback"
-              :class="{ 'touch-active': touchedRatingId === rating.id }"
-              @touchstart.passive="touchedRatingId = rating.id"
-              @touchend="touchedRatingId = null"
-              @touchcancel="touchedRatingId = null"
-              @click="openRating(rating)">
-              <div class="flex items-center gap-4">
-                <ProductImage
-                  :src="rating.product.image_url"
-                  :placeholder="placeholder"
-                  :alt="rating.product.name ? `Immagine di ${rating.product.name}` : 'Immagine prodotto'"
-                />
-                <div class="flex-1 overflow-hidden">
-                  <h3 class="font-semibold leading-snug">{{ rating.product.name }}</h3>
-                  <RatingBadge :rating="rating.rating" class="mt-1.5" />
-                  <p class="mt-1 text-xs text-soft">
-                    Valutato il {{ new Date(rating.updated_at).toLocaleDateString('it-IT') }}
-                    <span v-if="rating.product_list && rating.product_list.name">
-                      in <span class="font-medium">{{ rating.product_list.name }}</span>
-                    </span>
-                    <span v-if="rating.author_name">
-                      da <span class="font-medium">{{ rating.author_name }}</span>
-                    </span>
-                  </p>
+    <div class="app-page-stack app-home">
+        <Head title="Home" />
+        <section class="app-hero app-hero--home">
+            <div class="flex items-center justify-between gap-3 sm:flex-col-reverse sm:items-stretch">
+                <div>
+                    <h1 class="font-display text-4xl font-extrabold leading-tight">Già provato?</h1>
+                    <p class="text-balance text-base font-medium leading-snug sm:text-lg">Inquadra il codice e ti dico com'era.</p>
                 </div>
-              </div>
+                <img src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="h-32 w-auto shrink-0 sm:mx-auto sm:h-48" />
             </div>
-          </div>
-        </div>
-        <div v-else class="app-panel app-empty-state text-center text-soft">
-          <AppIcon name="scan" class="mx-auto mb-3 h-10 w-10" />
-          <p class="text-lg font-medium text-app">Non hai ancora fatto nessuna valutazione.</p>
-          <p class="mt-2 text-sm">Inizia scansionando un codice o aggiungendo un nuovo prodotto.</p>
-        </div>
-  </section>
+            <Link :href="route('scanner')" class="app-result-main-button gap-2"><AppIcon name="scan" /> Scansiona</Link>
+            <ProductSearchField v-model="search" @barcode="openBarcode" @submit="searchByName" />
+        </section>
+
+        <section class="flex min-w-0 flex-col gap-3">
+            <div class="flex min-h-[2.75rem] items-center justify-between gap-3">
+                <h2 class="text-lg font-semibold">Ultime valutazioni</h2>
+                <Link v-if="ratedProducts.length" :href="route('product.list')" class="app-link inline-flex min-h-[2.75rem] items-center text-sm">Vedi tutte</Link>
+            </div>
+            <div v-if="ratedProducts.length" class="app-panel app-product-rows">
+                <ProductRow v-for="product in ratedProducts" :key="product.rating_id" :product="product" @click="openProduct(product)" />
+            </div>
+            <p v-else class="app-panel app-panel-pad text-soft">Ancora nessun voto. Inquadra un prodotto e dimmi com'era: la prossima volta te lo ricordo io.</p>
+        </section>
+
+        <ProductResult v-model="showResult" :product="selectedProduct" can-edit-barcode @edit-barcode="search = $event" @saved="router.reload({ only: ['ratings'] })" />
+    </div>
 </template>

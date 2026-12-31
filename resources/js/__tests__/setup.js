@@ -28,6 +28,8 @@ export const inertiaRouter = {
     post: vi.fn(),
     put: vi.fn(),
     delete: vi.fn(),
+    visit: vi.fn(),
+    reload: vi.fn(),
 };
 
 export const axiosMock = {
@@ -53,6 +55,8 @@ export function resetTestState() {
     inertiaRouter.post.mockReset();
     inertiaRouter.put.mockReset();
     inertiaRouter.delete.mockReset();
+    inertiaRouter.visit.mockReset();
+    inertiaRouter.reload.mockReset();
     axiosMock.get.mockReset();
     axiosMock.post.mockReset();
     axiosMock.put.mockReset();

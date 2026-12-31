@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import { isBarcodeLike, isValidEan13 } from '@/utils/ean';
 
@@ -8,9 +8,10 @@ const emit = defineEmits(['barcode', 'submit']);
 
 const inputRef = ref(null);
 
-function handleInput(event) {
-    // Dal campo: il valore del modello arriva dal genitore solo dopo questo evento
-    const value = event.target.value.trim();
+async function handleInput() {
+    // Il valore del modello arriva dal genitore solo dopo questo evento
+    await nextTick();
+    const value = search.value.trim();
     // Gli altri codici potrebbero essere incompleti: li conferma l'utente
     if (isValidEan13(value)) {
         emit('barcode', value);
