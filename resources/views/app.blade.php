@@ -21,7 +21,9 @@
 
         <!-- Scripts -->
         @routes
-        @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
+        {{-- Solo app.js, che carica da sé la pagina: Vite può unire una pagina ad altri moduli
+             e toglierla dal manifest, e qui la richiesta fallirebbe con un errore 500 --}}
+        @vite('resources/js/app.js')
         @inertiaHead
     </head>
     <body class="font-sans antialiased">
