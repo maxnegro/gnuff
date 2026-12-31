@@ -113,10 +113,6 @@ const modalStep = ref('ean');
 const modalForm = ref({ barcode: '', name: '', image_url: '', rating: '' });
 const modalRatingId = ref(null);
 
-function handleImageError(e) {
-  e.target.src = placeholder;
-}
-
 function openEditModal(product) {
   modalForm.value = {
     barcode: product.barcode,
@@ -228,21 +224,6 @@ function toggleShowAll() {
 
 function toggleSortDirection() {
   sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
-}
-
-function sortBy(field) {
-  if (sort.value.field === field) {
-    sort.value.direction = sort.value.direction === 'asc' ? 'desc' : 'asc';
-  } else {
-    sort.value.field = field;
-    sort.value.direction = 'asc';
-  }
-}
-
-async function rateProduct(product) {
-  const value = ratings.value[product.id];
-  if (!value) return;
-  await axios.post('/api/rate', { barcode: product.barcode, value });
 }
 
 

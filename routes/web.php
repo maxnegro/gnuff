@@ -32,7 +32,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/product/{barcode}', [ProductController::class, 'show'])->name('product.show')->middleware('throttle:product_lookup');
     Route::put('/product/{barcode}', [ProductController::class, 'update'])->name('product.update')->middleware('throttle:api');
     Route::delete('/product/{product}', [ProductController::class, 'destroy'])->name('product.destroy')->middleware('throttle:api');
-    Route::get('/product/{product}/edit', [ProductController::class, 'edit'])->name('product.edit');
     Route::post('/product/{barcode}/image', [ProductController::class, 'updateImage'])->name('product.updateImage')->middleware('throttle:api');
 
     // ProductList routes
@@ -55,7 +54,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Get latest ratings
     Route::get('/user/ratings', [RatingController::class, 'userRatings'])->middleware('throttle:api');
-
 
 });
 

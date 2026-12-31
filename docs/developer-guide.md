@@ -55,7 +55,7 @@ app/
     RatingEnum.php              # Enumerazione valutazioni
   Http/
     Controllers/
-      Controller.php            # Base controller
+      Controller.php            # Base controller (errorResponse, perPage)
       DashboardController.php   # Dashboard homepage
       ProductController.php     # CRUD prodotti + upload immagine
       ProductListController.php # CRUD liste + condivisione
@@ -78,8 +78,6 @@ app/
     RatingPolicy.php            # Autorizzazioni valutazioni
   Providers/
     AppServiceProvider.php      # Rate limiter, Vite config
-    RouteServiceProvider.php    # Mapping route API+web
-    AuthServiceProvider.php     # Policy mapping
   Services/
     OpenFoodFactsService.php    # Integrazione API esterna
     ProductImageCacheService.php # Cache immagini remote
@@ -109,10 +107,7 @@ resources/js/
     Auth/                       # Pagine autenticazione Breeze
   Components/                   # Componenti riutilizzabili
     ProductRatingModal.vue      # Modale valutazione prodotto
-    RatingSelector.vue          # Selettore valutazione
     ProductPreviewCard.vue
-    ProductScanner.vue
-    BarcodeScanner.vue
     ImageCropModal.vue
   composables/
     useImageCropper.ts          # Logica crop immagini

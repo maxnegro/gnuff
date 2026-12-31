@@ -36,10 +36,10 @@ class HandleInertiaRequests extends Middleware
             ],
             // Props globali per tutte le pagine
             'owned' => fn () => $request->user()
-                ? $request->user()->ownedProductLists()->with(['users', 'products'])->get()
+                ? $request->user()->ownedProductLists
                 : [],
             'shared' => fn () => $request->user()
-                ? $request->user()->sharedProductLists()->with(['users', 'products', 'owner'])->get()
+                ? $request->user()->sharedProductLists
                 : [],
             'active_list' => function () use ($request) {
                 if (! $request->user()) {

@@ -17,38 +17,6 @@ use Inertia\Response as InertiaResponse;
 
 class ProductController extends Controller
 {
-    private ?string $requestId = null;
-
-    private function getRequestId(): string
-    {
-        if ($this->requestId) {
-            return $this->requestId;
-        }
-
-        $incoming = request()->headers->get('X-Request-Id');
-        $this->requestId = is_string($incoming) && $incoming !== ''
-            ? $incoming
-            : (string) str()->uuid();
-
-        return $this->requestId;
-    }
-
-    /**
-     * @param  array<string, mixed>  $details
-     */
-    private function errorResponse(string $code, string $message, int $status, array $details = []): JsonResponse
-    {
-        return response()->json([
-            'success' => false,
-            'code' => $code,
-            'message' => $message,
-            // Compatibilità con frontend esistente che legge e.response.data.error
-            'error' => $message,
-            'request_id' => $this->getRequestId(),
-            'details' => $details,
-        ], $status);
-    }
-
     /**
      * @return array<int, mixed>
      */
@@ -308,13 +276,6 @@ class ProductController extends Controller
                 500
             );
         }
-    }
-
-    public function edit(Product $product): InertiaResponse
-    {
-        return Inertia::render('Product/Edit', [
-            'product' => $product,
-        ]);
     }
 
     public function update(Request $request, string $barcode, ProductImageCacheService $imageCacheService): JsonResponse
