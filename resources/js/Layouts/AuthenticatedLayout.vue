@@ -30,6 +30,8 @@ watch(
 
 // Aggiorna la lista attiva lato server e aggiorna la pagina
 async function changeActiveList(listId) {
+    // Un eventuale "Annulla" ancora visibile agirebbe sulla nuova lista
+    clearToast();
     router.post(`/lists/${listId}/active`, {}, {
         preserveScroll: true,
         onSuccess: () => {
@@ -39,12 +41,16 @@ async function changeActiveList(listId) {
     });
 }
 import { onBeforeUnmount } from 'vue';
+import AppToast from '@/Components/AppToast.vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import Modal from '@/Components/Modal.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
+import { useToast } from '@/composables/useToast';
+
+const { clear: clearToast } = useToast();
 
 const showListSheet = ref(false);
 const navProgress = ref(0);
@@ -88,6 +94,7 @@ function selectMobileList(listId) {
 
 <template>
     <div class="app-shell">
+        <AppToast />
         <div
             v-if="isNavigating"
             class="app-progress-bar"

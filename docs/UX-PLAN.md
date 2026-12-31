@@ -212,15 +212,15 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 12 — Conferme visibili
+## Step 12 — Conferme visibili ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] `AppToast` nel layout, così i messaggi appaiono in ogni pagina
-- [ ] `useToast` accetta un'azione opzionale (es. "Annulla")
-- [ ] Messaggio dopo il salvataggio e la rimozione di una valutazione; la rimozione si può annullare
-- [ ] Dalla dashboard il prodotto si apre subito, senza attendere il server
-- [ ] Test: messaggi, pulsante dell'azione, annullamento, apertura immediata
+- [x] `AppToast` nel layout, così i messaggi appaiono in ogni pagina
+- [x] `useToast` accetta un'azione opzionale (es. "Annulla")
+- [x] Messaggio dopo il salvataggio e la rimozione di una valutazione; la rimozione si può annullare
+- [x] Dalla dashboard il prodotto si apre subito, senza attendere il server
+- [x] Test: messaggi, pulsante dell'azione, annullamento, apertura immediata
 
 ---
 
@@ -319,7 +319,7 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 9 — Micro-interazioni | ✅ Completato |
 | 10 — Avvio diretto | ✅ Completato |
 | 11 — Codice inserito a mano | ✅ Completato |
-| 12 — Conferme visibili | Da fare |
+| 12 — Conferme visibili | ✅ Completato |
 | 13 — Base mobile | Da fare |
 | 14 — Dati dal server | Da fare |
 | 15 — Schermata risultato | Da fare |

@@ -1,12 +1,14 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductListIndex from '@/Pages/ProductList/Index.vue';
+import { useToast } from '@/composables/useToast';
 import { inertiaRouter, resetTestState, setPageProps } from '@/__tests__/setup.js';
 import indexSource from '@/Pages/ProductList/Index.vue?raw';
 
 describe('ProductList/Index', () => {
     beforeEach(() => {
         resetTestState();
+        useToast().clear();
         setPageProps({
             user: { id: 10, name: 'Mario' },
             auth: { user: { id: 10, name: 'Mario', email: 'mario@example.com' } },
@@ -108,7 +110,7 @@ describe('ProductList/Index', () => {
             { name: 'Spesa settimanale' },
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
-        expect(wrapper.text()).toContain('Lista creata!');
+        expect(useToast().message.value).toBe('Lista creata!');
         expect(wrapper.get('input[placeholder="Nuova lista..."]').element.value).toBe('');
     });
 
@@ -132,7 +134,7 @@ describe('ProductList/Index', () => {
             { name: 'Dispensa Nuova' },
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
-        expect(wrapper.text()).toContain('Lista rinominata!');
+        expect(useToast().message.value).toBe('Lista rinominata!');
     });
 
     it('apre la modale di conferma inline per eliminare la lista', async () => {
@@ -151,7 +153,7 @@ describe('ProductList/Index', () => {
             '/lists/1',
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
-        expect(wrapper.text()).toContain('Lista eliminata!');
+        expect(useToast().message.value).toBe('Lista eliminata!');
     });
 
     it('non usa window.prompt o window.confirm nel sorgente', () => {

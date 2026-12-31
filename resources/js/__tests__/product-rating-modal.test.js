@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
+import { useToast } from '@/composables/useToast';
 import { axiosMock, resetTestState } from '@/__tests__/setup.js';
 
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -30,6 +31,7 @@ vi.mock('@/composables/useImageCropper', () => ({
 describe('ProductRatingModal', () => {
     beforeEach(() => {
         resetTestState();
+        useToast().clear();
     });
 
     it('recupera il prodotto già valutato da EAN, mostra prima read-only e passa a modifica al click', async () => {
@@ -208,6 +210,7 @@ describe('ProductRatingModal', () => {
             barcode: '800123',
             value: 'gnuf',
         });
+        expect(useToast().message.value).toBe('Valutazione salvata!');
         expect(wrapper.emitted().saved).toBeTruthy();
         expect(wrapper.emitted()['update:modelValue']).toContainEqual([false]);
     });
@@ -257,6 +260,44 @@ describe('ProductRatingModal', () => {
         expect(axiosMock.delete).toHaveBeenCalledWith('/api/rate/42');
         expect(wrapper.emitted().saved).toBeTruthy();
         expect(wrapper.emitted()['update:modelValue']).toContainEqual([false]);
+    });
+
+    it('annulla la rimozione ripristinando il voto salvato, non quello appena toccato', async () => {
+        axiosMock.delete.mockResolvedValue({ data: {} });
+        axiosMock.post.mockResolvedValue({ data: {} });
+        const wrapper = mount(ProductRatingModal, {
+            props: {
+                modelValue: true,
+                initialStep: 'dati',
+                initialForm: { barcode: '800123', name: 'Yogurt', image_url: '/storage/yogurt.jpg', rating: 'ok' },
+                ratingId: 42,
+            },
+        });
+
+        await wrapper.get('[role="radio"][data-value="bleah"]').trigger('click');
+        await wrapper.get('[data-test="remove-rating"]').trigger('click');
+        await flushPromises();
+        useToast().runAction();
+        await flushPromises();
+
+        expect(axiosMock.post).toHaveBeenCalledExactlyOnceWith('/rate', { barcode: '800123', value: 'ok' });
+        expect(wrapper.emitted().saved).toHaveLength(2);
+        expect(useToast().message.value).toBe('Valutazione ripristinata');
+    });
+
+    it('non assegna a un prodotto l immagine recuperata per un altro', async () => {
+        let resolveLookup;
+        axiosMock.get.mockReturnValueOnce(new Promise((resolve) => { resolveLookup = resolve; }));
+        const wrapper = mount(ProductRatingModal, { props: { modelValue: false, initialStep: 'dati' } });
+        await wrapper.setProps({ modelValue: true, initialForm: { barcode: '111', name: 'Pasta', image_url: '', rating: 'ok' } });
+        await flushPromises();
+
+        await wrapper.setProps({ modelValue: false });
+        await wrapper.setProps({ modelValue: true, initialForm: { barcode: '222', name: 'Latte', image_url: '/storage/latte.jpg', rating: 'ok' } });
+        resolveLookup({ data: { product: { name: 'Pasta', image_url: '/storage/pasta.jpg' } } });
+        await flushPromises();
+
+        expect(wrapper.get('img[alt="Immagine di Latte"]').attributes('src')).toBe('/storage/latte.jpg');
     });
 
     it('mostra il pulsante Cambia quando c è un immagine', async () => {

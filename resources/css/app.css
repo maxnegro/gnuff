@@ -215,12 +215,16 @@
 
 	/* Toast notification — fixed bottom-center, theme-aware */
 	.app-toast {
-		@apply fixed bottom-20 left-1/2 z-[100] -translate-x-1/2 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
+		@apply fixed bottom-20 left-1/2 z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold sm:bottom-6;
 		background: var(--app-surface-strong);
 		border: 1px solid var(--app-border);
 		color: var(--app-text);
 		box-shadow: var(--app-shadow);
-		white-space: nowrap;
+	}
+
+	.app-toast-action {
+		@apply -my-3 -me-3 min-h-[2.75rem] px-3 font-bold underline underline-offset-2;
+		color: var(--app-text);
 	}
 
 	.app-toast--success {

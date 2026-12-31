@@ -1,7 +1,5 @@
 <template>
   <div class="app-page-stack space-y-6">
-    <AppToast />
-
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 class="app-page-title">Prodotti</h1></div>
       <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
@@ -102,7 +100,6 @@
 <script setup>
 import ProductRatingModal from '@/Components/ProductRatingModal.vue';
 import ProductImage from '@/Components/ProductImage.vue';
-import AppToast from '@/Components/AppToast.vue';
 import { useToast } from '@/composables/useToast';
 
 const { show: showNotification } = useToast();

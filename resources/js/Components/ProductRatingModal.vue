@@ -6,6 +6,9 @@ import ProductPreviewCard from './ProductPreviewCard.vue'
 import RatingSelectForm from './RatingSelectForm.vue'
 import { validateImageFile } from '@/utils/imageFileValidation'
 import { isValidEan13 } from '@/utils/ean'
+import { useToast } from '@/composables/useToast'
+
+const { show: showNotification } = useToast()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -25,6 +28,8 @@ const show = computed({
 const manualStep = ref(props.initialStep)
 const manualForm = ref({ ...props.initialForm })
 const currentRatingId = ref(props.ratingId)
+// Il voto salvato: manualForm.rating cambia appena l'utente ne sceglie un altro
+const savedRating = ref(props.initialForm?.rating || '')
 const manualFormError = ref('')
 const manualFormLoading = ref(false)
 const productNotFound = ref(false)
@@ -110,6 +115,7 @@ watch(() => props.modelValue, async (v) => {
         : props.initialStep
     // Usa sempre i dati dal DB come base
     manualForm.value = { ...props.initialForm }
+    savedRating.value = props.initialForm?.rating || ''
     activeBarcodeLookup = null
     manualFormLoading.value = false
     productNotFound.value = false
@@ -126,14 +132,16 @@ watch(() => props.modelValue, async (v) => {
       manualForm.value.barcode &&
       (!props.initialForm.image_url || !props.initialForm.name)
     ) {
+      const barcode = manualForm.value.barcode
       try {
-        const res = await axios.get(`/product/${manualForm.value.barcode}`)
-        if (res.data && res.data.product) {
-          // Aggiorna solo i campi che erano vuoti nel DB
-          if (!props.initialForm.image_url && res.data.product.image_url) {
+        const res = await axios.get(`/product/${barcode}`)
+        // Nel frattempo la modale può mostrare un altro prodotto
+        if (manualForm.value.barcode === barcode && res.data && res.data.product) {
+          // Aggiorna solo i campi ancora vuoti
+          if (!manualForm.value.image_url && res.data.product.image_url) {
             manualForm.value.image_url = res.data.product.image_url
           }
-          if (!props.initialForm.name && res.data.product.name) {
+          if (!manualForm.value.name && res.data.product.name) {
             manualForm.value.name = res.data.product.name
           }
         }
@@ -184,6 +192,7 @@ async function cercaEAN() {
       manualForm.value.name = res.data.product.name || ''
       manualForm.value.image_url = res.data.product.image_url || ''
       manualForm.value.rating = res.data.rating || ''
+      savedRating.value = res.data.rating || ''
       currentRatingId.value = res.data.rating_id ?? null
       manualStep.value = res.data.rating ? 'readonly' : 'dati'
     } else {
@@ -329,10 +338,14 @@ async function removeRating() {
   if (!currentRatingId.value) return
   manualFormError.value = ''
   manualFormLoading.value = true
+  const removed = { barcode: manualForm.value.barcode, value: savedRating.value }
   try {
     await axios.delete(`/api/rate/${currentRatingId.value}`)
     emit('saved')
     show.value = false
+    showNotification('Valutazione rimossa', 'success', {
+      action: { label: 'Annulla', handler: () => restoreRating(removed) },
+    })
   } catch (e) {
     if (e.response && e.response.data && (e.response.data.message || e.response.data.error)) {
       manualFormError.value = e.response.data.message || e.response.data.error
@@ -341,6 +354,16 @@ async function removeRating() {
     }
   } finally {
     manualFormLoading.value = false
+  }
+}
+
+async function restoreRating(removed) {
+  try {
+    await axios.post('/rate', removed)
+    emit('saved')
+    showNotification('Valutazione ripristinata')
+  } catch (e) {
+    showNotification('Non è stato possibile ripristinare la valutazione', 'error')
   }
 }
 
@@ -369,6 +392,7 @@ async function submitManualForm() {
     })
     emit('saved')
     show.value = false
+    showNotification('Valutazione salvata!')
   } catch (e) {
     // Mostra messaggio dettagliato se disponibile
     if (e.response && e.response.data && (e.response.data.message || e.response.data.error)) {

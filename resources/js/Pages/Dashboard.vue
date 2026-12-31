@@ -11,7 +11,6 @@ import { router, usePage } from '@inertiajs/vue3'
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { ref, watch } from 'vue'
-import axios from 'axios'
 import ProductRatingModal from '@/Components/ProductRatingModal.vue'
 import ProductImage from '@/Components/ProductImage.vue'
 
@@ -22,25 +21,12 @@ const manualStep = ref('ean')
 const manualForm = ref({ barcode: '', name: '', image_url: '', rating: '' })
 const manualRatingId = ref(null)
 
-async function openEditModal(rating) {
-  // Se manca l'immagine o è il placeholder, prova a recuperare da OpenFoodFacts
-  let name = rating.product.name || ''
-  let image_url = rating.product.image_url || ''
-  if (!image_url || image_url === placeholder) {
-    try {
-      const res = await axios.get(`/product/${rating.product.barcode}`)
-      if (res.data && res.data.product) {
-        name = res.data.product.name || name
-        image_url = res.data.product.image_url || image_url
-      }
-    } catch (e) {
-      // fallback: lascia i dati originali
-    }
-  }
+function openEditModal(rating) {
+  // Se mancano nome o immagine li recupera la modale, già aperta
   manualForm.value = {
     barcode: rating.product.barcode,
-    name,
-    image_url,
+    name: rating.product.name || '',
+    image_url: rating.product.image_url || '',
     rating: rating.rating || '',
   }
   manualRatingId.value = rating.id
