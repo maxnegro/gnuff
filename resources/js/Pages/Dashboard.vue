@@ -47,8 +47,8 @@ function searchByName(name) {
         <Head title="Home" />
         <section class="app-hero app-hero--home">
             <div class="flex items-center justify-between gap-3 sm:flex-col-reverse sm:items-stretch">
-                <div>
-                    <h1 class="font-display text-4xl font-extrabold leading-tight">Già provato?</h1>
+                <div class="min-w-0">
+                    <h1 class="font-display text-[clamp(1.75rem,9vw,2.25rem)] font-extrabold leading-tight">Già provato?</h1>
                     <p class="text-balance text-base font-medium leading-snug sm:text-lg">Inquadra il codice e ti dico com'era.</p>
                 </div>
                 <img src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="h-32 w-auto shrink-0 sm:mx-auto sm:h-48" />

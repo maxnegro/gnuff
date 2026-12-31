@@ -9,6 +9,7 @@ const props = withDefaults(
         initialValue?: string;
         placeholder?: string;
         type?: string;
+        error?: string;
         confirmLabel?: string;
         cancelLabel?: string;
     }>(),
@@ -17,6 +18,7 @@ const props = withDefaults(
         initialValue: '',
         placeholder: '',
         type: 'text',
+        error: '',
         confirmLabel: 'Salva',
         cancelLabel: 'Annulla',
     },
@@ -63,6 +65,7 @@ function submit() {
                     class="app-input w-full"
                     required
                 />
+                <p v-if="error" class="app-error-text mt-2" role="alert">{{ error }}</p>
             </div>
             <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
                 <button

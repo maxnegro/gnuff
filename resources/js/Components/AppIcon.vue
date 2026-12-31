@@ -8,6 +8,7 @@ const paths = {
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
     sort: 'M7 5v14M3.5 15.5L7 19l3.5-3.5M17 19V5M13.5 8.5L17 5l3.5 3.5',
     close: 'M6 6l12 12M18 6L6 18',
+    plus: 'M12 5v14M5 12h14',
     check: 'M5 12.5l4.5 4.5L19 7.5',
     more: 'M5 12h.01M12 12h.01M19 12h.01',
     'chevron-down': 'M6 9.5l6 6 6-6',

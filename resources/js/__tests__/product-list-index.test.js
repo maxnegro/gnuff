@@ -144,7 +144,7 @@ describe('ProductList/Index', () => {
         inertiaRouter.post.mockImplementation((url, payload, options) => options.onError({ email: 'Utente non trovato' }));
         await wrapper.get('form').trigger('submit');
         expect(inertiaRouter.post).toHaveBeenLastCalledWith('/lists/1/invite', { email: 'luca@example.com' }, expect.any(Object));
-        expect(useToast().message.value).toBe('Utente non trovato');
+        expect(wrapper.get('[role="alert"]').text()).toBe('Utente non trovato');
         expect(inputModal(wrapper, 'Invita in Dispensa').props('show')).toBe(true);
 
         inertiaRouter.post.mockImplementation((url, payload, options) => options.onSuccess());
