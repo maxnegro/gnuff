@@ -37,7 +37,7 @@
             Lettore
             <select v-model="engine" class="app-select" data-test="engine">
               <option value="zxing">ZXing</option>
-              <option value="sythos">Sythos (in prova)</option>
+              <option value="sythos">Js_Barcode_Universal</option>
             </select>
           </label>
 
