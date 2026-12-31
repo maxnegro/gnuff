@@ -28,6 +28,8 @@ export const inertiaRouter = {
     post: vi.fn(),
     put: vi.fn(),
     delete: vi.fn(),
+    visit: vi.fn(),
+    reload: vi.fn(),
 };
 
 export const axiosMock = {
@@ -49,13 +51,17 @@ export function setPageProps(overrides = {}) {
 }
 
 export function resetTestState() {
+    clearOfflineCopy();
     setPageProps();
     inertiaRouter.post.mockReset();
     inertiaRouter.put.mockReset();
     inertiaRouter.delete.mockReset();
+    inertiaRouter.visit.mockReset();
+    inertiaRouter.reload.mockReset();
     axiosMock.get.mockReset();
     axiosMock.post.mockReset();
     axiosMock.put.mockReset();
+    axiosMock.delete.mockReset();
 }
 
 const inertiaLink = defineComponent({
@@ -122,5 +128,8 @@ config.global.stubs = {
     transition: false,
     teleport: true,
 };
+
+// Dopo i mock: importa axios
+const { clearOfflineCopy } = await import('@/utils/offline');
 
 resetTestState();

@@ -46,11 +46,13 @@ OpenFoodFacts viene interrogato solo se al prodotto locale mancano nome o immagi
     "image_url": "/storage/products/ab/cd/8004702812345-abc123.jpg"
   },
   "rating": "ok",
-  "rating_id": 5
+  "rating_id": 5,
+  "author_name": "Mario",
+  "rated_at": "2026-12-31T10:00:00.000000Z"
 }
 ```
 
-- `rating` e `rating_id` si riferiscono alla lista attiva.
+- `rating`, `rating_id`, `author_name` (chi ha dato il voto) e `rated_at` (ultima modifica) si riferiscono alla lista attiva e sono nulli se il prodotto non è valutato.
 - Prodotto inesistente: `200` con `"not_found": true` e `name` nullo.
 - Prodotto presente su OpenFoodFacts ma senza nome: `200` con `name` nullo; non viene salvato.
 - OpenFoodFacts non raggiungibile e nessun dato locale: `502` con codice `OFF_LOOKUP_FAILED`.

@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.2.0] - 2026-12-31
+
+- feat(ui): versione dell'app nel menu utente (a1ad1f5)
+- feat(offline): voti consultabili anche senza connessione (f299a34)
+- fix(off): pausa di 60 secondi dopo un guasto e .env.example utilizzabile (38d2af5)
+- fix(off): un prodotto sconosciuto a OpenFoodFacts non è più un errore (3bd65fd)
+- feat(ui): barra con il nome dell'app, "Home" e iniziale dell'utente (369044c)
+- fix(ui): icona "+" mancante, errori d'invito dentro la finestra e coniglio sugli schermi stretti (3de8f34)
+- feat(liste): lista in uso in evidenza, azioni nel menu e inviti in una finestra (d9a73b7)
+- feat(home): mascotte, scansione e ricerca in primo piano, poi le ultime valutazioni (202a3f6)
+- feat(prodotti): ricerca unica per nome e codice, filtri per voto e righe compatte (f47f1a6)
+- feat(prodotti): "Mai provato!" per ogni prodotto senza voto, nome chiesto solo se manca (fb4bd3a)
+- feat(prodotti): testi sempre al singolare e "Mai provato!" per i codici mai visti (e6b7c50)
+- docs(ux): passi 23-27, Home, Prodotti e Liste (56f2c6b)
+- feat(liste): lista attiva da un menu nella barra in alto, su mobile e desktop (1ad0e5e)
+- style(ui): schede a un solo livello, bordi al posto di ombre e sfocature (4d94282)
+- style(ui): una sola forma per i pulsanti, focus da tastiera visibile (0115627)
+- style(ui): neutri caldi, rosa come accento e verde solo per le azioni (e40adec)
+- feat(ui): icone SVG al posto delle emoji, che restano solo per i voti (f5f1da1)
+- docs(ux): passi 19-22, base visiva (a7f04d0)
+- style(prodotti): anello colorato attorno alla faccina dei voti (4d4c570)
+- fix(prodotti): niente barra di scorrimento nel risultato su desktop (9dfadef)
+- feat(prodotti): etichette colorate dei voti in Dashboard e Prodotti (56a7eb2)
+- style(prodotti): voti in verde, giallo, arancio e rosso (d648245)
+- feat(prodotti): il voto a tutto colore al centro del risultato (0b21453)
+- fix(prodotti): ritaglio della foto con lo stile dell'app (cea977a)
+- fix(prodotti): risultato in una finestra centrata sugli schermi larghi (914f723)
+- refactor(prodotti): stessa schermata risultato in Dashboard e Prodotti (78a91aa)
+- feat(scanner): fotocamera a tutto schermo (05c8537)
+- feat(prodotti): menu per modificare il prodotto o rimuovere il voto (350450a)
+- feat(prodotti): schermata risultato a tutto schermo (6c0d855)
+- feat(prodotti): autore e data della valutazione nella ricerca per codice (e09400e)
+- feat(liste): mostra il numero di prodotti al posto dell'elenco (830188f)
+- chore: update CHANGELOG.md for version 1.1.0 with new entries and fixes (f0eb549)
+
 ## [1.1.0] - 2026-12-31
 
 - fix(dev): asset di sviluppo raggiungibili dalla rete locale (4671e2e)

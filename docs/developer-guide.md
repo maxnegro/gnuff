@@ -105,8 +105,12 @@ resources/js/
       Edit.vue
     Auth/                       # Pagine autenticazione Breeze
   Components/                   # Componenti riutilizzabili
-    ProductRatingModal.vue      # Modale valutazione prodotto
-    ProductPreviewCard.vue
+    ProductResult.vue           # Schermata risultato: mostra e cambia il voto
+    RatingBadge.vue             # Voto negli elenchi: faccina con anello colorato
+    ProductRow.vue              # Riga degli elenchi, in Home e Prodotti
+    ProductSearchField.vue      # Ricerca per nome o codice a barre
+    ProductEditForm.vue         # Modifica di nome e foto, dentro ProductResult
+    BarcodeEntryModal.vue       # Codice a barre scritto a mano
     SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
     ImageCropModal.vue
   composables/
@@ -114,6 +118,10 @@ resources/js/
   utils/
     imageFileValidation.ts
     imageConverter.ts
+    ratings.js                  # I quattro voti e i loro testi
+    dates.js                    # Date in italiano
+    apiErrors.js                # Messaggi per le richieste fallite
+    offline.js                  # Copia dei voti per quando manca la connessione
     barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
 
 routes/
@@ -342,9 +350,38 @@ return Inertia::render('Product/List', [
 
 Tutti i componenti UI generici sono in `resources/js/Components/`. Prima di crearne uno nuovo, verifica che esista già un componente simile.
 
+### Stile
+
+I colori sono variabili CSS in `resources/css/app.css`, con i valori per tema chiaro e scuro.
+
+- **Testi**: danno sempre del "tu", anche nelle liste condivise.
+- **Icone**: `<AppIcon name="…" />`; per aggiungerne una basta un tracciato 24×24 nel componente. Le emoji sono riservate ai voti.
+- **Colori**: verde per le azioni, rosa (`--app-bg-accent`, `--app-highlight`) per evidenziare, rosso per ciò che elimina.
+- **Pulsanti**: `app-button-primary`, `app-button-secondary`, `app-button-danger`. Forma e altezza sono comuni: non vanno ridefinite nelle pagine.
+- **Schede**: `app-panel`, mai una dentro l'altra. `app-hero` è il campo rosa con la mascotte, uguale nei due temi. L'ombra è solo per ciò che sta sopra la pagina, come finestre e toast.
+
 ### Composable
 
 La logica condivisa frontend va in `resources/js/composables/`. Esempio: `useImageCropper.ts`.
+
+---
+
+### Schermata risultato
+
+`ProductResult.vue` è la stessa in Scanner, Dashboard e Prodotti. Riceve il prodotto già pronto oppure il solo `barcode`, che cerca da sé. Il voto si salva al tocco; `saved` arriva alla chiusura, una volta sola, se qualcosa è cambiato.
+
+È un `<dialog>` aperto con `showModal()`, quindi sta sopra a tutto, toast compresi: conferme ed errori vanno mostrati al suo interno.
+
+---
+
+### Uso senza connessione
+
+Senza rete si possono consultare i voti, non cambiarli. La copia sta in due posti:
+
+- **Voti della lista attiva**: `utils/offline.js`, in `localStorage`. Si aggiorna all'apertura, al cambio di lista, al ritorno della connessione e dopo ogni voto.
+- **Pagine e file**: `public/sw.js`. Conserva Home, Scanner e Prodotti insieme a tutta la build, e usa la copia se il server non risponde entro 4 secondi. Una pagina nuova da aprire senza connessione va aggiunta a `PAGES`.
+
+La copia si cancella alla prima pagina vista senza accesso. Con `npm run dev` il service worker è disattivato: per provarlo servono `npm run build` e un indirizzo HTTPS o `localhost`.
 
 ---
 
@@ -355,7 +392,9 @@ La pagina Scanner offre due lettori, selezionabili dall'utente e ricordati nel b
 - **ZXing** (predefinito): `@teckel/vue-barcode-reader`, configurato da `utils/barcodeReader.js`.
 - **Js_Barcode_Universal**: `SythosBarcodeReader.vue`, basato su `@sythos/js_barcode_universal`. La libreria decodifica solo i pixel, quindi fotocamera, torcia e ciclo dei fotogrammi sono nel componente. Analizza un ritaglio diverso a ogni fotogramma (uno ruotato, per i codici verticali) e accetta un codice solo dopo due letture uguali. Non usa `profile: 'camera'`, consigliato dalla guida della libreria: nella 1.6.15 scarta i codici EAN quando lo sfondo ai bordi dell'immagine è scuro. La versione è bloccata: a ogni aggiornamento va riprovata la lettura.
 
-Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing.
+Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing, e `update:hasTorch`, da cui dipende il pulsante della torcia.
+
+La pagina occupa tutto lo schermo e nasconde mirino e misure propri dei lettori: il video lo ritaglia il CSS, la lettura avviene sempre sul fotogramma intero. Mentre è aperto il risultato, il menu opzioni o l'inserimento a mano, il lettore è smontato. Chiuso il risultato, lo stesso codice viene ignorato per 3 secondi, perché il prodotto è ancora davanti alla fotocamera.
 
 ---
 

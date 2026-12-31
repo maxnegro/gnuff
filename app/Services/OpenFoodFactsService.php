@@ -134,7 +134,7 @@ class OpenFoodFactsService
             );
         }
 
-        if ($response->successful()) {
+        if ($response->successful() || $this->isProductNotFound($response)) {
             $json = $response->json();
 
             if (! is_array($json)) {
@@ -250,6 +250,15 @@ class OpenFoodFactsService
         return null;
     }
 
+    /**
+     * OpenFoodFacts segnala un prodotto sconosciuto con un 404 e un corpo JSON:
+     * un 404 senza quel corpo (es. URL errato) resta un errore.
+     */
+    private function isProductNotFound(Response $response): bool
+    {
+        return $response->status() === 404 && $response->json('result.id') === 'product_not_found';
+    }
+
     private function basicAuthEnabled(): bool
     {
         return (bool) config('openfoodfacts.basic_auth.enabled', app()->environment('testing') ? false : true);
@@ -299,7 +308,7 @@ class OpenFoodFactsService
 
     private function circuitBreakerSeconds(): int
     {
-        return max(1, (int) config('openfoodfacts.circuit_breaker_seconds', 300));
+        return max(1, (int) config('openfoodfacts.circuit_breaker_seconds', 60));
     }
 
     private function productFoundTtl(): int

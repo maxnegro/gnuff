@@ -33,7 +33,7 @@ class ProductListProductsTest extends TestCase
 
         $this->get('/lists')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('owned.0.id', $productList->id)
-            ->has('owned.0.products', 1)
-            ->where('owned.0.products.0.id', $rated->id));
+            ->where('owned.0.products_count', 1)
+            ->missing('owned.0.products'));
     }
 }

@@ -198,6 +198,8 @@ class ProductController extends Controller
                 'product' => $fields,
                 'rating' => $existingRating?->rating,
                 'rating_id' => $existingRating?->id,
+                'author_name' => $existingRating?->author_name,
+                'rated_at' => $existingRating?->updated_at,
             ]);
         } catch (\Throwable $e) {
             Log::error('Unhandled exception during product show flow.', [

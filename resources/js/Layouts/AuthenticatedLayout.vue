@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { onBeforeUnmount, onMounted, ref, computed, watch } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 
 const page = usePage();
@@ -17,42 +17,24 @@ const allLists = computed(() => {
 });
 const pendingInvitations = computed(() => page.props.pending_invitations_count || 0);
 const activeList = computed(() => page.props.active_list || null);
-const activeListId = ref(activeList.value ? activeList.value.id : null);
 
-// Sincronizza activeListId con la lista attiva server-side
-import { watch } from 'vue';
-watch(
-    () => page.props.active_list,
-    (newActive) => {
-        activeListId.value = newActive ? newActive.id : null;
+// Le props aggiornate arrivano con la risposta: il server rimanda alla pagina corrente
+function changeActiveList(listId) {
+    if (listId === activeList.value?.id) {
+        return;
     }
-);
 
-// Aggiorna la lista attiva lato server e aggiorna la pagina
-async function changeActiveList(listId) {
-    // Un eventuale "Annulla" ancora visibile agirebbe sulla nuova lista
-    clearToast();
-    router.post(`/lists/${listId}/active`, {}, {
-        preserveScroll: true,
-        onSuccess: () => {
-            // Inertia aggiornerà le props, quindi aggiorniamo anche il v-model
-            activeListId.value = listId;
-        }
-    });
+    router.post(`/lists/${listId}/active`, {}, { preserveScroll: true });
 }
-import { onBeforeUnmount } from 'vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppToast from '@/Components/AppToast.vue';
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
-import Modal from '@/Components/Modal.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
 import { useToast } from '@/composables/useToast';
+import { refreshOfflineCopy, savedVotes } from '@/utils/offline';
 
-const { clear: clearToast } = useToast();
-
-const showListSheet = ref(false);
 const navProgress = ref(0);
 const isNavigating = ref(false);
 
@@ -73,23 +55,52 @@ const unbindFinish = router.on?.('finish', () => {
     }, 180);
 });
 
+const { show: showNotification } = useToast();
+const unbindException = router.on?.('exception', (event) => {
+    if (event.detail.exception?.code === 'ERR_NETWORK') {
+        event.preventDefault();
+        showNotification('Per questo serve la connessione. Riprova più tardi.', 'error');
+    }
+});
+
+// La copia per quando manca la connessione: l'app installata può restare aperta per giorni
+const COPY_MAX_AGE_MS = 10 * 60 * 1000;
+
+function updateOfflineCopy() {
+    if (activeList.value) {
+        refreshOfflineCopy(activeList.value.id);
+    }
+}
+
+function updateOldOfflineCopy() {
+    const savedAt = savedVotes(activeList.value?.id)?.savedAt;
+    if (document.visibilityState === 'visible' && !(Date.now() - Date.parse(savedAt) < COPY_MAX_AGE_MS)) {
+        updateOfflineCopy();
+    }
+}
+
+watch(() => activeList.value?.id, updateOfflineCopy);
+onMounted(() => {
+    updateOfflineCopy();
+    window.addEventListener('online', updateOfflineCopy);
+    document.addEventListener('visibilitychange', updateOldOfflineCopy);
+});
+
 onBeforeUnmount(() => {
+    window.removeEventListener('online', updateOfflineCopy);
+    document.removeEventListener('visibilitychange', updateOldOfflineCopy);
+    unbindException?.();
     unbindStart?.();
     unbindProgress?.();
     unbindFinish?.();
 });
 
 const navItems = [
-    { routeName: 'dashboard', label: 'Dashboard', icon: '🏠' },
-    { routeName: 'scanner', label: 'Scanner', icon: '📷' },
-    { routeName: 'product.list', label: 'Prodotti', icon: '📦' },
-    { routeName: 'lists.index', label: 'Liste', icon: '📋' },
+    { routeName: 'dashboard', label: 'Home', icon: 'home' },
+    { routeName: 'scanner', label: 'Scanner', icon: 'scan' },
+    { routeName: 'product.list', label: 'Prodotti', icon: 'box' },
+    { routeName: 'lists.index', label: 'Liste', icon: 'list' },
 ];
-
-function selectMobileList(listId) {
-    changeActiveList(listId);
-    showListSheet.value = false;
-}
 </script>
 
 <template>
@@ -106,18 +117,14 @@ function selectMobileList(listId) {
             <!-- Primary Navigation Menu -->
             <div class="app-frame">
                 <div class="flex h-16 justify-between">
-                    <div class="flex">
+                    <div class="flex shrink-0">
                         <!-- Logo -->
                         <div class="flex shrink-0 items-center">
-                            <Link :href="route('dashboard')">
-                                <div class="app-logo-badge">
-                                    <ApplicationLogo class="block h-9 w-auto fill-current text-primary-700" />
-                                </div>
-                            </Link>
+                            <Link :href="route('dashboard')" class="inline-flex min-h-[2.75rem] items-center font-display text-[1.7rem] font-extrabold leading-none">Gnuff</Link>
                         </div>
 
                         <!-- Navigation Links -->
-                        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                        <div class="hidden space-x-4 sm:-my-px sm:ms-6 sm:flex lg:ms-10 lg:space-x-8">
                             <NavLink
                                 v-for="item in navItems"
                                 :key="item.routeName"
@@ -130,59 +137,42 @@ function selectMobileList(listId) {
                         </div>
                     </div>
 
-                    <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                        <!-- Settings Dropdown -->
-                        <div class="relative ms-3">
-                            <Dropdown align="right" width="48">
-                                <template #trigger>
-                                    <span class="inline-flex rounded-md">
-                                        <button type="button"
-                                            class="app-button-secondary rounded-full px-3 py-2 text-sm font-medium leading-4">
-                                            {{ $page.props.auth.user.name }}
-
-                                            <svg class="-me-0.5 ms-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd"
-                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                    clip-rule="evenodd" />
-                                            </svg>
-                                        </button>
-                                    </span>
-                                </template>
-
-                                <template #content>
-                                    <DropdownLink :href="route('profile.edit')">
-                                        Profilo
-                                    </DropdownLink>
-                                    <DropdownLink :href="route('logout')" method="post" as="button">
-                                        Esci
-                                    </DropdownLink>
-                                </template>
-                            </Dropdown>
-                        </div>
-                    </div>
-
-                    <!-- Mobile Top Controls: Active List Pill + User Menu -->
-                    <div class="flex items-center gap-2 sm:hidden">
-                        <button
-                            v-if="allLists.length"
-                            type="button"
-                            data-test="mobile-list-pill"
-                            class="app-list-pill"
-                            @click="showListSheet = true"
-                        >
-                            <span class="truncate">{{ activeList?.name || 'Lista' }}</span>
-                            <span aria-hidden="true">▾</span>
-                        </button>
-
-                        <Dropdown align="right" width="48">
+                    <div class="ms-3 flex min-w-0 items-center gap-2">
+                        <!-- Lista attiva -->
+                        <Dropdown v-if="allLists.length" align="right" width="48" class="min-w-0">
                             <template #trigger>
-                                <button
-                                    type="button"
-                                    aria-label="Menu utente"
-                                    class="app-button-secondary rounded-full px-3 py-1.5 text-xs font-semibold"
-                                >
-                                    {{ $page.props.auth.user.name }}
+                                <button type="button" class="app-list-pill" data-test="list-pill">
+                                    <span class="sr-only font-medium lg:not-sr-only">Lista attiva:</span>
+                                    <span class="truncate">{{ activeList?.name || 'Lista' }}</span>
+                                    <AppIcon name="chevron-down" class="h-4 w-4" />
+                                </button>
+                            </template>
+
+                            <template #content>
+                                <div class="max-h-[60dvh] overflow-y-auto" data-test="list-menu">
+                                    <button
+                                        v-for="list in allLists"
+                                        :key="list.id"
+                                        type="button"
+                                        class="app-dropdown-link justify-between gap-3"
+                                        :class="{ 'font-semibold': list.id === activeList?.id }"
+                                        :aria-current="list.id === activeList?.id ? 'true' : undefined"
+                                        @click="changeActiveList(list.id)"
+                                    >
+                                        <span class="min-w-0 break-words">{{ list.name }}</span>
+                                        <AppIcon v-if="list.id === activeList?.id" name="check" />
+                                    </button>
+                                </div>
+                            </template>
+                        </Dropdown>
+
+                        <!-- Menu utente -->
+                        <Dropdown align="right" width="48" class="shrink-0">
+                            <template #trigger>
+                                <button type="button" aria-label="Menu utente" class="app-user-button">
+                                    <span class="app-avatar h-9 w-9" aria-hidden="true">{{ $page.props.auth.user.name.charAt(0).toUpperCase() }}</span>
+                                    <span class="hidden max-w-[10rem] truncate lg:block">{{ $page.props.auth.user.name }}</span>
+                                    <AppIcon name="chevron-down" class="hidden h-4 w-4 lg:block" />
                                 </button>
                             </template>
 
@@ -193,6 +183,7 @@ function selectMobileList(listId) {
                                 <DropdownLink :href="route('logout')" method="post" as="button">
                                     Esci
                                 </DropdownLink>
+                                <p v-if="page.props.app_version" class="px-4 pb-1 pt-2 text-xs text-soft" data-test="app-version">Versione {{ page.props.app_version }}</p>
                             </template>
                         </Dropdown>
                     </div>
@@ -200,44 +191,7 @@ function selectMobileList(listId) {
             </div>
         </nav>
 
-        <!-- Barra selezione lista attiva (desktop) -->
-        <div class="app-frame hidden sm:block">
-            <div class="app-surface-soft rounded-3xl px-6 py-4 sm:px-8 mt-2">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-semibold text-app">Lista attiva:</span>
-                        <select v-model="activeListId" @change="e => changeActiveList(e.target.value)"
-                            class="app-select min-w-[11rem] pr-8 text-sm">
-                            <option v-for="list in allLists" :key="list.id" :value="list.id">
-                                {{ list.name }}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Sheet selezione lista attiva (mobile) -->
-        <Modal :show="showListSheet" max-width="sm" @close="showListSheet = false">
-            <div class="p-6" data-test="mobile-list-sheet">
-                <h2 class="text-lg font-semibold">Seleziona lista attiva</h2>
-                <div class="mt-4 space-y-2">
-                    <button
-                        v-for="list in allLists"
-                        :key="list.id"
-                        type="button"
-                        class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-semibold transition"
-                        :class="list.id === activeListId ? 'app-button-primary' : 'app-button-secondary'"
-                        @click="selectMobileList(list.id)"
-                    >
-                        <span class="truncate">{{ list.name }}</span>
-                        <span v-if="list.id === activeListId" aria-hidden="true">✓</span>
-                    </button>
-                </div>
-            </div>
-        </Modal>
-
-        <div class="app-shell pb-10">
+        <div class="pb-10 sm:pb-6">
             <!-- Page Heading -->
             <header class="app-frame" v-if="$slots.header">
                 <div class="app-panel px-6 py-6 sm:px-8">
@@ -260,7 +214,7 @@ function selectMobileList(listId) {
                 class="app-bottom-nav-item"
                 :class="{ 'app-bottom-nav-item--active': route().current(item.routeName) }"
             >
-                <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
+                <AppIcon :name="item.icon" class="h-6 w-6" />
                 <span>
                     {{ item.label }}
                     <span v-if="item.routeName === 'lists.index' && pendingInvitations" class="app-badge" data-test="invitations-badge" :aria-label="`${pendingInvitations} inviti in attesa`">{{ pendingInvitations }}</span>

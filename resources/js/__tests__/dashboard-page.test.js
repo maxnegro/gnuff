@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import Dashboard from '@/Pages/Dashboard.vue';
-import { axiosMock, resetTestState, setPageProps } from '@/__tests__/setup.js';
+import { axiosMock, inertiaRouter, resetTestState, setPageProps } from '@/__tests__/setup.js';
+
+const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('Dashboard page', () => {
     beforeEach(() => {
@@ -17,9 +19,35 @@ describe('Dashboard page', () => {
         });
         const wrapper = mount(Dashboard);
 
-        await wrapper.get('.app-product-card').trigger('click');
+        expect(wrapper.get('[data-test="rating-badge"]').text()).toContain('Ok');
+        await wrapper.get('[data-test="product-card"]').trigger('click');
 
-        expect(wrapper.get('[role="dialog"]').text()).toContain('EAN: 800123');
-        expect(wrapper.get('[role="radio"][data-value="ok"]').attributes('aria-checked')).toBe('true');
+        expect(wrapper.get('[data-test="product-name"]').text()).toBe('Yogurt');
+        expect(wrapper.get('[data-value="ok"]').attributes('aria-pressed')).toBe('true');
+    });
+
+    it('cerca il codice scritto a mano e permette di correggerlo', async () => {
+        axiosMock.get.mockResolvedValue({ data: { product: { name: null }, rating: null, not_found: true } });
+        const wrapper = mount(Dashboard);
+
+        await wrapper.get('[data-test="search"]').setValue('4006381333931');
+        await flushPromises();
+        expect(axiosMock.get).toHaveBeenCalledExactlyOnceWith('/product/4006381333931');
+
+        expect(wrapper.get('[data-test="search"]').element.value).toBe('');
+
+        await wrapper.get('[data-test="edit-barcode"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('[data-test="search"]').element.value).toBe('4006381333931');
+    });
+
+    it('cerca un nome nella pagina Prodotti', async () => {
+        const wrapper = mount(Dashboard);
+
+        await wrapper.get('[data-test="search"]').setValue('piadin');
+        await wrapper.get('form').trigger('submit');
+
+        expect(route).toHaveBeenCalledWith('product.list', { search: 'piadin' });
+        expect(inertiaRouter.visit).toHaveBeenCalledExactlyOnceWith('/product.list');
     });
 });

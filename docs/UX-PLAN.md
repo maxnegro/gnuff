@@ -140,7 +140,7 @@ Su mobile la barra "Lista attiva" occupa spazio; manca una navigazione bottom-fi
 - [x] Refactor `AuthenticatedLayout.vue`:
   - Aggiunto `<nav class="app-bottom-nav">` con i 4 link (Dashboard, Scanner, Prodotti, Liste)
   - Rimosso il menu hamburger su mobile, mantenendo accesso rapido a Profilo/Logout tramite `Dropdown` compatto in alto
-  - Collassata la barra "Lista attiva" in un pill compatto nel nav su mobile (`[data-test="mobile-list-pill"]`), espandibile con bottom sheet (`Modal.vue`)
+  - Collassata la barra "Lista attiva" in un pill compatto nel nav su mobile (`[data-test="mobile-list-pill"]`), espandibile con bottom sheet (`Modal.vue`); poi sostituito da un menu a tendina sotto il pill, lo stesso su desktop
 - [x] Aggiunto `pb-20 sm:pb-0` al `<main>` per evitare contenuto coperto dalla bottom nav
 - [x] Test (`layouts.test.js`): bottom nav con i 4 link, padding `pb-20 sm:pb-0`, apertura bottom sheet e cambio lista attiva dal pill mobile
 
@@ -240,57 +240,163 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 ---
 
-## Step 14 — Dati dal server per la schermata risultato
+## Step 14 — Dati dal server per la schermata risultato ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] `/product/{barcode}` restituisce anche autore e data della valutazione
-- [ ] La pagina sa se la lista è condivisa (testi al singolare o al plurale)
-- [ ] Aggiornare `docs/api.md`
-
----
-
-## Step 15 — Schermata risultato
-
-**Stato:** Da fare
-
-- [ ] Mascotte, voto in grande e quattro voti sempre visibili, salvati al tocco
-- [ ] "Annulla" ripristina il voto precedente (l'autore diventa chi annulla)
-- [ ] "Com'era?" per i prodotti mai valutati
-- [ ] Nome da compilare prima di votare, se manca
-- [ ] Errore di rete con "Riprova", senza perdere il codice
+- [x] `/product/{barcode}` restituisce anche autore e data della valutazione
+- [x] La pagina sa se la lista è condivisa (testi al singolare o al plurale)
+- [x] Aggiornare `docs/api.md`
 
 ---
 
-## Step 16 — Menu "⋯"
+## Step 15 — Schermata risultato ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Modifica di nome e foto
-- [ ] "Rimuovi valutazione" con conferma
+- [x] Voto a tutto colore, prodotto subito sotto e mascotte piccola sulla scheda
+- [x] Quattro voti sempre visibili, salvati al tocco
+- [x] "Annulla" ripristina il voto precedente (l'autore diventa chi annulla)
+- [x] "Com'era?" per i prodotti mai valutati
+- [x] Nome da compilare prima di votare, se manca
+- [x] Errore di rete con "Riprova", senza perdere il codice
 
 ---
 
-## Step 17 — Scanner a tutto schermo
+## Step 16 — Menu "⋯" ✅
 
-**Stato:** Da fare
+**Stato:** Completato
+
+- [x] Modifica di nome e foto
+- [x] "Rimuovi valutazione" con conferma
+
+---
+
+## Step 17 — Scanner a tutto schermo ✅
+
+**Stato:** Completato
 
 La logica di lettura non cambia: il confronto tra i due lettori è ancora in corso.
 
-- [ ] Fotocamera a tutto schermo e comandi in basso
-- [ ] Torcia solo se supportata, dove il lettore permette di saperlo
-- [ ] Stato "Codice letto, cerco…" e vibrazione dove disponibile
-- [ ] Selettore del lettore in un menu opzioni
-- [ ] "Avanti il prossimo!" riattiva subito la fotocamera
+- [x] Fotocamera a tutto schermo e comandi in basso
+- [x] Torcia solo se supportata, dove il lettore permette di saperlo
+- [x] Stato "Codice letto, cerco…" e vibrazione dove disponibile
+- [x] Selettore del lettore in un menu opzioni
+- [x] "Avanti il prossimo!" riattiva subito la fotocamera
 
 ---
 
-## Step 18 — Stessa schermata ovunque
+## Step 18 — Stessa schermata ovunque ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Dashboard e Prodotti aprono la schermata risultato
-- [ ] Rimuovere `ProductRatingModal` e i test sostituiti
+- [x] Dashboard e Prodotti aprono la schermata risultato
+- [x] Rimuovere `ProductRatingModal` e i test sostituiti
+
+---
+
+## Step 19 — Icone SVG ✅
+
+**Stato:** Completato
+
+Le emoji cambiano da un sistema all'altro: restano solo per i voti.
+
+- [x] Componente `AppIcon`, senza nuove dipendenze
+- [x] Icone al posto delle emoji in navigazione, scanner, pulsanti e stati vuoti
+
+---
+
+## Step 20 — Colori ✅
+
+**Stato:** Completato
+
+- [x] Neutri caldi, in chiaro e in scuro
+- [x] Verde solo per le azioni, rosa della mascotte come accento
+- [x] Contrasto del testo almeno 4,5:1
+- [x] Colori di sistema e della PWA allineati
+
+---
+
+## Step 21 — Pulsanti ✅
+
+**Stato:** Completato
+
+- [x] Una sola forma per tutti i pulsanti, senza sfumature né ombre
+- [x] Focus da tastiera sempre visibile
+
+---
+
+## Step 22 — Schede a un solo livello ✅
+
+**Stato:** Completato
+
+- [x] Niente schede dentro altre schede
+- [x] Bordo sottile al posto di ombre e sfocature; ombra solo su ciò che sta sopra la pagina
+
+---
+
+## Step 23 — Testi al singolare ✅
+
+**Stato:** Completato
+
+Gnuff serve a evitare di ricomprare ciò che non è piaciuto. I testi danno del "tu", anche nelle liste condivise.
+
+- [x] Una sola versione dei testi dei voti, valida chiunque abbia votato
+- [x] "Mai provato!" per ogni prodotto senza voto; il nome si chiede solo se non lo conosce nemmeno Open Food Facts
+
+---
+
+## Step 24 — Prodotti ✅
+
+**Stato:** Completato
+
+- [x] Un campo unico per nome e codice a barre: un EAN-13 completo apre subito il risultato
+- [x] Righe compatte con il voto in evidenza
+- [x] Filtro per voto e per prodotti senza voto
+- [x] "Mai provato!" con la grafica del risultato quando la ricerca non trova nulla
+- [x] Il catalogo si scarica solo quando si chiedono i prodotti senza voto
+
+---
+
+## Step 25 — Home ✅
+
+**Stato:** Completato
+
+- [x] Campo rosa con la mascotte, "Scansiona" e la ricerca
+- [x] Ultime valutazioni nelle stesse righe di Prodotti
+- [x] Barra in alto rosa su mobile, due colonne su desktop
+
+---
+
+## Step 26 — Liste ✅
+
+**Stato:** Completato
+
+- [x] Lista in uso in evidenza, con membri e inviti; le altre compatte
+- [x] "Rinomina", "Elimina" ed "Esci dalla lista" nel menu "⋯"
+- [x] Creazione e inviti in una finestra
+
+---
+
+## Step 27 — Barra di navigazione ✅
+
+**Stato:** Completato
+
+- [x] "Home" al posto di "Dashboard", nome dell'app al posto del riquadro con il logo
+- [x] Iniziale dell'utente su schermi stretti, per lasciare spazio al nome della lista
+
+---
+
+## Step 28 — Consultazione senza connessione ✅
+
+**Stato:** Completato
+
+**Obiettivo:** al supermercato la linea è spesso assente o lenta: il voto di un prodotto già provato deve comparire lo stesso.
+
+- [x] Home, Scanner e Prodotti si aprono dalla copia salvata, anche se la linea resta appesa
+- [x] Scansione e ricerca trovano i voti salvati della lista attiva, e la schermata dice che sono una copia
+- [x] Votare richiede la connessione: nessun voto resta in sospeso
+- [x] All'uscita la copia si cancella
 
 ---
 
@@ -322,8 +428,18 @@ La logica di lettura non cambia: il confronto tra i due lettori è ancora in cor
 | 11 — Codice inserito a mano | ✅ Completato |
 | 12 — Conferme visibili | ✅ Completato |
 | 13 — Base mobile | ✅ Completato |
-| 14 — Dati dal server | Da fare |
-| 15 — Schermata risultato | Da fare |
-| 16 — Menu "⋯" | Da fare |
-| 17 — Scanner a tutto schermo | Da fare |
-| 18 — Stessa schermata ovunque | Da fare |
+| 14 — Dati dal server | ✅ Completato |
+| 15 — Schermata risultato | ✅ Completato |
+| 16 — Menu "⋯" | ✅ Completato |
+| 17 — Scanner a tutto schermo | ✅ Completato |
+| 18 — Stessa schermata ovunque | ✅ Completato |
+| 19 — Icone SVG | ✅ Completato |
+| 20 — Colori | ✅ Completato |
+| 21 — Pulsanti | ✅ Completato |
+| 22 — Schede a un solo livello | ✅ Completato |
+| 23 — Testi al singolare | ✅ Completato |
+| 24 — Prodotti | ✅ Completato |
+| 25 — Home | ✅ Completato |
+| 26 — Liste | ✅ Completato |
+| 27 — Barra di navigazione | ✅ Completato |
+| 28 — Consultazione senza connessione | ✅ Completato |

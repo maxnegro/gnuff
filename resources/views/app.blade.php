@@ -9,15 +9,15 @@
         <!-- PWA related headers -->
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/img/icon-192.png" />
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#faf5f0" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#171210" media="(prefers-color-scheme: dark)" />
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <link rel="apple-touch-icon" href="/img/icon-512.png" />
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600|baloo-2:600,800&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @routes

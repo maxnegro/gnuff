@@ -1,79 +1,132 @@
 <template>
-  <div class="app-page-stack space-y-6">
-    <Head title="Le mie liste" />
-    <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="app-page-title">Le mie liste</h1>
-      </div>
-      <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
-        <input v-model="newListName" placeholder="Nuova lista..." aria-label="Nome nuova lista" class="app-input sm:min-w-[16rem]" />
-        <button @click="createList" class="btn btn-primary app-button-primary">Crea</button>
+  <div class="app-page-stack mx-auto flex max-w-2xl flex-col gap-5">
+    <Head title="Liste" />
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="app-page-title">Liste</h1>
+      <button type="button" class="app-button-secondary" data-test="new-list" @click="openCreation"><AppIcon name="plus" /> Nuova</button>
+    </div>
+
+    <section v-if="invitations.length" class="app-panel app-panel-pad flex flex-col gap-4" aria-label="Inviti ricevuti">
+      <div v-for="inv in invitations" :key="inv.list_id" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p><strong class="font-semibold">{{ inv.owner_name }}</strong> ti invita nella lista <strong class="font-semibold">{{ inv.list_name }}</strong></p>
+        <div class="flex gap-2">
+          <button type="button" class="app-button-primary" @click="acceptInvite(inv)">Accetta</button>
+          <button type="button" class="app-button-secondary" @click="declineInvite(inv)">Rifiuta</button>
+        </div>
       </div>
     </section>
-    <div v-if="invitations.length" class="app-panel app-panel-pad">
-      <h2 class="mb-3 text-lg font-semibold">Inviti ricevuti</h2>
-      <div v-for="inv in invitations" :key="inv.list_id" class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span>{{ inv.list_name }} da {{ inv.owner_name }}</span>
-        <div class="flex gap-2">
-          <button @click="acceptInvite(inv)" class="app-button-primary px-3 py-1.5 text-xs">Accetta</button>
-          <button @click="declineInvite(inv)" class="app-button-danger px-3 py-1.5 text-xs">Rifiuta</button>
+
+    <section v-if="activeList" class="app-hero relative mt-10 flex flex-col gap-3" data-test="active-list">
+      <img src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="absolute -top-[4.6rem] right-[45%] h-[5.6rem] w-auto" />
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-semibold">In uso adesso</p>
+          <h2 class="break-words font-display text-3xl font-extrabold leading-tight">{{ activeList.name }}</h2>
+          <p data-test="product-count">{{ productCountLabel(activeList.products_count) }}</p>
         </div>
+        <Dropdown align="right" width="48">
+            <template #trigger>
+                <button type="button" class="app-icon-btn" :aria-label="`Altre azioni per ${activeList.name}`" data-test="list-menu-trigger">
+                    <AppIcon name="more" class="h-6 w-6 [stroke-width:3.5]" />
+                </button>
+            </template>
+            <template #content>
+                <template v-if="isOwner(activeList)">
+                    <button type="button" class="app-dropdown-link" @click="renamingList = activeList">Rinomina</button>
+                    <button type="button" class="app-dropdown-link text-danger" @click="deletingList = activeList">Elimina</button>
+                </template>
+                <button v-else type="button" class="app-dropdown-link" @click="removingMember = { list: activeList, member: user }">Esci dalla lista</button>
+            </template>
+        </Dropdown>
       </div>
-    </div>
-    <div v-if="lists.length === 0" class="app-panel app-empty-state text-center text-soft">
-      <div class="mb-3 text-4xl" aria-hidden="true">📝</div>
-      <p class="text-base font-medium text-app">Nessuna lista presente.</p>
-      <p class="mt-1 text-sm">Creane una nuova qui sopra per iniziare a organizzare i tuoi prodotti.</p>
-    </div>
-    <div v-for="list in lists" :key="list.id" class="app-panel app-panel-pad">
-      <div class="flex justify-between items-center mb-2">
-        <div>
-          <span class="font-bold">{{ list.name }}</span>
-          <span v-if="list.owner_id === user.id" class="app-badge ml-2">proprietario</span>
-        </div>
-        <div class="flex gap-2">
-          <button v-if="list.owner_id === user.id" @click="renameList(list)" class="app-button-secondary px-3 py-1.5 text-xs">Rinomina</button>
-          <button v-if="list.owner_id === user.id" @click="deleteList(list)" class="app-button-danger px-3 py-1.5 text-xs">Elimina</button>
-          <button v-if="list.owner_id !== user.id" type="button" @click="removingMember = { list, member: user }" class="app-button-secondary px-3 py-1.5 text-xs">Esci dalla lista</button>
-        </div>
-      </div>
-      <div class="mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
-        Membri:
-        <span v-for="member in list.users || []" :key="member.id" class="app-badge">
-          {{ member.name }}
+      <ul class="flex flex-col rounded-2xl bg-white px-4 py-1" aria-label="Chi la usa">
+        <li v-for="member in activeList.users || []" :key="member.id" class="flex min-h-[2.75rem] items-center gap-3">
+          <span class="app-avatar" aria-hidden="true">{{ member.name.charAt(0) }}</span>
+          <span class="min-w-0 flex-1 py-1.5 leading-tight">
+            <span class="block truncate">{{ member.id === user.id ? `${member.name} (tu)` : member.name }}</span>
+            <span v-if="member.id === activeList.owner_id" class="text-xs text-soft">Ha creato la lista</span>
+          </span>
           <button
-            v-if="list.owner_id === user.id && member.id !== user.id"
+            v-if="isOwner(activeList) && member.id !== activeList.owner_id"
             type="button"
-            class="app-badge-remove"
+            class="app-icon-btn -me-3"
             data-test="remove-member"
             :aria-label="`Rimuovi ${member.name} dalla lista`"
-            @click="removingMember = { list, member }"
-          >✕</button>
-        </span>
-      </div>
-      <div class="flex flex-wrap gap-2 mb-2">
-        <span v-for="product in list.products" :key="product.id" class="app-chip">{{ product.name }}</span>
-      </div>
-      <div v-if="list.invited_users?.length" class="mb-2 text-xs text-soft" data-test="pending-invitations">
-        <div class="flex flex-wrap items-center gap-2">
-          In attesa di risposta:
-          <span v-for="invited in list.invited_users" :key="invited.id" class="app-badge">
-            {{ invited.email }}
-            <button
-              type="button"
-              class="app-badge-remove"
-              data-test="withdraw-invitation"
-              :aria-label="`Ritira l'invito a ${invited.email}`"
-              @click="withdrawInvitation(list, invited)"
-            >✕</button>
-          </span>
+            @click="removingMember = { list: activeList, member }"
+          ><AppIcon name="close" class="h-4 w-4" /></button>
+        </li>
+        <li v-for="invited in activeList.invited_users || []" :key="`invited-${invited.id}`" class="flex min-h-[2.75rem] items-center gap-3">
+          <span class="app-avatar" aria-hidden="true">{{ invited.email.charAt(0).toUpperCase() }}</span>
+          <span class="min-w-0 flex-1 truncate">{{ invited.email }}</span>
+          <span class="text-sm text-soft">In attesa</span>
+          <button
+            type="button"
+            class="app-icon-btn -me-3"
+            data-test="withdraw-invitation"
+            :aria-label="`Ritira l'invito a ${invited.email}`"
+            @click="withdrawInvitation(activeList, invited)"
+          ><AppIcon name="close" class="h-4 w-4" /></button>
+        </li>
+      </ul>
+      <button v-if="isOwner(activeList)" type="button" class="app-button-secondary" data-test="invite" @click="openInvitation"><AppIcon name="plus" /> Invita qualcuno</button>
+    </section>
+
+    <section v-if="otherLists.length" class="flex flex-col gap-3">
+      <h2 class="text-lg font-semibold">{{ activeList ? 'Altre liste' : 'Le tue liste' }}</h2>
+      <div class="app-panel app-product-rows">
+        <div v-for="list in otherLists" :key="list.id" class="app-product-row" data-test="other-list">
+          <div class="min-w-0 flex-1">
+            <p class="break-words font-semibold">{{ list.name }}</p>
+            <p class="text-sm text-soft" data-test="product-count">{{ productCountLabel(list.products_count) }}</p>
+          </div>
+          <button type="button" class="app-button-secondary px-4" :aria-label="`Usa la lista ${list.name}`" @click="activateList(list)">Usa</button>
+          <Dropdown align="right" width="48">
+              <template #trigger>
+                  <button type="button" class="app-icon-btn" :aria-label="`Altre azioni per ${list.name}`" data-test="list-menu-trigger">
+                      <AppIcon name="more" class="h-6 w-6 [stroke-width:3.5]" />
+                  </button>
+              </template>
+              <template #content>
+                  <template v-if="isOwner(list)">
+                      <button type="button" class="app-dropdown-link" @click="renamingList = list">Rinomina</button>
+                      <button type="button" class="app-dropdown-link text-danger" @click="deletingList = list">Elimina</button>
+                  </template>
+                  <button v-else type="button" class="app-dropdown-link" @click="removingMember = { list: list, member: user }">Esci dalla lista</button>
+              </template>
+          </Dropdown>
         </div>
       </div>
-      <div v-if="list.owner_id === user.id" class="mt-3 flex flex-col gap-2 sm:flex-row">
-        <input v-model="inviteEmail[list.id]" placeholder="Invita utente (email)" class="app-input" />
-        <button @click="inviteUser(list)" class="app-button-primary px-3 py-1.5 text-xs">Invita</button>
+    </section>
+
+    <section v-if="!lists.length" class="app-hero app-hero--message">
+      <div class="app-result-message">
+        <img src="/img/mascot-cutout.webp" alt="" width="300" height="449" class="h-32 w-auto" />
+        <h2 class="font-display text-4xl font-extrabold leading-tight">Nessuna lista</h2>
+        <p class="max-w-[18rem] text-balance text-lg font-medium leading-snug">Creane una per iniziare a ricordare i tuoi voti.</p>
       </div>
-    </div>
+      <button type="button" class="app-result-main-button" @click="openCreation">Nuova lista</button>
+    </section>
+
+    <AppInputModal
+      :show="creatingList"
+      title="Nuova lista"
+      placeholder="Nome della lista"
+      confirm-label="Crea"
+      :error="inputError"
+      @confirm="createList"
+      @cancel="creatingList = false"
+    />
+
+    <AppInputModal
+      :show="Boolean(invitingList)"
+      :title="`Invita in ${invitingList?.name}`"
+      type="email"
+      placeholder="Email di chi vuoi invitare"
+      confirm-label="Invita"
+      :error="inputError"
+      @confirm="inviteUser"
+      @cancel="invitingList = null"
+    />
 
     <AppInputModal
       :show="Boolean(renamingList)"
@@ -113,8 +166,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 defineOptions({ layout: AuthenticatedLayout });
 import { ref, computed } from 'vue';
 import { Head, usePage, router } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppConfirmModal from '@/Components/AppConfirmModal.vue';
 import AppInputModal from '@/Components/AppInputModal.vue';
+import Dropdown from '@/Components/Dropdown.vue';
 import { useToast } from '@/composables/useToast';
 
 const { show: showNotification } = useToast();
@@ -131,26 +186,47 @@ const lists = computed(() => {
   });
 });
 const invitations = computed(() => page.props.invitations || []);
-const newListName = ref('');
-const inviteEmail = ref({});
+// La lista attiva condivisa con ogni pagina non ha membri e inviti: li prende da qui
+const activeList = computed(() => lists.value.find((list) => list.id === page.props.active_list?.id) ?? null);
+const otherLists = computed(() => lists.value.filter((list) => list !== activeList.value));
+const isOwner = (list) => list.owner_id === user.value.id;
+const creatingList = ref(false);
+const invitingList = ref(null);
+const inputError = ref(''); // Dentro la finestra: un toast resterebbe coperto
 const renamingList = ref(null);
 const deletingList = ref(null);
 const removingMember = ref(null); // { list, member }: se member è l'utente corrente, sta uscendo
 const isLeaving = computed(() => removingMember.value?.member.id === user.value.id);
 
-function createList() {
-  if (!newListName.value.trim()) return;
-  router.post('/lists', { name: newListName.value }, {
+function productCountLabel(count) {
+  if (!count) return 'Nessun prodotto valutato';
+  return count === 1 ? '1 prodotto valutato' : `${count} prodotti valutati`;
+}
+
+function openCreation() {
+  inputError.value = '';
+  creatingList.value = true;
+}
+
+function openInvitation() {
+  inputError.value = '';
+  invitingList.value = activeList.value;
+}
+
+function createList(name) {
+  router.post('/lists', { name }, {
     onSuccess: () => {
-      newListName.value = '';
+      creatingList.value = false;
       showNotification('Lista creata!');
     },
-    onError: () => showNotification('Errore nella creazione', 'error')
+    onError: (errors) => { inputError.value = errors.name || 'Non riesco a creare la lista. Riprova.'; }
   });
 }
 
-function renameList(list) {
-  renamingList.value = list;
+function activateList(list) {
+  router.post(`/lists/${list.id}/active`, {}, {
+    onError: () => showNotification('Non riesco a cambiare lista', 'error')
+  });
 }
 
 function confirmRenameList(newName) {
@@ -161,10 +237,6 @@ function confirmRenameList(newName) {
     onSuccess: () => showNotification('Lista rinominata!'),
     onError: () => showNotification('Errore nella rinomina', 'error')
   });
-}
-
-function deleteList(list) {
-  deletingList.value = list;
 }
 
 function confirmDeleteList() {
@@ -195,15 +267,13 @@ function withdrawInvitation(list, invited) {
   });
 }
 
-function inviteUser(list) {
-  const email = inviteEmail.value[list.id];
-  if (!email) return;
-  router.post(`/lists/${list.id}/invite`, { email }, {
+function inviteUser(email) {
+  router.post(`/lists/${invitingList.value.id}/invite`, { email }, {
     onSuccess: () => {
-      inviteEmail.value[list.id] = '';
+      invitingList.value = null;
       showNotification('Invito inviato!');
     },
-    onError: (errors) => showNotification(errors.email || 'Errore invio invito', 'error')
+    onError: (errors) => { inputError.value = errors.email || 'Non riesco a mandare l\'invito. Riprova.'; }
   });
 }
 

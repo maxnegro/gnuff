@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -24,6 +25,30 @@ class ProductLookupTest extends TestCase
             ->assertJsonPath('product.name', null);
 
         $this->assertDatabaseMissing('products', ['barcode' => '8000000000101']);
+    }
+
+    public function test_product_unknown_to_openfoodfacts_is_reported_as_not_found(): void
+    {
+        Http::fake(['*/product/*' => Http::response([
+            'status' => 'failure',
+            'result' => ['id' => 'product_not_found'],
+        ], 404)]);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/product/8000000000101')
+            ->assertOk()
+            ->assertJsonPath('not_found', true)
+            ->assertJsonPath('product.barcode', '8000000000101')
+            ->assertJsonPath('product.name', null);
+    }
+
+    public function test_unexpected_404_from_openfoodfacts_is_reported_as_an_error(): void
+    {
+        Http::fake(['*/product/*' => Http::response('<h1>Not Found</h1>', 404)]);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/product/8000000000101')
+            ->assertStatus(502);
     }
 
     public function test_complete_local_product_does_not_call_openfoodfacts(): void
@@ -48,6 +73,37 @@ class ProductLookupTest extends TestCase
         $this->actingAs(User::factory()->create())->getJson("/product/{$product->barcode}")->assertOk();
 
         $this->assertStringContainsString('/storage/products/', (string) $product->fresh()?->image_url);
+    }
+
+    public function test_rated_product_includes_author_and_date_of_the_rating(): void
+    {
+        $this->travelTo('2026-12-12 10:00:00');
+        $user = User::factory()->create();
+        $product = Product::factory()->create(['image_url' => '/storage/products/a.jpg']);
+        $rating = Rating::create([
+            'product_list_id' => $user->ownedProductLists()->firstOrFail()->id,
+            'product_id' => $product->id,
+            'rating' => 'gnuf',
+            'author_name' => 'Marco',
+        ]);
+
+        $this->actingAs($user)->getJson("/product/{$product->barcode}")
+            ->assertOk()
+            ->assertJsonPath('rating', 'gnuf')
+            ->assertJsonPath('rating_id', $rating->id)
+            ->assertJsonPath('author_name', 'Marco')
+            ->assertJsonPath('rated_at', '2026-12-12T10:00:00.000000Z');
+    }
+
+    public function test_unrated_product_has_no_author_or_date(): void
+    {
+        $product = Product::factory()->create(['image_url' => '/storage/products/a.jpg']);
+
+        $this->actingAs(User::factory()->create())->getJson("/product/{$product->barcode}")
+            ->assertOk()
+            ->assertJsonPath('rating', null)
+            ->assertJsonPath('author_name', null)
+            ->assertJsonPath('rated_at', null);
     }
 
     /**

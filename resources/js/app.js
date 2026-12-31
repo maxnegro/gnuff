@@ -1,10 +1,11 @@
 import '../css/app.css';
 import './bootstrap';
 
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+import { clearOfflineCopy } from './utils/offline';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -24,6 +25,14 @@ const syncSystemTheme = () => {
 
 syncSystemTheme();
 
+// La copia di una pagina non conosce i parametri dell'indirizzo, come ?search=
+const root = document.getElementById('app');
+const initialPage = JSON.parse(root.dataset.page);
+if (initialPage.url === window.location.pathname) {
+    initialPage.url += window.location.search;
+}
+root.dataset.page = JSON.stringify(initialPage);
+
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) =>
@@ -42,11 +51,18 @@ createInertiaApp({
     },
 });
 
+// Chi non ha fatto l'accesso non deve trovare i dati di chi l'ha usata prima
+router.on('navigate', ({ detail }) => {
+    if (!detail.page.props.auth?.user) {
+        clearOfflineCopy();
+    }
+});
+
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').then(
-            reg => console.log('Service worker registered.', reg),
-            err => console.error('Service worker registration failed:', err)
-        );
-    });
+    if (import.meta.env.DEV) {
+        // I file di Vite non si possono conservare: una copia salvata da una build confonderebbe
+        navigator.serviceWorker.getRegistrations().then((registrations) => registrations.forEach((registration) => registration.unregister()));
+    } else {
+        navigator.serviceWorker.register('/sw.js').catch((error) => console.error('Service worker registration failed:', error));
+    }
 }
