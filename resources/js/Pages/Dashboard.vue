@@ -91,7 +91,7 @@ watch(
           @saved="() => router.reload({ only: ['ratings'] })"
         />
 
-        <div v-if="ratings.length" class="app-panel app-panel-pad">
+        <div v-if="ratings.length">
           <h2 class="text-lg font-semibold mb-4">Valutazioni recenti</h2>
           <div class="space-y-3">
             <div v-for="rating in ratings" :key="rating.id"

@@ -3,14 +3,12 @@
     <Head title="Prodotti" />
     <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 class="app-page-title">Prodotti</h1></div>
-      <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
-        <button @click="toggleShowAll" class="app-button-secondary w-full sm:w-auto">
-          {{ showAll ? 'Solo con valutazione' : 'Mostra tutti' }}
-        </button>
-      </div>
+      <button @click="toggleShowAll" class="app-button-secondary w-full sm:w-auto">
+        {{ showAll ? 'Solo con valutazione' : 'Mostra tutti' }}
+      </button>
     </section>
 
-    <section class="app-panel app-panel-pad">
+    <section>
       <div class="app-list-header">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
@@ -78,7 +76,7 @@
         </div>
       </div>
       <p v-else-if="loading" role="status" class="app-empty-state text-center text-soft">Caricamento prodotti…</p>
-      <div v-else class="app-empty-state text-center text-soft">
+      <div v-else class="app-panel app-empty-state text-center text-soft">
         <AppIcon name="box" class="mx-auto mb-3 h-10 w-10" />
         <p class="text-base font-medium text-app">Nessun prodotto trovato.</p>
         <p class="mt-1 text-sm">Prova a modificare la ricerca o a mostrare tutti i prodotti.</p>

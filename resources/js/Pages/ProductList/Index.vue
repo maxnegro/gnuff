@@ -5,7 +5,7 @@
       <div>
         <h1 class="app-page-title">Le mie liste</h1>
       </div>
-      <div class="app-surface-soft flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input v-model="newListName" placeholder="Nuova lista..." aria-label="Nome nuova lista" class="app-input sm:min-w-[16rem]" />
         <button @click="createList" class="app-button-primary">Crea</button>
       </div>
@@ -15,8 +15,8 @@
       <div v-for="inv in invitations" :key="inv.list_id" class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <span>{{ inv.list_name }} da {{ inv.owner_name }}</span>
         <div class="flex gap-2">
-          <button @click="acceptInvite(inv)" class="app-button-primary px-3 py-1.5 text-xs">Accetta</button>
-          <button @click="declineInvite(inv)" class="app-button-danger px-3 py-1.5 text-xs">Rifiuta</button>
+          <button @click="acceptInvite(inv)" class="app-button-primary px-4 text-xs">Accetta</button>
+          <button @click="declineInvite(inv)" class="app-button-danger px-4 text-xs">Rifiuta</button>
         </div>
       </div>
     </div>
@@ -32,9 +32,9 @@
           <span v-if="list.owner_id === user.id" class="app-badge ml-2">proprietario</span>
         </div>
         <div class="flex gap-2">
-          <button v-if="list.owner_id === user.id" @click="renameList(list)" class="app-button-secondary px-3 py-1.5 text-xs">Rinomina</button>
-          <button v-if="list.owner_id === user.id" @click="deleteList(list)" class="app-button-danger px-3 py-1.5 text-xs">Elimina</button>
-          <button v-if="list.owner_id !== user.id" type="button" @click="removingMember = { list, member: user }" class="app-button-secondary px-3 py-1.5 text-xs">Esci dalla lista</button>
+          <button v-if="list.owner_id === user.id" @click="renameList(list)" class="app-button-secondary px-4 text-xs">Rinomina</button>
+          <button v-if="list.owner_id === user.id" @click="deleteList(list)" class="app-button-danger px-4 text-xs">Elimina</button>
+          <button v-if="list.owner_id !== user.id" type="button" @click="removingMember = { list, member: user }" class="app-button-secondary px-4 text-xs">Esci dalla lista</button>
         </div>
       </div>
       <div class="mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
@@ -69,7 +69,7 @@
       </div>
       <div v-if="list.owner_id === user.id" class="mt-3 flex flex-col gap-2 sm:flex-row">
         <input v-model="inviteEmail[list.id]" placeholder="Invita utente (email)" class="app-input" />
-        <button @click="inviteUser(list)" class="app-button-primary px-3 py-1.5 text-xs">Invita</button>
+        <button @click="inviteUser(list)" class="app-button-primary px-4 text-xs">Invita</button>
       </div>
     </div>
 

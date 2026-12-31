@@ -193,18 +193,14 @@ function selectMobileList(listId) {
 
         <!-- Barra selezione lista attiva (desktop) -->
         <div class="app-frame hidden sm:block">
-            <div class="app-surface-soft rounded-3xl px-6 py-4 sm:px-8 mt-2">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-semibold text-app">Lista attiva:</span>
-                        <select v-model="activeListId" @change="e => changeActiveList(e.target.value)"
-                            class="app-select min-w-[11rem] pr-8 text-sm">
-                            <option v-for="list in allLists" :key="list.id" :value="list.id">
-                                {{ list.name }}
-                            </option>
-                        </select>
-                    </div>
-                </div>
+            <div class="flex items-center justify-end gap-3 pt-4">
+                <span class="text-sm font-semibold text-app">Lista attiva:</span>
+                <select v-model="activeListId" @change="e => changeActiveList(e.target.value)"
+                    class="app-select !w-auto min-w-[11rem] text-sm">
+                    <option v-for="list in allLists" :key="list.id" :value="list.id">
+                        {{ list.name }}
+                    </option>
+                </select>
             </div>
         </div>
 

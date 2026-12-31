@@ -409,7 +409,7 @@ onBeforeUnmount(() => {
                             data-test="result-menu"
                             @click="menuOpen = !menuOpen"
                         >
-                            <AppIcon name="more" class="h-6 w-6" />
+                            <AppIcon name="more" class="h-6 w-6 [stroke-width:3.5]" />
                         </button>
                         <template v-if="menuOpen">
                             <div class="fixed inset-0 z-10" data-test="menu-backdrop" @click="menuOpen = false" />

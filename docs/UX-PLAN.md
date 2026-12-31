@@ -326,12 +326,12 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 
 ---
 
-## Step 22 — Schede a un solo livello
+## Step 22 — Schede a un solo livello ✅
 
-**Stato:** Da fare
+**Stato:** Completato
 
-- [ ] Niente schede dentro altre schede
-- [ ] Bordo sottile al posto di ombre e sfocature; ombra solo su ciò che sta sopra la pagina
+- [x] Niente schede dentro altre schede
+- [x] Bordo sottile al posto di ombre e sfocature; ombra solo su ciò che sta sopra la pagina
 
 ---
 
@@ -371,4 +371,4 @@ Le emoji cambiano da un sistema all'altro: restano solo per i voti.
 | 19 — Icone SVG | ✅ Completato |
 | 20 — Colori | ✅ Completato |
 | 21 — Pulsanti | ✅ Completato |
-| 22 — Schede a un solo livello | Da fare |
+| 22 — Schede a un solo livello | ✅ Completato |
