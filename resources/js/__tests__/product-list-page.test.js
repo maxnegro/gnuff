@@ -39,12 +39,13 @@ describe('Product/List page', () => {
         setPageProps({ active_list: { id: 7, name: 'Attiva' } });
     });
 
-    it('elenca i prodotti votati con autore e data, senza scaricare il catalogo', async () => {
+    it('elenca i prodotti votati con autore, data e codice, senza scaricare il catalogo', async () => {
         await mountPage();
 
         expect(names()).toEqual(['Latte', 'Pasta']);
         expect(wrapper.text()).toContain('Marco, 2 marzo 2020');
         expect(wrapper.text()).toContain('Tu, 2 maggio 2020');
+        expect(wrapper.findAll('[data-test="product-barcode"]').map((code) => code.text())).toEqual(['EAN: 222', 'EAN: 111']);
         expect(axiosMock.get).toHaveBeenCalledExactlyOnceWith(RATINGS_URL);
     });
 

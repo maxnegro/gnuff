@@ -4,7 +4,7 @@
 
     <div class="scanner-video absolute inset-0 overflow-hidden">
       <template v-if="cameraReady && !paused">
-        <SythosBarcodeReader v-if="engine === 'sythos'" :torch="torchEnabled" @result="onResult" @error="showCameraError" @update:hasTorch="hasTorch = $event" />
+        <SythosBarcodeReader v-if="engine !== 'zxing'" :camera-only="engine === 'sythos-camera'" :torch="torchEnabled" @result="onResult" @error="showCameraError" @update:hasTorch="hasTorch = $event" />
         <StreamBarcodeReader v-else :ref="configureBarcodeReader" :torch="torchEnabled" @result="onResult" @update:hasTorch="hasTorch = $event" />
       </template>
     </div>
@@ -49,6 +49,7 @@
           <select v-model="engine" class="app-select font-normal" data-test="engine">
             <option value="zxing">ZXing</option>
             <option value="sythos">Js_Barcode_Universal</option>
+            <option value="sythos-camera">Js_Barcode_Universal, solo camera (prova)</option>
           </select>
         </label>
         <p class="text-sm text-soft">Se un codice non viene letto, prova con l'altro.</p>
@@ -90,7 +91,8 @@ defineOptions({
 const page = usePage();
 
 const ENGINE_KEY = 'gnuff-scanner-engine';
-const engine = ref(localStorage.getItem(ENGINE_KEY) === 'sythos' ? 'sythos' : 'zxing');
+const savedEngine = localStorage.getItem(ENGINE_KEY);
+const engine = ref(['sythos', 'sythos-camera'].includes(savedEngine) ? savedEngine : 'zxing');
 watch(engine, (value) => {
   localStorage.setItem(ENGINE_KEY, value);
   // Lo comunica di nuovo il lettore scelto

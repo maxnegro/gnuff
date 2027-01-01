@@ -20,6 +20,7 @@ describe('Dashboard page', () => {
         const wrapper = mount(Dashboard);
 
         expect(wrapper.get('[data-test="rating-badge"]').text()).toContain('Ok');
+        expect(wrapper.get('[data-test="product-card"]').text()).toContain('800123');
         await wrapper.get('[data-test="product-card"]').trigger('click');
 
         expect(wrapper.get('[data-test="product-name"]').text()).toBe('Yogurt');

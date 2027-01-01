@@ -76,17 +76,6 @@ const savedMessage = computed(() => {
     return undoVote.value?.rating ? 'Voto cambiato!' : 'Voto salvato!';
 });
 
-const authorLine = computed(() => {
-    const { rating, author, ratedAt } = vote.value;
-    if (!rating) {
-        return '';
-    }
-
-    const who = author === page.props.auth?.user?.name ? 'Parola tua' : author && `Parola di ${author}`;
-
-    return [who, ratedAt && formatDate(ratedAt)].filter(Boolean).join(', ');
-});
-
 function emptyVote() {
     return { rating: '', id: null, author: '', ratedAt: null };
 }
@@ -552,7 +541,7 @@ onBeforeUnmount(() => {
                                 data-test="product-name-input"
                                 @keydown.enter="$event.target.blur()"
                             />
-                            <p class="mt-1 text-sm text-soft" data-test="product-details">{{ authorLine || barcode }}</p>
+                            <p class="mt-1 text-sm text-soft" data-test="product-barcode">{{ barcode }}</p>
                         </div>
                     </div>
 

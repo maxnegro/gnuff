@@ -32,6 +32,7 @@ const details = computed(() => {
         <span class="min-w-0 flex-1">
             <span class="line-clamp-2 break-words font-semibold leading-snug">{{ product.name }}</span>
             <span class="mt-0.5 block truncate text-sm text-soft">{{ details }}</span>
+            <span class="mt-1.5 block truncate font-mono text-[0.625rem] leading-none text-faint" data-test="product-barcode">EAN: {{ product.barcode }}</span>
         </span>
         <RatingBadge v-if="product.rating" :rating="product.rating" />
     </button>

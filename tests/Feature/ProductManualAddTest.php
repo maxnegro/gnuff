@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProductManualAddTest extends TestCase
@@ -17,9 +18,26 @@ class ProductManualAddTest extends TestCase
 
     public function test_add_product_and_rating_manually_with_openfoodfacts_integration()
     {
+        Storage::fake('public');
+        Http::preventStrayRequests();
+        Http::fake([
+            '*/product/8002885005110*' => Http::response([
+                'status' => 'success',
+                'product' => [
+                    'code' => '8002885005110',
+                    'product_name' => 'Si&No di Mais',
+                    'image_url' => 'https://images.example.com/a.png',
+                ],
+            ]),
+            'images.example.com/*' => Http::response(
+                base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='),
+                200,
+                ['Content-Type' => 'image/png']
+            ),
+        ]);
         $user = User::factory()->create();
         $productList = ProductList::factory()->create(['owner_id' => $user->id]);
-        $barcode = '8002885005110'; // Si&No di Mais
+        $barcode = '8002885005110';
 
         // Step 1: Richiesta GET per recuperare il prodotto (simula la ricerca EAN)
         $response = $this->actingAs($user)->getJson("/product/{$barcode}");
@@ -83,8 +101,21 @@ class ProductManualAddTest extends TestCase
 
     public function test_openfoodfacts_fields_are_limited()
     {
+        Http::preventStrayRequests();
+        Http::fake([
+            '*/product/8002885005110*' => Http::response([
+                'status' => 'success',
+                'product' => [
+                    'code' => '8002885005110',
+                    'product_name' => 'Prodotto OFF',
+                    'brands' => 'Marca OFF',
+                    'quantity' => '250 g',
+                    'image_url' => null,
+                ],
+            ]),
+        ]);
         $user = User::factory()->create();
-        $barcode = '8002885005110'; // barcode reale
+        $barcode = '8002885005110';
 
         $response = $this->actingAs($user)->getJson("/product/{$barcode}");
         $response->assertStatus(200);

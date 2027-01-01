@@ -46,12 +46,14 @@ describe('ProductResult', () => {
     beforeEach(() => resetTestState());
     afterEach(() => wrapper?.unmount());
 
-    it('mostra voto, autore e data di un prodotto già valutato senza cercarlo', () => {
+    it('mostra voto e codice di un prodotto già valutato, senza autore e data né ricerca', () => {
         mountResult(ratedProduct);
 
         expect(text('result-title')).toBe('Gnuf!');
         expect(text('product-name')).toBe('Biscotti');
-        expect(text('product-details')).toBe('Parola di Marco, 12 dicembre 2020');
+        expect(text('product-barcode')).toBe('8001234567890');
+        expect(wrapper.text()).not.toContain('Marco');
+        expect(wrapper.text()).not.toContain('12 dicembre 2020');
         expect(activeVotes()).toEqual(['gnuf']);
         expect(axiosMock.get).not.toHaveBeenCalled();
     });
@@ -78,7 +80,6 @@ describe('ProductResult', () => {
 
         expect(axiosMock.get).toHaveBeenCalledExactlyOnceWith('/product/8001234567890');
         expect(text('result-title')).toBe('Meh…');
-        expect(text('product-details')).toBe('Parola tua');
     });
 
     it('salva il voto al tocco e lo segnala alla pagina alla chiusura', async () => {
@@ -92,7 +93,6 @@ describe('ProductResult', () => {
         expect(axiosMock.put).not.toHaveBeenCalled();
         expect(activeVotes()).toEqual(['ok']);
         expect(text('vote-saved')).toContain('Voto cambiato!');
-        expect(text('product-details')).toContain('Parola tua');
         expect(wrapper.emitted('saved')).toBeUndefined();
 
         await wrapper.setProps({ modelValue: false });
@@ -171,7 +171,6 @@ describe('ProductResult', () => {
 
         expect(activeVotes()).toEqual(['gnuf']);
         expect(text('result-error')).toContain('Voto non salvato');
-        expect(text('product-details')).toContain('Marco');
     });
 
     it('ignora altri tocchi mentre salva', async () => {

@@ -13,6 +13,7 @@
 		--app-border: rgba(90, 45, 26, 0.14);
 		--app-text: #2e211b;
 		--app-text-soft: #6d5a50;
+		--app-text-faint: #857167;
 		--app-accent: #15803d;
 		--app-highlight: #ee8f80;
 		--app-danger: #b91c1c;
@@ -30,6 +31,7 @@
 			--app-border: rgba(255, 228, 215, 0.15);
 			--app-text: #f6ede8;
 			--app-text-soft: #bba99f;
+			--app-text-faint: #958379;
 			--app-accent: #4ade80;
 			--app-highlight: #f5a497;
 			--app-danger: #f87171;
@@ -705,6 +707,10 @@
 @layer utilities {
 	.text-soft {
 		color: var(--app-text-soft);
+	}
+
+	.text-faint {
+		color: var(--app-text-faint);
 	}
 
 	.text-accent {

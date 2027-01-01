@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.3] - 2027-01-01
+
+- feat(prodotti): codice EAN nelle liste e nella finestra del risultato (9a29644)
+- test(off): l'aggiunta con OpenFoodFacts non usa più la rete (5d361a2)
+- test(off): il test sui campi restituiti non chiama più OpenFoodFacts (485c290)
+- feat(off): nome dei nuovi prodotti con la prima marca (ca6f258)
+- feat(scanner): integrate Js_Barcode_Universal with Web Worker for improved performance and add camera-only mode (25b3dd8)
+- chore: update CHANGELOG.md for version 1.2.2 with new fixes and improvements (f1dcc3f)
+
 ## [1.2.2] - 2026-12-31
 
 - fix(prodotti): coniglio del voto visibile anche sui telefoni meno alti (a4d2d65)
