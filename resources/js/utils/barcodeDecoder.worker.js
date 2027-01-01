@@ -4,15 +4,10 @@ const DECODE_OPTIONS = {
     formats: ['ean13', 'ean8', 'upca'],
     // Legge anche i codici capovolti
     tryHarder: true,
+    // Legge anche i codici verticali o in ombra
+    profile: 'camera',
 };
 
-self.onmessage = ({ data: { image, thorough } }) => {
-    const hit = decode(image, {
-        ...DECODE_OPTIONS,
-        // Il profilo camera legge anche i codici in ombra, ma sulle immagini senza codice è molto più lento.
-        // Senza, la soglia predefinita ('auto') perde i codici leggermente sfocati o inclinati
-        ...(thorough ? { profile: 'camera' } : { binarizer: 'global' }),
-    })[0];
-
-    self.postMessage(hit ? { format: hit.format, text: hit.text } : null);
+self.onmessage = ({ data: image }) => {
+    self.postMessage(decode(image, DECODE_OPTIONS)[0]?.text ?? null);
 };

@@ -1,38 +1,21 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { EAN_13, EAN_8, UPC_A } from '@/utils/barcodeReader';
 // inline: un file a parte mancherebbe dal manifest della build, e quindi dalla copia per l'uso senza connessione
 import DecoderWorker from '@/utils/barcodeDecoder.worker.js?worker&inline';
 
-const FORMATS = { ean13: EAN_13, ean8: EAN_8, upca: UPC_A };
-// Ogni lettura analizza un ritaglio diverso del fotogramma, perché lo sfondo non copra il codice.
-// width e height sono frazioni del fotogramma, maxWidth e maxScale limitano l'immagine analizzata
-const FAST = { maxWidth: 1300, maxScale: 2 };
-// Molto più lente, ma leggono anche i codici in ombra: una ogni quattro veloci e su immagini più piccole
-const THOROUGH = { maxWidth: 800, maxScale: 1, thorough: true };
-const FAST_CROPS = [
-    { ...FAST, width: 0.7, height: 0.15 },
-    { ...FAST, width: 0.5, height: 0.4 },
-    { ...FAST, width: 0.9, height: 0.2 },
-    { ...FAST, width: 0.2, height: 0.9, vertical: true },
-];
+// Le letture si alternano tra due ritagli del fotogramma, perché lo sfondo non copra il codice.
+// width e height sono frazioni del fotogramma
 const CROPS = [
-    ...FAST_CROPS,
-    { ...THOROUGH, width: 0.7, height: 0.15 },
-    ...FAST_CROPS,
-    { ...THOROUGH, width: 0.5, height: 0.4 },
+    { width: 0.6, height: 0.6 },
+    { width: 0.9, height: 0.4 },
 ];
-// In prova: solo letture con il profilo camera, che riconosce da solo anche i codici verticali
-const CAMERA_ONLY_CROPS = [
-    { ...THOROUGH, width: 0.6, height: 0.6 },
-    { ...THOROUGH, width: 0.9, height: 0.4 },
-];
+// Su immagini più grandi la lettura rallenta troppo
+const MAX_IMAGE_WIDTH = 800;
 const DEV_WORKER_PATH = '/resources/js/utils/barcodeDecoder.worker.js';
 const PAUSE_BETWEEN_FRAMES_MS = 40;
 
 const props = defineProps({
     torch: { type: Boolean, default: false },
-    cameraOnly: { type: Boolean, default: false },
 });
 const emit = defineEmits(['result', 'error', 'update:hasTorch']);
 
@@ -42,7 +25,6 @@ let worker = null;
 let stream = null;
 let timer = null;
 let stopped = false;
-const crops = props.cameraOnly ? CAMERA_ONLY_CROPS : CROPS;
 let cropIndex = 0;
 let lastText = null;
 
@@ -60,21 +42,15 @@ function createWorker() {
 function captureCrop(video, crop) {
     const width = video.videoWidth * crop.width;
     const height = video.videoHeight * crop.height;
-    const scale = Math.min(crop.maxScale, crop.maxWidth / (crop.vertical ? height : width));
-    const drawnWidth = Math.round(width * scale);
-    const drawnHeight = Math.round(height * scale);
-    canvas.width = crop.vertical ? drawnHeight : drawnWidth;
-    canvas.height = crop.vertical ? drawnWidth : drawnHeight;
+    const scale = Math.min(1, MAX_IMAGE_WIDTH / width);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
 
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (crop.vertical) {
-        // Ruota di 90° per rendere orizzontali i codici verticali
-        context.setTransform(0, 1, -1, 0, canvas.width, 0);
-    }
     context.drawImage(
         video,
         (video.videoWidth - width) / 2, (video.videoHeight - height) / 2, width, height,
-        0, 0, drawnWidth, drawnHeight,
+        0, 0, canvas.width, canvas.height,
     );
 
     return context.getImageData(0, 0, canvas.width, canvas.height);
@@ -87,20 +63,19 @@ function scanFrame() {
         return;
     }
 
-    const crop = crops[cropIndex];
-    const { data, width, height } = captureCrop(video, crop);
+    const { data, width, height } = captureCrop(video, CROPS[cropIndex]);
     // Il fotogramma successivo parte solo dopo la risposta, così non si accumulano immagini vecchie
-    worker.postMessage({ image: { data, width, height }, thorough: Boolean(crop.thorough) }, [data.buffer]);
+    worker.postMessage({ data, width, height }, [data.buffer]);
 }
 
-function onDecoded({ data: hit }) {
-    if (!hit) {
-        cropIndex = (cropIndex + 1) % crops.length;
-    } else if (hit.text === lastText) {
-        emit('result', { format: FORMATS[hit.format], text: hit.text });
+function onDecoded({ data: text }) {
+    if (!text) {
+        cropIndex = (cropIndex + 1) % CROPS.length;
+    } else if (text === lastText) {
+        emit('result', text);
     } else {
         // Una lettura sola può essere sbagliata: serve la conferma di un secondo fotogramma
-        lastText = hit.text;
+        lastText = text;
     }
 
     timer = setTimeout(scanFrame, PAUSE_BETWEEN_FRAMES_MS);

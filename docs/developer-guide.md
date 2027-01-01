@@ -111,7 +111,7 @@ resources/js/
     ProductSearchField.vue      # Ricerca per nome o codice a barre
     ProductEditForm.vue         # Modifica di nome e foto, dentro ProductResult
     BarcodeEntryModal.vue       # Codice a barre scritto a mano
-    SythosBarcodeReader.vue     # Lettore di codici a barre alternativo
+    SythosBarcodeReader.vue     # Lettore di codici a barre
     ImageCropModal.vue
   composables/
     useImageCropper.ts          # Logica crop immagini
@@ -122,7 +122,7 @@ resources/js/
     dates.js                    # Date in italiano
     apiErrors.js                # Messaggi per le richieste fallite
     offline.js                  # Copia dei voti per quando manca la connessione
-    barcodeReader.js            # Configurazione del lettore ZXing (formati, TRY_HARDER)
+    barcodeDecoder.worker.js    # Decodifica dei codici a barre in un Web Worker
 
 routes/
   web.php                       # Route Inertia + web
@@ -385,16 +385,17 @@ La copia si cancella alla prima pagina vista senza accesso. Con `npm run dev` il
 
 ---
 
-### Lettori di codici a barre
+### Lettore di codici a barre
 
-La pagina Scanner offre due lettori, selezionabili dall'utente e ricordati nel browser:
+La pagina Scanner usa `SythosBarcodeReader.vue`, basato su `@sythos/js_barcode_universal`. La libreria decodifica solo i pixel, quindi fotocamera, torcia e ciclo dei fotogrammi sono nel componente, mentre la decodifica avviene in un Web Worker (`utils/barcodeDecoder.worker.js`) per non bloccare la pagina.
 
-- **ZXing** (predefinito): `@teckel/vue-barcode-reader`, configurato da `utils/barcodeReader.js`.
-- **Js_Barcode_Universal**: `SythosBarcodeReader.vue`, basato su `@sythos/js_barcode_universal`. La libreria decodifica solo i pixel, quindi fotocamera, torcia e ciclo dei fotogrammi sono nel componente, mentre la decodifica avviene in un Web Worker (`utils/barcodeDecoder.worker.js`) per non bloccare la pagina. Analizza un ritaglio alla volta (uno ruotato, per i codici verticali) e accetta un codice solo dopo due letture uguali. Ogni quattro letture veloci ne fa una con `profile: 'camera'`, che legge anche i codici in ombra ma sui fotogrammi senza codice è molto più lenta. Il worker è incorporato nel file del componente: come file separato non comparirebbe nel manifest della build, e lo scanner non funzionerebbe senza connessione. La versione è bloccata: a ogni aggiornamento va riprovata la lettura.
+- **Lettura**: sempre con `profile: 'camera'`, che riconosce anche i codici verticali o in ombra. Analizza a turno due ritagli del fotogramma e accetta un codice solo dopo due letture uguali.
+- **Worker**: è incorporato nel file JavaScript della pagina. Come file separato non comparirebbe nel manifest della build, e lo scanner non funzionerebbe senza connessione.
+- **Versione**: è bloccata. A ogni aggiornamento della libreria va riprovata la lettura con un telefono.
 
-Entrambi emettono `result` con `{ format, text }`, dove `format` segue i valori `BarcodeFormat` di ZXing, e `update:hasTorch`, da cui dipende il pulsante della torcia.
+Il componente emette `result` con il codice letto, `error` se la fotocamera o il worker non partono e `update:hasTorch`, da cui dipende il pulsante della torcia.
 
-La pagina occupa tutto lo schermo e nasconde mirino e misure propri dei lettori: il video lo ritaglia il CSS, la lettura avviene sempre sul fotogramma intero. Mentre è aperto il risultato, il menu opzioni o l'inserimento a mano, il lettore è smontato. Chiuso il risultato, lo stesso codice viene ignorato per 3 secondi, perché il prodotto è ancora davanti alla fotocamera.
+La pagina occupa tutto lo schermo e il video lo ritaglia il CSS: la lettura parte sempre dal fotogramma intero. Mentre è aperto il risultato o l'inserimento a mano, il lettore è smontato. Chiuso il risultato, lo stesso codice viene ignorato per 3 secondi, perché il prodotto è ancora davanti alla fotocamera.
 
 ---
 
