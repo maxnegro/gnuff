@@ -83,8 +83,21 @@ class ProductManualAddTest extends TestCase
 
     public function test_openfoodfacts_fields_are_limited()
     {
+        Http::preventStrayRequests();
+        Http::fake([
+            '*/product/8002885005110*' => Http::response([
+                'status' => 'success',
+                'product' => [
+                    'code' => '8002885005110',
+                    'product_name' => 'Prodotto OFF',
+                    'brands' => 'Marca OFF',
+                    'quantity' => '250 g',
+                    'image_url' => null,
+                ],
+            ]),
+        ]);
         $user = User::factory()->create();
-        $barcode = '8002885005110'; // barcode reale
+        $barcode = '8002885005110';
 
         $response = $this->actingAs($user)->getJson("/product/{$barcode}");
         $response->assertStatus(200);
