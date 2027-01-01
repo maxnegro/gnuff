@@ -26,7 +26,6 @@
     },
     "dependencies": {
         "@sythos/js_barcode_universal": "1.6.16",
-        "@teckel/vue-barcode-reader": "^1.1.8",
         "vue-toastification": "^2.0.0-rc.5"
     },
     "allowScripts": {

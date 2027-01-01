@@ -11,8 +11,6 @@ self.onmessage = null;
 class WorkerStub {
     static instances = [];
 
-    messages = [];
-
     terminate = vi.fn();
 
     constructor() {
@@ -20,7 +18,6 @@ class WorkerStub {
     }
 
     postMessage(message) {
-        this.messages.push(message);
         const reply = vi.spyOn(self, 'postMessage').mockImplementation((data) => this.onmessage({ data }));
         decodeInWorker({ data: message });
         reply.mockRestore();
@@ -56,14 +53,13 @@ describe('SythosBarcodeReader', () => {
         const frame = toImageData(encode('8002885005110', { format: 'ean13' }), { scale: 4, margin: 12 });
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             drawImage: vi.fn(),
-            setTransform: vi.fn(),
             getImageData: () => frame,
         });
 
         const wrapper = mount(SythosBarcodeReader);
         await vi.waitFor(() => expect(wrapper.emitted('result')).toBeTruthy());
 
-        expect(wrapper.emitted('result')[0]).toEqual([{ format: 7, text: '8002885005110' }]);
+        expect(wrapper.emitted('result')[0]).toEqual(['8002885005110']);
         wrapper.unmount();
         expect(track.stop).toHaveBeenCalledOnce();
         expect(WorkerStub.instances[0].terminate).toHaveBeenCalledOnce();
@@ -76,7 +72,6 @@ describe('SythosBarcodeReader', () => {
         const getImageData = vi.fn(() => confirmed).mockReturnValueOnce(frameOf('4006381333931'));
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             drawImage: vi.fn(),
-            setTransform: vi.fn(),
             getImageData,
         });
 
@@ -88,7 +83,7 @@ describe('SythosBarcodeReader', () => {
 
         await vi.advanceTimersToNextTimerAsync();
         expect(getImageData).toHaveBeenCalledTimes(3);
-        expect(wrapper.emitted('result')).toEqual([[{ format: 7, text: '8002885005110' }]]);
+        expect(wrapper.emitted('result')).toEqual([['8002885005110']]);
         wrapper.unmount();
     });
 
@@ -101,18 +96,39 @@ describe('SythosBarcodeReader', () => {
         }
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             drawImage: vi.fn(),
-            setTransform: vi.fn(),
             getImageData: () => frame,
         });
 
         const wrapper = mount(SythosBarcodeReader);
         await vi.waitFor(() => expect(wrapper.emitted('result')).toBeTruthy());
 
-        expect(wrapper.emitted('result')[0][0].text).toBe('8002885005110');
+        expect(wrapper.emitted('result')[0][0]).toBe('8002885005110');
         wrapper.unmount();
     });
 
-    it('legge un codice in ombra, che la lettura veloce perde', async () => {
+    it('legge un codice verticale', async () => {
+        const upright = toImageData(encode('8002885005110', { format: 'ean13' }), { scale: 4, margin: 12 });
+        const frame = { width: upright.height, height: upright.width, data: new Uint8ClampedArray(upright.data.length) };
+        for (let y = 0; y < upright.height; y++) {
+            for (let x = 0; x < upright.width; x++) {
+                const source = 4 * (y * upright.width + x);
+                const target = 4 * (x * frame.width + (frame.width - 1 - y));
+                frame.data.set(upright.data.subarray(source, source + 4), target);
+            }
+        }
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+            drawImage: vi.fn(),
+            getImageData: () => frame,
+        });
+
+        const wrapper = mount(SythosBarcodeReader);
+        await vi.waitFor(() => expect(wrapper.emitted('result')).toBeTruthy());
+
+        expect(wrapper.emitted('result')[0][0]).toBe('8002885005110');
+        wrapper.unmount();
+    });
+
+    it('legge un codice in ombra', async () => {
         const frame = toImageData(encode('8002885005110', { format: 'ean13' }), { scale: 4, margin: 12 });
         for (let y = 0; y < frame.height; y++) {
             for (let x = 0; x < frame.width; x++) {
@@ -125,38 +141,19 @@ describe('SythosBarcodeReader', () => {
         }
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             drawImage: vi.fn(),
-            setTransform: vi.fn(),
             getImageData: () => frame,
         });
 
         const wrapper = mount(SythosBarcodeReader);
         await vi.waitFor(() => expect(wrapper.emitted('result')).toBeTruthy());
 
-        expect(wrapper.emitted('result')[0][0].text).toBe('8002885005110');
-        expect(WorkerStub.instances[0].messages.slice(0, 5).map(({ thorough }) => thorough)).toEqual([false, false, false, false, true]);
-        wrapper.unmount();
-    });
-
-    it('con cameraOnly usa solo il profilo camera', async () => {
-        const frame = toImageData(encode('8002885005110', { format: 'ean13' }), { scale: 4, margin: 12 });
-        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-            drawImage: vi.fn(),
-            setTransform: vi.fn(),
-            getImageData: () => frame,
-        });
-
-        const wrapper = mount(SythosBarcodeReader, { props: { cameraOnly: true } });
-        await vi.waitFor(() => expect(wrapper.emitted('result')).toBeTruthy());
-
-        expect(wrapper.emitted('result')[0][0].text).toBe('8002885005110');
-        expect(WorkerStub.instances[0].messages.every(({ thorough }) => thorough)).toBe(true);
+        expect(wrapper.emitted('result')[0][0]).toBe('8002885005110');
         wrapper.unmount();
     });
 
     it('segnala l\'errore se il worker non parte', async () => {
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             drawImage: vi.fn(),
-            setTransform: vi.fn(),
             getImageData: () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 }),
         });
         const wrapper = mount(SythosBarcodeReader);
@@ -166,6 +163,16 @@ describe('SythosBarcodeReader', () => {
 
         expect(wrapper.emitted('error')).toHaveLength(1);
         wrapper.unmount();
+    });
+
+    it('segnala l\'errore se la fotocamera è negata', async () => {
+        const denied = Object.assign(new Error('denied'), { name: 'NotAllowedError' });
+        getUserMedia.mockRejectedValue(denied);
+
+        const wrapper = mount(SythosBarcodeReader);
+        await flushPromises();
+
+        expect(wrapper.emitted('error')).toEqual([[denied]]);
     });
 
     it('spegne la fotocamera se viene smontato prima della risposta al permesso', async () => {

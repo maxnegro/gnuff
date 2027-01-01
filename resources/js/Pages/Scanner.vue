@@ -3,10 +3,7 @@
     <Head title="Scanner" />
 
     <div class="scanner-video absolute inset-0 overflow-hidden">
-      <template v-if="cameraReady && !paused">
-        <SythosBarcodeReader v-if="engine !== 'zxing'" :camera-only="engine === 'sythos-camera'" :torch="torchEnabled" @result="onResult" @error="showCameraError" @update:hasTorch="hasTorch = $event" />
-        <StreamBarcodeReader v-else :ref="configureBarcodeReader" :torch="torchEnabled" @result="onResult" @update:hasTorch="hasTorch = $event" />
-      </template>
+      <SythosBarcodeReader v-if="!cameraError && !paused" :torch="torchEnabled" @result="onResult" @error="showCameraError" @update:hasTorch="hasTorch = $event" />
     </div>
 
     <header class="scanner-bar relative flex items-center gap-3 bg-gradient-to-b from-black/70 to-transparent pb-8 pt-[calc(0.75rem+env(safe-area-inset-top))]">
@@ -17,7 +14,7 @@
     <div v-if="cameraError" role="alert" data-test="camera-error" class="relative mx-auto max-w-sm px-6 text-center">
       <p class="font-display text-2xl font-extrabold">Non vedo niente!</p>
       <p class="mt-2 text-sm">{{ cameraError }}</p>
-      <button type="button" class="scanner-button mt-4" @click="checkCamera">Riprova</button>
+      <button type="button" class="scanner-button mt-4" @click="cameraError = ''">Riprova</button>
     </div>
     <div v-else class="pointer-events-none relative flex flex-col items-center gap-4 px-6 text-center">
       <div class="aspect-[3/2] w-full max-w-sm rounded-3xl border-4 border-white/80" aria-hidden="true" />
@@ -38,24 +35,7 @@
         <AppIcon name="torch" />
       </button>
       <button type="button" class="scanner-button" data-test="manual-entry" @click="openBarcodeEntry('')"><AppIcon name="keyboard" /> Scrivi il codice</button>
-      <button type="button" class="scanner-round-button" aria-label="Opzioni" data-test="options" @click="showOptions = true"><AppIcon name="settings" /></button>
     </footer>
-
-    <Modal :show="showOptions" max-width="sm" @close="showOptions = false">
-      <div class="flex flex-col gap-4 p-6">
-        <h2 class="text-lg font-semibold">Opzioni</h2>
-        <label class="flex flex-col gap-1 text-sm font-semibold">
-          Lettore
-          <select v-model="engine" class="app-select font-normal" data-test="engine">
-            <option value="zxing">ZXing</option>
-            <option value="sythos">Js_Barcode_Universal</option>
-            <option value="sythos-camera">Js_Barcode_Universal, solo camera (prova)</option>
-          </select>
-        </label>
-        <p class="text-sm text-soft">Se un codice non viene letto, prova con l'altro.</p>
-        <button type="button" class="app-button-primary w-full" @click="showOptions = false">Fatto</button>
-      </div>
-    </Modal>
 
     <BarcodeEntryModal :show="showBarcodeEntry" :initial-value="typedBarcode" @confirm="openTypedBarcode" @cancel="showBarcodeEntry = false" />
 
@@ -73,16 +53,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
-import { StreamBarcodeReader } from '@teckel/vue-barcode-reader';
+import { computed, ref, watch } from 'vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import BarcodeEntryModal from '@/Components/BarcodeEntryModal.vue';
-import Modal from '@/Components/Modal.vue';
 import ProductResult from '@/Components/ProductResult.vue';
-import { configureBarcodeReader, SUPPORTED_FORMATS } from '@/utils/barcodeReader';
-
-// In un chunk separato perché pesa quanto ZXing
-const SythosBarcodeReader = defineAsyncComponent(() => import('@/Components/SythosBarcodeReader.vue'));
+import SythosBarcodeReader from '@/Components/SythosBarcodeReader.vue';
 
 defineOptions({
   layout: AuthenticatedLayout,
@@ -90,26 +65,15 @@ defineOptions({
 
 const page = usePage();
 
-const ENGINE_KEY = 'gnuff-scanner-engine';
-const savedEngine = localStorage.getItem(ENGINE_KEY);
-const engine = ref(['sythos', 'sythos-camera'].includes(savedEngine) ? savedEngine : 'zxing');
-watch(engine, (value) => {
-  localStorage.setItem(ENGINE_KEY, value);
-  // Lo comunica di nuovo il lettore scelto
-  hasTorch.value = false;
-});
-
-const cameraReady = ref(false);
 const cameraError = ref('');
 const hasTorch = ref(false);
 const torchEnabled = ref(false);
 
-const showOptions = ref(false);
 const showBarcodeEntry = ref(false);
 const typedBarcode = ref('');
 const showResult = ref(false);
 const scannedProduct = ref(null);
-const paused = computed(() => showOptions.value || showBarcodeEntry.value || showResult.value);
+const paused = computed(() => showBarcodeEntry.value || showResult.value);
 
 // Chiuso il risultato, il prodotto è ancora davanti alla fotocamera: non va riaperto subito
 const SAME_BARCODE_DELAY_MS = 3000;
@@ -120,18 +84,6 @@ watch(showResult, (isOpen) => {
   }
 });
 
-// Il lettore non segnala i permessi negati e ritenta all'infinito: va montato solo se la fotocamera risponde.
-async function checkCamera() {
-  cameraError.value = '';
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    stream.getTracks().forEach((track) => track.stop());
-    cameraReady.value = true;
-  } catch (error) {
-    showCameraError(error);
-  }
-}
-
 function showCameraError(error) {
   if (window.isSecureContext === false) {
     cameraError.value = 'Il browser concede la fotocamera solo ai siti aperti in HTTPS. Intanto puoi scrivere il codice a mano.';
@@ -141,8 +93,6 @@ function showCameraError(error) {
     cameraError.value = 'Verifica che la fotocamera sia collegata e non sia usata da un\'altra app, oppure scrivi il codice a mano.';
   }
 }
-
-onMounted(checkCamera);
 
 function openBarcodeEntry(barcode) {
   typedBarcode.value = barcode;
@@ -159,27 +109,22 @@ function openResult(barcode) {
   showResult.value = true;
 }
 
-function onResult({ format, text }) {
-  if (!SUPPORTED_FORMATS.includes(format) || paused.value) {
+function onResult(barcode) {
+  if (paused.value) {
     return;
   }
 
-  const isSameBarcode = text === scannedProduct.value?.barcode;
+  const isSameBarcode = barcode === scannedProduct.value?.barcode;
   if (isSameBarcode && Date.now() - resultClosedAt < SAME_BARCODE_DELAY_MS) {
     return;
   }
 
   navigator.vibrate?.(80);
-  openResult(text);
+  openResult(barcode);
 }
 </script>
 
 <style scoped>
-/* I lettori hanno misure e mirino propri: qui il video riempie lo schermo e il mirino è uno solo */
-.scanner-video :deep(.scanner-container) {
-  position: static;
-}
-
 .scanner-video :deep(video) {
   position: absolute;
   inset: 0;
@@ -188,11 +133,6 @@ function onResult({ format, text }) {
   max-width: none;
   max-height: none;
   object-fit: cover;
-}
-
-.scanner-video :deep(.overlay-element),
-.scanner-video :deep(.laser) {
-  display: none;
 }
 
 .scanner-bar {

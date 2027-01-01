@@ -6,8 +6,8 @@ export const RATINGS = [
     {
         value: 'gnuf',
         emoji: '😋',
-        label: 'Gnuf',
-        title: 'Gnuf!',
+        label: 'Gnuff',
+        title: 'Gnuff!',
         text: 'Piaciuto un sacco. Nel carrello, di corsa!',
     },
     {

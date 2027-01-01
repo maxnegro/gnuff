@@ -276,12 +276,11 @@ La ricerca partiva dopo 350 ms di pausa anche con un codice incompleto, e un cod
 
 **Stato:** Completato
 
-La logica di lettura non cambia: il confronto tra i due lettori è ancora in corso.
+Il confronto tra i lettori è concluso: resta solo Js_Barcode_Universal con il profilo camera, quindi il menu opzioni non c'è più.
 
 - [x] Fotocamera a tutto schermo e comandi in basso
 - [x] Torcia solo se supportata, dove il lettore permette di saperlo
 - [x] Stato "Codice letto, cerco…" e vibrazione dove disponibile
-- [x] Selettore del lettore in un menu opzioni
 - [x] "Avanti il prossimo!" riattiva subito la fotocamera
 
 ---

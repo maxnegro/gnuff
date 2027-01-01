@@ -49,7 +49,7 @@ describe('ProductResult', () => {
     it('mostra voto e codice di un prodotto già valutato, senza autore e data né ricerca', () => {
         mountResult(ratedProduct);
 
-        expect(text('result-title')).toBe('Gnuf!');
+        expect(text('result-title')).toBe('Gnuff!');
         expect(text('product-name')).toBe('Biscotti');
         expect(text('product-barcode')).toBe('8001234567890');
         expect(wrapper.text()).not.toContain('Marco');
