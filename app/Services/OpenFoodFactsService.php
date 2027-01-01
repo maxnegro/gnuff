@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class OpenFoodFactsService
 {
@@ -22,11 +23,11 @@ class OpenFoodFactsService
      * La chiamata API richiede sempre e solo i seguenti parametri:
      *   - lc: it (lingua)
      *   - cc: it (paese)
-     *   - fields: code,product_name,image_url (solo questi campi)
+     *   - fields: code,product_name,brands,image_url (solo questi campi)
      *
      * @return array<string, mixed> Array con chiavi:
      *                              - status: 1 se trovato, 0 se non trovato
-     *                              - product: array|null (solo code, product_name, image_url)
+     *                              - product: array|null (solo code, product_name, brands, image_url)
      *                              - error: string|null
      *                              - error_code: string|null
      *                              - retry_after: int|null
@@ -75,7 +76,7 @@ class OpenFoodFactsService
         $params = [
             'lc' => 'it',
             'cc' => 'it',
-            'fields' => 'code,product_name,image_url',
+            'fields' => 'code,product_name,brands,image_url',
         ];
         $query = http_build_query($params);
 
@@ -187,6 +188,29 @@ class OpenFoodFactsService
             'OFF_INVALID_RESPONSE',
             $retryAfter
         );
+    }
+
+    /**
+     * Nome da mostrare per un prodotto OpenFoodFacts: "nome – prima marca".
+     * La marca è omessa se manca o se compare già nel nome.
+     *
+     * @param  array<string, mixed>  $product
+     */
+    public function displayName(array $product): ?string
+    {
+        $name = trim((string) ($product['product_name'] ?? ''));
+
+        if ($name === '') {
+            return null;
+        }
+
+        $firstBrand = trim(Str::before((string) ($product['brands'] ?? ''), ','));
+
+        if ($firstBrand === '' || Str::contains($name, $firstBrand, ignoreCase: true)) {
+            return $name;
+        }
+
+        return "{$name} – {$firstBrand}";
     }
 
     private function http(): PendingRequest

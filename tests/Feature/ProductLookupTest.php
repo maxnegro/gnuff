@@ -6,8 +6,10 @@ use App\Models\Product;
 use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ProductLookupTest extends TestCase
@@ -25,6 +27,36 @@ class ProductLookupTest extends TestCase
             ->assertJsonPath('product.name', null);
 
         $this->assertDatabaseMissing('products', ['barcode' => '8000000000101']);
+    }
+
+    /**
+     * @param  array<string, string>  $offProduct
+     */
+    #[DataProvider('openFoodFactsNames')]
+    public function test_new_product_is_saved_with_name_and_first_brand(array $offProduct, string $expectedName): void
+    {
+        $this->fakeOpenFoodFacts($offProduct);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/product/8000000000101')
+            ->assertOk()
+            ->assertJsonPath('product.name', $expectedName);
+
+        $this->assertDatabaseHas('products', ['barcode' => '8000000000101', 'name' => $expectedName]);
+        Http::assertSent(fn (Request $request): bool => in_array('brands', explode(',', $request['fields'] ?? ''), true));
+    }
+
+    /**
+     * @return array<string, array{array<string, string>, string}>
+     */
+    public static function openFoodFactsNames(): array
+    {
+        return [
+            'several brands' => [['product_name' => 'Brioches', 'brands' => 'Senza Peccato, Zero+4'], 'Brioches – Senza Peccato'],
+            'missing brand' => [['product_name' => 'Brioches'], 'Brioches'],
+            'empty brand' => [['product_name' => 'Brioches', 'brands' => ''], 'Brioches'],
+            'brand already in the name' => [['product_name' => 'Brioches SENZA PECCATO', 'brands' => 'Senza Peccato'], 'Brioches SENZA PECCATO'],
+        ];
     }
 
     public function test_product_unknown_to_openfoodfacts_is_reported_as_not_found(): void

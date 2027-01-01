@@ -151,7 +151,7 @@ class ProductController extends Controller
                     $apiProduct['image_url'] ?? $apiProduct['image_front_url'] ?? null,
                     $barcode
                 );
-                $fields['name'] = $product->name ?? ($apiProduct['product_name'] ?? null);
+                $fields['name'] = $product->name ?? $openFoodFactsService->displayName($apiProduct);
                 $fields['image_url'] = $product
                     ? ($imageCacheService->toStoragePath($product->image_url) ?? $cachedApiImage)
                     : $cachedApiImage;
