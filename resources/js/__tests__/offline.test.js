@@ -58,7 +58,7 @@ describe('voti salvati per quando manca la connessione', () => {
         axiosMock.get.mockResolvedValue({ data: { product: pasta, rating: 'gnuf', rating_id: 10 } });
         await openBarcode('111');
 
-        expect(text('result-title')).toBe('Gnuf!');
+        expect(text('result-title')).toBe('Gnuff!');
         expect(wrapper.find('[data-test="saved-vote"]').exists()).toBe(false);
     });
 
