@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.4] - 2027-01-01
+
+- feat(scanner): solo Js_Barcode_Universal con il profilo camera (2cb4599)
+- fix: correct spelling of 'Gnuf' to 'Gnuff' in tests and ratings (0369697)
+- chore: update CHANGELOG.md for version 1.2.3 with new features and improvements (58d1615)
+
 ## [1.2.3] - 2027-01-01
 
 - feat(prodotti): codice EAN nelle liste e nella finestra del risultato (9a29644)
